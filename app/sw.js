@@ -1,6 +1,6 @@
 // Aconchego service worker: deixa o app abrir sem internet.
-const CACHE = "aconchego-v2";
-const SHELL = ["/app/", "/app/index.html", "/app/manifest.webmanifest", "/app/icon-192.png", "/app/icon-512.png"];
+const CACHE = "aconchego-v3";
+const SHELL = ["/app/", "/app/manifest.webmanifest", "/app/icon-192.png", "/app/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (e) => {
         const copia = r.clone();
         caches.open(CACHE).then((c) => c.put(req, copia));
         return r;
-      }).catch(() => caches.match(req).then((r) => r || caches.match("/app/index.html"))),
+      }).catch(() => caches.match(req).then((r) => r || caches.match("/app/"))),
     );
     return;
   }
