@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock, Undo2 } from "lucide-react";
 import { Cabecalho, useDiario } from "./comum";
+import { abrirMadrugada } from "./metodo";
 import { dur, hhmm, ls, useAgora } from "../lib/store";
 import { resumo24h, sessoes, sonoEntre } from "../lib/sono";
 import { Botao, Cartao, cx, useToast } from "../ui";
@@ -54,6 +55,9 @@ export default function Diario() {
           </span>
         </motion.button>
 
+        <button onClick={abrirMadrugada} className="flex w-full items-center justify-between rounded-[24px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] px-5 py-4 text-left text-[#fbeef1]">
+          <span><span className="block text-xs font-extrabold uppercase tracking-wider opacity-70">Acordou de madrugada?</span><span className="font-serif text-lg font-semibold">Abrir o modo madrugada</span></span><span className="text-2xl">🌙</span>
+        </button>
         <div className="flex gap-2">
           <Botao variante="contorno" className="flex-1 !py-2.5 text-sm" onClick={() => { setManual(!manual); setHora(hhmm(Date.now())); }}><Clock size={16} /> Foi em outro horário</Botao>
           <Botao variante="contorno" className="!py-2.5 text-sm" onClick={() => { if (ev.length) { desfazer(); toast("Último registro apagado"); } }}><Undo2 size={16} /> Desfazer</Botao>

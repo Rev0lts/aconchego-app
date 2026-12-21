@@ -3,6 +3,8 @@ import { motion } from "motion/react";
 import { ChevronRight, Moon, Sun, Sunrise } from "lucide-react";
 import type { Ctx } from "./AppMae";
 import { Bloqueado, Instalar, diaAtual, useDiario } from "./comum";
+import { CheckinManha } from "./ferramentas";
+import { abrirMadrugada, horaDeDormirHoje, type Horarios } from "./metodo";
 import { dur, hhmm, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses, idadeTexto, janelaPara, resumo24h } from "../lib/sono";
 import { Anel, Cartao, Estrela, Lua, Nuvem, cx, useToast } from "../ui";
@@ -26,7 +28,10 @@ export default function Inicio({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
   const toast = useToast();
   const ultimo = diario.ev.at(-1);
   const meses = idadeMeses(bebe.nasc);
-  const [passos] = useLocal<Record<number, number[]>>("ac_passos", {});
+  const [missoes] = useLocal<Record<number, number[]>>("ac_missoes", {});
+  const [ferr] = useLocal<Record<number, boolean>>("ac_ferr", {});
+  const [horarios] = useLocal<Horarios | null>("ac_horarios", null);
+  const dormirHoje = horaDeDormirHoje(horarios);
 
   return (
     <div className="space-y-4 px-4 pt-[calc(12px+env(safe-area-inset-top))]">
@@ -64,13 +69,30 @@ export default function Inicio({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
 
       <Instalar />
 
+      {ctx.tem("sono") && (diaAtual() > 1 || ls.get("ac_diag", null)) && <CheckinManha nome={bebe.nome} compacto />}
+
+      {(h >= 19 || h < 7) && (
+        <motion.button whileTap={{ scale: 0.97 }} onClick={abrirMadrugada}
+          className="flex w-full items-center justify-between rounded-[28px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-5 text-left text-[#fbeef1] shadow-macia">
+          <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Modo madrugada</p><p className="font-serif text-xl font-semibold">{bebe.nome} acordou à noite?</p><p className="text-sm opacity-75">Um guia passo a passo, na hora.</p></div>
+          <Moon size={30} />
+        </motion.button>
+      )}
+
+      {dormirHoje && (
+        <Cartao tom="lilas" className="flex items-center justify-between">
+          <div><p className="text-xs font-extrabold text-ink-soft">Hora de dormir hoje</p><p className="font-serif text-2xl font-semibold">{dormirHoje.hora}</p></div>
+          <p className="max-w-[55%] text-right text-sm text-ink-soft">Comece o ritual uns 25 minutos antes.</p>
+        </Cartao>
+      )}
+
       {/* Plano */}
       {ctx.tem("sono") ? (
         (() => {
           const dia = diaAtual();
           const d = ctx.itens("sono").find((x) => x.tipo === "dia" && x.dia === dia);
-          const feitos = (passos[dia] || []).length;
-          const concluidos = ctx.itens("sono").filter((x) => x.tipo === "dia" && (passos[x.dia] || []).length >= x.passos.length).length;
+          const feitos = (missoes[dia] || []).length;
+          const concluidos = ctx.itens("sono").filter((x) => x.tipo === "dia" && x.missoes && ferr[x.dia] && (missoes[x.dia] || []).length >= x.missoes.length).length;
           return (
             <Link to="/app/plano" className="block">
               <Cartao className="flex items-center gap-4">
@@ -78,9 +100,9 @@ export default function Inicio({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
                   <div><div className="font-serif text-2xl font-semibold leading-none">{dia}</div><div className="text-[10px] font-extrabold text-ink-mute">DE 10</div></div>
                 </Anel>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-rosa-600 noite:text-rosa-300">Hoje · {feitos}/{d?.passos.length ?? 0} feitos</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-rosa-600 noite:text-rosa-300">Dia {dia} · {feitos}/{d?.missoes?.length ?? 0} missões</span>
                   <h2 className="text-lg font-semibold leading-snug">{d?.titulo}</h2>
-                  <p className="truncate text-sm text-ink-soft">{d?.objetivo}</p>
+                  <p className="truncate text-sm text-ink-soft">{d?.subtitulo}</p>
                 </div>
                 <ChevronRight className="shrink-0 text-ink-mute" />
               </Cartao>

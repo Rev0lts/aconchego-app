@@ -1,0 +1,580 @@
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown, Minus, Moon, Play, Plus, Sparkles, X } from "lucide-react";
+import type { Ctx } from "./AppMae";
+import { useDiario } from "./comum";
+import { dur, hojeISO, hhmm, ls, useLocal } from "../lib/store";
+import { idadeMeses, janelaPara, sonoEntre } from "../lib/sono";
+import {
+  DESP, LAT, PASSOS_RITUAL, PRINCIPAL, QUARTO, RITUAL_PADRAO, SINAIS, abrirMadrugada, checkinsOrdenados, horaDeDormirHoje, hm, min, prontaParaSubir,
+  type Assoc, type Diag, type Horarios,
+} from "./metodo";
+import { Anel, Botao, cx, useToast } from "../ui";
+
+type P = { ctx: Ctx; concluir: () => void; feita: boolean };
+
+function Opcoes({ ops, valor, onEscolher, colunas = 1 }: { ops: string[]; valor?: number; onEscolher: (i: number) => void; colunas?: number }) {
+  return (
+    <div className={cx("grid gap-2", colunas === 2 && "grid-cols-2")}>
+      {ops.map((o, i) => (
+        <motion.button key={o} whileTap={{ scale: 0.97 }} onClick={() => onEscolher(i)}
+          className={cx("rounded-2xl border-2 px-4 py-3.5 text-left font-bold transition-colors", valor === i ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
+          {o}
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
+const Titulo = ({ children }: { children: React.ReactNode }) => <h3 className="text-xl font-semibold leading-snug">{children}</h3>;
+
+/* ================= Dia 1: Diagnóstico ================= */
+const ASSOC: { v: Assoc; t: string }[] = [
+  { v: "peito", t: "Mamando (peito ou mamadeira)" },
+  { v: "colo", t: "No colo, ninando" },
+  { v: "movimento", t: "Em movimento (carrinho, sling, carro)" },
+  { v: "nenhuma", t: "Sozinho no berço" },
+];
+export function Diagnostico({ ctx, concluir, feita }: P) {
+  const [diag, setDiag] = useLocal<Diag | null>("ac_diag", null);
+  const [r, setR] = useState<number[]>([]);
+  const [refazer, setRefazer] = useState(false);
+  const nome = ctx.bebe?.nome ?? "seu bebê";
+  const qs = [
+    { q: `Como ${nome} costuma pegar no sono à noite?`, op: ASSOC.map((a) => a.t) },
+    { q: "Qual é a maior dificuldade hoje?", op: PRINCIPAL },
+    { q: "Quanto tempo leva, hoje, para ele pegar no sono?", op: LAT },
+    { q: "Quantas vezes ele acorda numa noite comum?", op: DESP },
+  ];
+  if (diag && !refazer) {
+    const foco = diag.assoc !== "nenhuma" ? "a escada da autonomia (Dias 6 a 8)" : ["o modo madrugada e os horários (Dias 5 e 7)", "a hora de dormir e o ritual (Dias 4 e 5)", "o planejador de sonecas (Dia 9)", "o quarto e os horários (Dias 3 e 5)"][diag.principal];
+    return (
+      <div className="space-y-3">
+        <div className="rounded-3xl bg-gradient-to-br from-lilas-200 to-rosa-100 p-5 text-ameixa">
+          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider"><Sparkles size={14} /> Diagnóstico de {nome}</p>
+          <p className="mt-2 text-lg font-semibold">
+            {diag.assoc === "nenhuma" ? "Já adormece sem ajuda: o foco é horário e sonecas." : `Associação de sono: ${ASSOC.find((a) => a.v === diag.assoc)!.t.toLowerCase()}.`}
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            <li>• Maior dificuldade: <b>{PRINCIPAL[diag.principal].toLowerCase()}</b></li>
+            <li>• Hoje leva <b>{LAT[diag.lat].toLowerCase()}</b> para dormir e acorda <b>{DESP[diag.desp].toLowerCase()}</b></li>
+            <li>• Onde vamos focar: <b>{foco}</b></li>
+          </ul>
+        </div>
+        {!feita && <Botao className="w-full" onClick={concluir}>Tudo certo, guardar diagnóstico</Botao>}
+        <button className="w-full text-sm font-bold text-ink-soft underline" onClick={() => { setR([]); setRefazer(true); }}>Refazer o diagnóstico</button>
+      </div>
+    );
+  }
+  const i = r.length;
+  return (
+    <div>
+      <div className="mb-4 flex gap-1.5">{qs.map((_, k) => <div key={k} className={cx("h-1.5 flex-1 rounded-full", k < i ? "bg-rosa-400" : "bg-linha")} />)}</div>
+      <AnimatePresence mode="wait">
+        <motion.div key={i} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+          <Titulo>{qs[i].q}</Titulo>
+          <div className="mt-3">
+            <Opcoes ops={qs[i].op} onEscolher={(k) => {
+              const nr = [...r, k];
+              if (nr.length === qs.length) {
+                setDiag({ assoc: ASSOC[nr[0]].v, principal: nr[1], lat: nr[2], desp: nr[3], data: hojeISO() });
+                setRefazer(false);
+                if (!feita) concluir();
+              } else setR(nr);
+            }} />
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ================= Dia 2: Sinais ================= */
+export function Sinais({ ctx, concluir, feita }: P) {
+  const [sel, setSel] = useLocal<string[]>("ac_sinais", []);
+  const nome = ctx.bebe?.nome ?? "o bebê";
+  const meses = idadeMeses(ctx.bebe?.nasc) ?? 6;
+  const j = janelaPara(meses);
+  const alternar = (s: string) => setSel(sel.includes(s) ? sel.filter((x) => x !== s) : [...sel, s]);
+  return (
+    <div className="space-y-4">
+      {(["precoces", "tardios"] as const).map((g) => (
+        <div key={g}>
+          <p className={cx("mb-2 text-xs font-extrabold uppercase tracking-wider", g === "precoces" ? "text-salvia-600 noite:text-salvia-200" : "text-rosa-600 noite:text-rosa-300")}>
+            {g === "precoces" ? "Sinais precoces · hora de começar" : "Sinais tardios · já passou um pouco"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SINAIS[g].map((s) => (
+              <motion.button key={s} whileTap={{ scale: 0.94 }} onClick={() => alternar(s)}
+                className={cx("rounded-full border-2 px-3.5 py-2 text-sm font-bold", sel.includes(s) ? (g === "precoces" ? "border-salvia-400 bg-salvia-t" : "border-rosa-400 bg-rosa-t") : "border-linha bg-surface")}>
+                {sel.includes(s) && "✓ "}{s}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="rounded-3xl bg-manteiga-t p-4">
+        <p className="font-bold">O alarme de {nome}</p>
+        <p className="mt-1 text-sm text-ink-soft">Na idade dele, comece a observar entre <b>{dur(j.de)}</b> e <b>{dur(j.a)}</b> depois que acordou. Quando aparecer {sel.filter((s) => SINAIS.precoces.includes(s))[0]?.toLowerCase() ?? "o primeiro sinal precoce"}, comece o ritual.</p>
+      </div>
+      {!feita && <Botao className="w-full" disabled={!sel.length} onClick={concluir}>Guardar os sinais de {nome}</Botao>}
+    </div>
+  );
+}
+
+/* ================= Dia 3: Quarto ================= */
+export function Quarto({ concluir, feita }: P) {
+  const [ok, setOk] = useLocal<Record<string, boolean>>("ac_quarto", {});
+  const nota = Math.round((QUARTO.filter((q) => ok[q.id]).length / QUARTO.length) * 100);
+  const grupos = [...new Set(QUARTO.map((q) => q.grupo))];
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4 rounded-3xl bg-azul-t p-4">
+        <Anel valor={nota / 100} tamanho={78} cor={nota >= 80 ? "#8dbd9b" : nota >= 50 ? "#f0c36b" : "#e8909f"}>
+          <span className="font-serif text-xl font-semibold">{nota}</span>
+        </Anel>
+        <div>
+          <p className="font-bold">{nota >= 80 ? "Quarto pronto para dormir bem" : nota >= 50 ? "Quase lá" : "Bastante coisa para ajustar"}</p>
+          <p className="text-sm text-ink-soft">Toque nos itens que o quarto já tem.</p>
+        </div>
+      </div>
+      {grupos.map((g) => (
+        <div key={g}>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-soft">{g}</p>
+          <div className="space-y-2">
+            {QUARTO.filter((q) => q.grupo === g).map((q) => (
+              <motion.button key={q.id} whileTap={{ scale: 0.98 }} onClick={() => setOk({ ...ok, [q.id]: !ok[q.id] })}
+                className={cx("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left text-sm font-bold", ok[q.id] ? "border-transparent bg-salvia-t" : "border-linha bg-surface")}>
+                <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", ok[q.id] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{ok[q.id] && <Check size={14} strokeWidth={3.5} />}</span>
+                {q.t}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {!feita && <Botao className="w-full" onClick={concluir}>Concluir a auditoria</Botao>}
+    </div>
+  );
+}
+
+/* ================= Dia 4: Ritual ================= */
+export function Ritual({ concluir, feita }: P) {
+  const [ritual, setRitual] = useLocal<string[]>("ac_ritual", RITUAL_PADRAO);
+  const [tocando, setTocando] = useState(false);
+  const total = ritual.reduce((a, id) => a + PASSOS_RITUAL[id].min, 0);
+  const fora = Object.keys(PASSOS_RITUAL).filter((id) => !ritual.includes(id));
+  const mover = (i: number, d: number) => {
+    const n = [...ritual]; const j = i + d;
+    if (j < 0 || j >= n.length) return;
+    [n[i], n[j]] = [n[j], n[i]]; setRitual(n);
+  };
+  return (
+    <div className="space-y-4">
+      <div className={cx("flex items-center justify-between rounded-3xl p-4", total >= 20 && total <= 35 ? "bg-salvia-t" : "bg-manteiga-t")}>
+        <div>
+          <p className="font-bold">Seu ritual tem {total} minutos</p>
+          <p className="text-sm text-ink-soft">{total < 20 ? "Um pouco curto: inclua mais um passo calmo." : total > 35 ? "Longo demais: tire um passo." : "Ótima duração."}</p>
+        </div>
+        <span className="font-serif text-3xl font-semibold">{total}′</span>
+      </div>
+      <div className="space-y-2">
+        {ritual.map((id, i) => (
+          <motion.div layout key={id} className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface p-3">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rosa-t text-sm font-extrabold">{i + 1}</span>
+            <span className="text-xl">{PASSOS_RITUAL[id].emoji}</span>
+            <span className="flex-1 text-sm font-bold">{PASSOS_RITUAL[id].nome}<span className="block text-xs font-semibold text-ink-mute">{PASSOS_RITUAL[id].min} min</span></span>
+            <button aria-label="Subir" onClick={() => mover(i, -1)} className="p-1 text-ink-mute"><ArrowUp size={18} /></button>
+            <button aria-label="Descer" onClick={() => mover(i, 1)} className="p-1 text-ink-mute"><ArrowDown size={18} /></button>
+            <button aria-label="Tirar" onClick={() => setRitual(ritual.filter((x) => x !== id))} className="p-1 text-ink-mute"><X size={18} /></button>
+          </motion.div>
+        ))}
+      </div>
+      {fora.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {fora.map((id) => (
+            <button key={id} onClick={() => setRitual([...ritual.filter((x) => x !== "berco"), id, ...(ritual.includes("berco") ? ["berco"] : [])])}
+              className="flex items-center gap-1 rounded-full border-2 border-dashed border-linha px-3 py-1.5 text-sm font-bold text-ink-soft">
+              <Plus size={14} /> {PASSOS_RITUAL[id].emoji} {PASSOS_RITUAL[id].nome}
+            </button>
+          ))}
+        </div>
+      )}
+      {ritual.includes("mamada") && ritual.indexOf("mamada") > ritual.length - 3 && (
+        <p className="rounded-2xl bg-manteiga-t p-3 text-sm">💡 A mamada está perto do fim. Leve para o começo, para ele não adormecer mamando.</p>
+      )}
+      <Botao className="w-full" onClick={() => setTocando(true)}><Play size={18} /> Começar o ritual agora</Botao>
+      {!feita && <Botao variante="contorno" className="w-full" onClick={concluir}>Guardar meu ritual</Botao>}
+      <AnimatePresence>{tocando && <TocadorRitual passos={ritual} fechar={() => { setTocando(false); if (!feita) concluir(); }} />}</AnimatePresence>
+    </div>
+  );
+}
+
+function TocadorRitual({ passos, fechar }: { passos: string[]; fechar: () => void }) {
+  const [i, setI] = useState(0);
+  const [seg, setSeg] = useState(0);
+  const p = PASSOS_RITUAL[passos[i]];
+  useEffect(() => { setSeg(0); const t = setInterval(() => setSeg((s) => s + 1), 1000); return () => clearInterval(t); }, [i]);
+  const fim = i >= passos.length - 1;
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[#3a2f45] to-[#2b2230] px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(20px+env(safe-area-inset-top))] text-[#fbeef1]">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-bold opacity-70">Ritual · passo {i + 1} de {passos.length}</span>
+        <button onClick={fechar} aria-label="Fechar"><X /></button>
+      </div>
+      <div className="mt-3 flex gap-1">{passos.map((_, k) => <div key={k} className={cx("h-1.5 flex-1 rounded-full", k <= i ? "bg-rosa-300" : "bg-white/15")} />)}</div>
+      <AnimatePresence mode="wait">
+        <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="flex flex-1 flex-col items-center justify-center text-center">
+          <div className="grid h-32 w-32 animate-respira place-items-center rounded-full bg-white/10 text-6xl">{p.emoji}</div>
+          <h2 className="mt-6 text-3xl font-semibold">{p.nome}</h2>
+          <p className="mt-3 max-w-xs text-lg opacity-80">{p.dica}</p>
+          <p className="mt-6 font-serif text-4xl font-semibold tabular-nums">{Math.floor(seg / 60)}:{String(seg % 60).padStart(2, "0")}<span className="text-lg opacity-60"> / {p.min} min</span></p>
+        </motion.div>
+      </AnimatePresence>
+      <button onClick={() => (fim ? fechar() : setI(i + 1))} className="rounded-full bg-rosa-300 py-4 text-lg font-extrabold text-[#3a2531]">
+        {fim ? "Boa noite 💗" : "Próximo passo"}
+      </button>
+    </motion.div>
+  );
+}
+
+/* ================= Dia 5: Horários (ajuste gradual) ================= */
+export function HoraDormir({ ctx, concluir, feita }: P) {
+  const [h, setH] = useLocal<Horarios | null>("ac_horarios", null);
+  const meses = idadeMeses(ctx.bebe?.nasc) ?? 6;
+  const [acordar, setAcordar] = useState(h?.acordar ?? "07:00");
+  const [real, setReal] = useState(h?.dormeReal ?? "21:00");
+  const alvoSug = meses < 4 ? "21:00" : meses < 12 ? "19:30" : "20:00";
+  const [alvo, setAlvo] = useState(h?.alvo ?? alvoSug);
+  const hoje = horaDeDormirHoje(h);
+  const nome = ctx.bebe?.nome ?? "o bebê";
+
+  if (h && hoje) {
+    const passos = Math.max(0, Math.round(((min(h.dormeReal) - min(h.alvo) + 1440) % 1440) / 15));
+    return (
+      <div className="space-y-4">
+        <div className="rounded-3xl bg-gradient-to-br from-lilas-200 to-azul-200 p-5 text-center text-ameixa">
+          <p className="text-sm font-bold opacity-80">Hora de dormir de hoje</p>
+          <p className="font-serif text-5xl font-semibold">{hoje.hora}</p>
+          <p className="mt-1 text-sm font-bold opacity-80">Ritual começa às {hm(min(hoje.hora) - 25)} · acordar às {h.acordar}</p>
+        </div>
+        <div className="rounded-3xl bg-surface-2 p-4">
+          <p className="mb-3 font-bold">Caminho até {h.alvo}</p>
+          <div className="flex items-center gap-1">
+            {Array.from({ length: passos + 1 }, (_, k) => (
+              <div key={k} className={cx("h-3 flex-1 rounded-full", k <= passos - hoje.faltam ? "bg-salvia-400" : "bg-linha")} />
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-ink-soft">
+            {hoje.chegou ? `Chegou ao horário ideal. Agora é manter ${h.alvo}.` : `Faltam ${hoje.faltam} ajustes de 15 minutos. Cada 2 noites em que ${nome} dormir em até 15 minutos, o app antecipa sozinho. Noites boas até agora: ${hoje.boas}.`}
+          </p>
+        </div>
+        {!feita && <Botao className="w-full" onClick={concluir}>Entendi o meu horário</Botao>}
+        <button className="w-full text-sm font-bold text-ink-soft underline" onClick={() => setH(null)}>Refazer os horários</button>
+      </div>
+    );
+  }
+  const campo = (rot: string, v: string, set: (s: string) => void, ajuda: string) => (
+    <label className="block">
+      <span className="text-sm font-bold">{rot}</span>
+      <input type="time" value={v} onChange={(e) => set(e.target.value)} className="mt-1 w-full rounded-2xl border-2 border-linha bg-surface px-4 text-lg font-bold" />
+      <span className="mt-1 block text-xs text-ink-mute">{ajuda}</span>
+    </label>
+  );
+  return (
+    <div className="space-y-4">
+      {campo("Horário de acordar", acordar, setAcordar, "O mesmo todos os dias, com até 30 minutos de diferença.")}
+      {campo(`Que horas ${nome} realmente pega no sono hoje?`, real, setReal, "Não a hora que você coloca no berço: a hora que ele dorme.")}
+      {campo("Horário ideal de dormir", alvo, setAlvo, `Sugestão para a idade: ${alvoSug}.`)}
+      <Botao className="w-full" onClick={() => setH({ acordar, dormeReal: real, alvo, inicio: hojeISO() })}>Calcular a hora de dormir <ArrowRight size={18} /></Botao>
+    </div>
+  );
+}
+
+/* ================= Dia 6: Escada ================= */
+export function useEscada(ctx: Ctx) {
+  const diag = ls.get<Diag | null>("ac_diag", null);
+  const escada = ctx.itens("sono").find((x) => x.tipo === "escada");
+  const assoc: Assoc = diag?.assoc ?? "colo";
+  const degraus = assoc === "nenhuma" ? null : (escada?.trilhas?.[assoc] as { titulo: string; como: string; madrugada: string }[] | undefined) ?? null;
+  return { escada, assoc, degraus, diag };
+}
+
+export function Escada({ ctx, concluir, feita }: P) {
+  const { escada, assoc, degraus, diag } = useEscada(ctx);
+  const [degrau, setDegrau] = useLocal<number>("ac_degrau", 0);
+  const toast = useToast();
+  const subir = prontaParaSubir();
+  const [aberto, setAberto] = useState<number | null>(null);
+  if (!degraus)
+    return (
+      <div className="space-y-3">
+        <div className="rounded-3xl bg-salvia-t p-4"><p className="font-bold">{escada?.sem_associacao}</p></div>
+        {!diag && <p className="text-sm text-ink-soft">Faça o diagnóstico do Dia 1 para montar a escada certa.</p>}
+        {!feita && <Botao className="w-full" onClick={concluir}>Entendi</Botao>}
+      </div>
+    );
+  const escolher = (k: number) => { setDegrau(k); ls.set("ac_degrau_desde", hojeISO()); };
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-ink-soft">Trilha montada pelo diagnóstico: <b>{ASSOC.find((a) => a.v === assoc)?.t.toLowerCase()}</b>. Toque num degrau para ver como fazer.</p>
+      {subir && degrau < degraus.length - 1 && (
+        <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-3xl bg-gradient-to-r from-salvia-200 to-azul-200 p-4 text-ameixa">
+          <p className="font-bold">🎉 2 noites dormindo em até 15 minutos!</p>
+          <p className="text-sm">Pronta para subir um degrau?</p>
+          <Botao variante="claro" className="mt-3 !py-2" onClick={() => { escolher(degrau + 1); toast("Subiu um degrau 🪜"); }}>Subir para o degrau {degrau + 2}</Botao>
+        </motion.div>
+      )}
+      <div className="relative space-y-2 pl-4">
+        <div className="absolute bottom-4 left-[27px] top-4 w-0.5 bg-linha" />
+        {degraus.map((d, k) => {
+          const atual = k === degrau, feito = k < degrau;
+          return (
+            <div key={k} className="relative">
+              <button onClick={() => setAberto(aberto === k ? null : k)} className={cx("flex w-full items-center gap-3 rounded-2xl p-3 text-left", atual ? "bg-rosa-t ring-2 ring-rosa-400" : feito ? "bg-salvia-t" : "bg-surface-2")}>
+                <span className={cx("z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold", atual ? "bg-rosa-400 text-white" : feito ? "bg-salvia-400 text-white" : "bg-linha text-ink-soft")}>
+                  {feito ? <Check size={13} strokeWidth={3.5} /> : k + 1}
+                </span>
+                <span className="flex-1 text-sm font-bold">{d.titulo}{atual && <span className="ml-2 rounded-full bg-rosa-400 px-2 py-0.5 text-[10px] text-white">ATUAL</span>}</span>
+                <ChevronDown size={16} className={cx("text-ink-mute transition-transform", aberto === k && "rotate-180")} />
+              </button>
+              <AnimatePresence>
+                {aberto === k && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                    <div className="ml-9 mt-2 space-y-2 rounded-2xl border border-linha bg-surface p-3 text-sm">
+                      <p><b>Na hora de dormir:</b> {d.como}</p>
+                      <p><b>Na madrugada:</b> {d.madrugada}</p>
+                      {k !== degrau && <button className="font-bold text-rosa-600 underline" onClick={() => escolher(k)}>Estou neste degrau</button>}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </div>
+      {!feita && <Botao className="w-full" onClick={concluir}>Começar no degrau {degrau + 1}</Botao>}
+    </div>
+  );
+}
+
+/* ================= Dia 7: Modo madrugada ================= */
+export function Madrugada({ concluir, feita }: P) {
+  const [cfg, setCfg] = useLocal<{ espera: number }>("ac_madru", { espera: 3 });
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="mb-2 font-bold">Quanto tempo ouvir antes de entrar?</p>
+        <div className="grid grid-cols-3 gap-2">
+          {[2, 3, 5].map((m) => (
+            <button key={m} onClick={() => setCfg({ espera: m })} className={cx("rounded-2xl border-2 py-3 font-extrabold", cfg.espera === m ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{m} min</button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-ink-mute">Choro forte, você entra na hora. A pausa é para resmungos.</p>
+      </div>
+      <button onClick={() => { abrirMadrugada(); if (!feita) concluir(); }}
+        className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-5 text-left text-[#fbeef1]">
+        <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Testar agora</p><p className="font-serif text-2xl font-semibold">Abrir o modo madrugada</p></div>
+        <Moon size={32} />
+      </button>
+    </div>
+  );
+}
+
+/* ================= Dia 8: Fome ou hábito ================= */
+export function Fome({ ctx, concluir, feita }: P) {
+  const meses = idadeMeses(ctx.bebe?.nasc) ?? 6;
+  const [r, setR] = useState<number[]>([]);
+  const qs = [
+    { q: "Quanto tempo faz desde a última mamada?", op: ["Menos de 2 horas", "2 a 3 horas", "Mais de 3 horas"] },
+    { q: "Quando você oferece, como ele mama?", op: ["Com vontade, por vários minutos", "Uns poucos goles e já apaga", "Ainda não ofereci"] },
+    { q: "Ele comeu e mamou bem durante o dia?", op: ["Sim", "Menos que o normal"] },
+  ];
+  const fim = r.length === qs.length;
+  let pts = 0;
+  if (fim) { pts += [0, 1, 2][r[0]]; pts += [2, -1, 0][r[1]]; pts += [0, 2][r[2]]; }
+  const fome = meses < 6 || pts >= 2;
+  return (
+    <div className="space-y-3">
+      {meses < 6 && <p className="rounded-2xl bg-manteiga-t p-3 text-sm">Com menos de 6 meses, mamadas noturnas são esperadas. Na dúvida, ofereça sempre.</p>}
+      {!fim ? (
+        <AnimatePresence mode="wait">
+          <motion.div key={r.length} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+            <Titulo>{qs[r.length].q}</Titulo>
+            <div className="mt-3"><Opcoes ops={qs[r.length].op} onEscolher={(k) => setR([...r, k])} /></div>
+          </motion.div>
+        </AnimatePresence>
+      ) : (
+        <motion.div initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={cx("rounded-3xl p-5", fome ? "bg-manteiga-t" : "bg-lilas-t")}>
+          <p className="text-2xl">{fome ? "🍼" : "🌙"}</p>
+          <p className="mt-1 text-lg font-semibold">{fome ? "Pode ser fome: ofereça" : "Parece mais hábito"}</p>
+          <p className="mt-1 text-sm">{fome ? "Mamada com luz baixa e sem conversa. Termine antes de ele apagar e volte para o berço sonolento." : "Tente primeiro a ajuda do seu degrau por alguns minutos. Se ele continuar chamando ou o choro aumentar, ofereça a mamada."}</p>
+          <button className="mt-3 text-sm font-bold underline" onClick={() => setR([])}>Responder de novo</button>
+        </motion.div>
+      )}
+      <p className="text-xs text-ink-mute">Quem orienta quando reduzir as mamadas noturnas é o pediatra.</p>
+      {fim && !feita && <Botao className="w-full" onClick={concluir}>Entendi</Botao>}
+    </div>
+  );
+}
+
+/* ================= Dia 9: Planejador de sonecas ================= */
+export function Sonecas({ ctx, concluir, feita }: P) {
+  const meses = idadeMeses(ctx.bebe?.nasc) ?? 6;
+  const j = janelaPara(meses);
+  const { ev } = useDiario();
+  const ultAcorda = ev.filter((x) => x.e === "acorda" && new Date(x.t).getHours() < 10 && x.t > Date.now() - 864e5).at(-1);
+  const horarios = ls.get<Horarios | null>("ac_horarios", null);
+  const [acordou, setAcordou] = useState(ultAcorda ? hhmm(ultAcorda.t) : horarios?.acordar ?? "07:00");
+  const n = parseInt(j.son, 10) || 2;
+  const dur0 = meses < 6 ? 60 : 75;
+  const plano = useMemo(() => {
+    let t = min(acordou);
+    const out: { tipo: string; ini: number; fim?: number }[] = [];
+    for (let k = 0; k < n; k++) {
+      const ini = t + (j.de + j.a) / 2;
+      const d = k === n - 1 && n > 2 ? 40 : dur0;
+      out.push({ tipo: `Soneca ${k + 1}`, ini, fim: ini + d });
+      t = ini + d;
+    }
+    out.push({ tipo: "Hora de dormir", ini: t + j.a });
+    return out;
+  }, [acordou, n, j.de, j.a, dur0]);
+  return (
+    <div className="space-y-4">
+      <label className="block text-sm font-bold">Acordou às
+        <input type="time" value={acordou} onChange={(e) => setAcordou(e.target.value)} className="mt-1 w-full rounded-2xl border-2 border-linha bg-surface px-4 text-lg font-bold" />
+      </label>
+      <div className="relative space-y-2 pl-6">
+        <div className="absolute bottom-3 left-[11px] top-3 w-0.5 bg-linha" />
+        <div className="relative flex items-center gap-3"><span className="absolute -left-6 h-3 w-3 rounded-full bg-manteiga-400" /><b className="w-14 tabular-nums">{acordou}</b><span className="text-sm">Acordou ☀️</span></div>
+        {plano.map((p) => (
+          <div key={p.tipo} className="relative flex items-center gap-3">
+            <span className={cx("absolute -left-6 h-3 w-3 rounded-full", p.fim ? "bg-azul-400" : "bg-lilas-400")} />
+            <b className="w-14 tabular-nums">{hm(p.ini)}</b>
+            <span className={cx("flex-1 rounded-2xl p-3 text-sm font-bold", p.fim ? "bg-azul-t" : "bg-lilas-t")}>
+              {p.fim ? `${p.tipo} · até ${hm(p.fim)}` : `${p.tipo} 🌙`}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="text-xs text-ink-mute">Um guia para a idade dele ({j.rot}). Os sinais de sono continuam valendo mais que o relógio.</p>
+      {!feita && <Botao className="w-full" onClick={concluir}>Usar este planejamento</Botao>}
+    </div>
+  );
+}
+
+/* ================= Dia 10: Relatório ================= */
+export function Relatorio({ ctx, concluir, feita }: P) {
+  const cs = checkinsOrdenados();
+  const { ev } = useDiario();
+  const diag = ls.get<Diag | null>("ac_diag", null);
+  const media = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+  const ini = cs.slice(0, 2).map(([, c]) => c), fim = cs.slice(-2).map(([, c]) => c);
+  const latA = media(ini.map((c) => c.lat)) ?? diag?.lat ?? null, latB = media(fim.map((c) => c.lat));
+  const despA = media(ini.map((c) => c.desp)) ?? diag?.desp ?? null, despB = media(fim.map((c) => c.desp));
+  const dias = Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (13 - k)); return sonoEntre(ev, d.getTime(), d.getTime() + 864e5); }).filter((v) => v > 0);
+  const sonoA = media(dias.slice(0, 3)), sonoB = media(dias.slice(-3));
+  const problemas = ctx.itens("sono").find((x) => x.tipo === "problemas")?.lista ?? [];
+  const [aberto, setAberto] = useState<number | null>(null);
+  const linha = (rot: string, a: string, b: string, melhor: boolean | null) => (
+    <div className="flex items-center gap-2 rounded-2xl bg-surface p-3">
+      <span className="flex-1 text-sm font-bold">{rot}</span>
+      <span className="text-sm text-ink-mute">{a}</span><ArrowRight size={14} className="text-ink-mute" />
+      <span className={cx("text-sm font-extrabold", melhor === true && "text-salvia-600 noite:text-salvia-200", melhor === false && "text-rosa-600")}>{b}</span>
+    </div>
+  );
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2 rounded-3xl bg-gradient-to-br from-rosa-100 to-lilas-200 p-4 text-ameixa [--surface:#fff]">
+        <p className="font-bold">Começo do plano → agora</p>
+        {latA !== null && latB !== null ? linha("Tempo para dormir", LAT[Math.round(latA)], LAT[Math.round(latB)], latB < latA ? true : latB > latA ? false : null) : <p className="text-sm">Faça check-ins para ver o tempo para dormir.</p>}
+        {despA !== null && despB !== null && linha("Despertares por noite", despA.toFixed(1), despB.toFixed(1), despB < despA ? true : despB > despA ? false : null)}
+        {sonoA && sonoB && dias.length >= 4 ? linha("Sono em 24h (diário)", dur(sonoA), dur(sonoB), sonoB > sonoA ? true : null) : null}
+      </div>
+      {cs.length > 1 && (
+        <div className="rounded-3xl bg-surface-2 p-4">
+          <p className="mb-3 text-sm font-bold">Despertares noite a noite</p>
+          <div className="flex h-24 items-end gap-1.5">
+            {cs.slice(-14).map(([d, c]) => (
+              <div key={d} className="flex flex-1 flex-col items-center gap-1">
+                <motion.div initial={{ height: 0 }} animate={{ height: `${Math.max(6, (c.desp / 4) * 100)}%` }} className="w-full rounded-t-lg bg-lilas-400" />
+                <span className="text-[9px] font-bold text-ink-mute">{d.slice(8)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div>
+        <p className="mb-2 font-bold">Problemas comuns: o que fazer</p>
+        <div className="space-y-2">
+          {problemas.map((p: { titulo: string; texto: string }, k: number) => (
+            <div key={k} className="rounded-2xl border border-linha bg-surface">
+              <button onClick={() => setAberto(aberto === k ? null : k)} className="flex w-full items-center justify-between gap-2 p-3 text-left text-sm font-bold">
+                {p.titulo}<ChevronDown size={16} className={cx("shrink-0 text-ink-mute transition-transform", aberto === k && "rotate-180")} />
+              </button>
+              <AnimatePresence>
+                {aberto === k && (
+                  <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-3 pb-3 text-sm text-ink-soft">{p.texto}</motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </div>
+      {!feita && <Botao className="w-full" onClick={concluir}>Concluir o plano 🎉</Botao>}
+    </div>
+  );
+}
+
+export const FERRAMENTAS: Record<string, { nome: string; C: (p: P) => JSX.Element }> = {
+  diagnostico: { nome: "Diagnóstico", C: Diagnostico },
+  sinais: { nome: "Os sinais do seu bebê", C: Sinais },
+  quarto: { nome: "Auditoria do quarto", C: Quarto },
+  ritual: { nome: "Construtor de ritual", C: Ritual },
+  horarios: { nome: "Calculadora da hora de dormir", C: HoraDormir },
+  escada: { nome: "Sua escada da autonomia", C: Escada },
+  madrugada: { nome: "Modo madrugada", C: Madrugada },
+  fome: { nome: "Decisor fome ou hábito", C: Fome },
+  sonecas: { nome: "Planejador de sonecas", C: Sonecas },
+  relatorio: { nome: "Seu relatório", C: Relatorio },
+};
+
+/* ================= Check-in da manhã ================= */
+export function CheckinManha({ nome, compacto = false }: { nome: string; compacto?: boolean }) {
+  const [cs, setCs] = useLocal<Record<string, { lat: number; desp: number; mae: number }>>("ac_checkins", {});
+  const [r, setR] = useState<{ lat?: number; desp?: number }>({});
+  const toast = useToast();
+  const hoje = hojeISO();
+  if (cs[hoje]) return compacto ? null : (
+    <div className="rounded-3xl bg-salvia-t p-4 text-sm font-bold">✓ Check-in de hoje feito: {LAT[cs[hoje].lat].toLowerCase()} para dormir, {DESP[cs[hoje].desp].toLowerCase()} acordou.</div>
+  );
+  return (
+    <motion.div layout className="rounded-[28px] bg-gradient-to-br from-manteiga-200 to-rosa-100 p-5 text-ameixa">
+      <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Check-in da manhã</p>
+      <h3 className="text-xl font-semibold">Como foi a noite de {nome}?</h3>
+      {r.lat === undefined ? (
+        <>
+          <p className="mt-3 text-sm font-bold">Quanto tempo levou para pegar no sono?</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">{LAT.map((l, k) => <button key={l} onClick={() => setR({ lat: k })} className="rounded-2xl bg-white/80 py-2.5 text-sm font-bold">{l}</button>)}</div>
+        </>
+      ) : r.desp === undefined ? (
+        <>
+          <p className="mt-3 text-sm font-bold">Quantas vezes acordou à noite?</p>
+          <div className="mt-2 grid grid-cols-5 gap-1.5">{["0", "1", "2", "3", "4+"].map((l, k) => <button key={l} onClick={() => setR({ ...r, desp: k })} className="rounded-2xl bg-white/80 py-2.5 font-extrabold">{l}</button>)}</div>
+        </>
+      ) : (
+        <>
+          <p className="mt-3 text-sm font-bold">E você, como acordou?</p>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {["😩", "😐", "🙂", "😊"].map((e, k) => (
+              <button key={e} onClick={() => { setCs({ ...cs, [hoje]: { lat: r.lat!, desp: r.desp!, mae: k } }); toast("Check-in guardado 💗"); }} className="rounded-2xl bg-white/80 py-2 text-2xl">{e}</button>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="mt-3 flex gap-1">{[0, 1, 2].map((k) => <div key={k} className={cx("h-1 flex-1 rounded-full", k < (r.lat === undefined ? 0 : r.desp === undefined ? 1 : 2) ? "bg-rosa-400" : "bg-white/70")} />)}</div>
+      {r.lat !== undefined && <button className="mt-2 text-xs font-bold underline opacity-70" onClick={() => setR({})}><Minus size={10} className="inline" /> recomeçar</button>}
+    </motion.div>
+  );
+}

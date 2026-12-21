@@ -12,6 +12,7 @@ import Plano from "./Plano";
 import Diario from "./Diario";
 import Janelas from "./Janelas";
 import Fases from "./Fases";
+import ModoMadrugada from "./Madrugada";
 
 export type Bebe = { nome: string; nasc: string };
 export type Ctx = { sessao: Sessao; bebe: Bebe | null; tem: (m: string) => boolean; itens: (m: string) => any[]; checkout: (m: string) => string };
@@ -87,6 +88,7 @@ export default function AppMae() {
         <Paginas ctx={ctx} tema={tema} />
       </div>
       <Navegacao />
+      <ModoMadrugada ctx={ctx} />
     </div>
   );
 }
