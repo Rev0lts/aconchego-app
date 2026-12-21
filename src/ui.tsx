@@ -1,0 +1,162 @@
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
+/* ---------- Ilustrações ---------- */
+export function Nuvem({ className = "", cor = "#ffffff" }: { className?: string; cor?: string }) {
+  return (
+    <svg viewBox="0 0 120 64" className={className} aria-hidden="true">
+      <path d="M22 58h70a20 20 0 0 0 2-40 28 28 0 0 0-52-6 20 20 0 0 0-26 20A14 14 0 0 0 22 58z" fill={cor} />
+    </svg>
+  );
+}
+
+export function Lua({ className = "", cor = "#f6d08a" }: { className?: string; cor?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <path d="M40 6a28 28 0 1 0 18 44A24 24 0 0 1 40 6z" fill={cor} />
+    </svg>
+  );
+}
+
+export function Estrela({ className = "", cor = "#fff", style }: { className?: string; cor?: string; style?: React.CSSProperties }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} style={style} aria-hidden="true">
+      <path d="M12 1.5c.6 5.4 4.1 9 9.5 10.5-5.4 1.5-8.9 5.1-9.5 10.5C11.4 17.1 7.9 13.5 2.5 12 7.9 10.5 11.4 6.9 12 1.5z" fill={cor} />
+    </svg>
+  );
+}
+
+/** Logo do Aconchego (nuvem + lua). */
+export function Logo({ tamanho = 40 }: { tamanho?: number }) {
+  return <img src="/icon-192.png" alt="" width={tamanho} height={tamanho} className="rounded-[30%] shadow-macia" />;
+}
+
+/* ---------- Básicos ---------- */
+export function Botao({
+  children, onClick, href, variante = "rosa", className = "", type = "button", disabled, alvo,
+}: {
+  children: ReactNode; onClick?: () => void; href?: string; variante?: "rosa" | "claro" | "contorno";
+  className?: string; type?: "button" | "submit"; disabled?: boolean; alvo?: string;
+}) {
+  const base = "inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition-all active:scale-[.97] disabled:opacity-60";
+  const v = {
+    rosa: "bg-btn text-btn-ink shadow-[0_12px_24px_-14px_rgba(232,144,159,.95)] hover:-translate-y-0.5 px-6 py-4",
+    claro: "bg-surface text-ink shadow-macia px-5 py-3",
+    contorno: "border-2 border-linha text-ink bg-surface px-5 py-3",
+  }[variante];
+  if (href)
+    return (
+      <a href={href} target={alvo} rel={alvo ? "noopener" : undefined} className={cx(base, v, className)} onClick={onClick}>
+        {children}
+      </a>
+    );
+  return (
+    <button type={type} onClick={onClick} disabled={disabled} className={cx(base, v, className)}>
+      {children}
+    </button>
+  );
+}
+
+export function Cartao({ children, className = "", tom }: { children: ReactNode; className?: string; tom?: "rosa" | "azul" | "salvia" | "manteiga" | "lilas" }) {
+  const bg = tom ? { rosa: "bg-rosa-t", azul: "bg-azul-t", salvia: "bg-salvia-t", manteiga: "bg-manteiga-t", lilas: "bg-lilas-t" }[tom] : "bg-surface shadow-macia";
+  return <div className={cx("rounded-[28px] p-5", bg, className)}>{children}</div>;
+}
+
+export function Etiqueta({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <span className={cx("inline-block text-[11px] font-extrabold uppercase tracking-[.08em] text-rosa-600 noite:text-rosa-300", className)}>{children}</span>;
+}
+
+/** Anel de progresso. */
+export function Anel({ valor, tamanho = 76, traco = 8, children, cor = "#e8909f" }: { valor: number; tamanho?: number; traco?: number; children?: ReactNode; cor?: string }) {
+  const r = (tamanho - traco) / 2, c = 2 * Math.PI * r;
+  return (
+    <div className="relative grid place-items-center" style={{ width: tamanho, height: tamanho }}>
+      <svg width={tamanho} height={tamanho} className="-rotate-90">
+        <circle cx={tamanho / 2} cy={tamanho / 2} r={r} stroke="var(--line)" strokeWidth={traco} fill="none" />
+        <motion.circle
+          cx={tamanho / 2} cy={tamanho / 2} r={r} stroke={cor} strokeWidth={traco} fill="none" strokeLinecap="round"
+          strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.min(1, valor)) }}
+          transition={{ duration: 1, ease: "easeOut" }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  );
+}
+
+/* ---------- Confete ---------- */
+const CORES = ["#f4b6c0", "#cfe4f2", "#d5e8da", "#fdeec4", "#e6defa", "#e8909f"];
+export function Confete({ ativo }: { ativo: boolean }) {
+  return (
+    <AnimatePresence>
+      {ativo && (
+        <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+          {Array.from({ length: 36 }, (_, i) => {
+            const x = (i * 37) % 100, rot = (i * 53) % 360, delay = (i % 9) * 0.04;
+            return (
+              <motion.span
+                key={i}
+                className="absolute top-[-20px] h-3 w-2 rounded-sm"
+                style={{ left: `${x}%`, background: CORES[i % CORES.length] }}
+                initial={{ y: -20, rotate: 0, opacity: 1 }}
+                animate={{ y: "105vh", rotate: rot + 360, opacity: [1, 1, 0] }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 2.2 + (i % 5) * 0.2, delay, ease: "easeIn" }}
+              />
+            );
+          })}
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ---------- Avisos rápidos ---------- */
+const ToastCtx = createContext<(m: string) => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [msg, setMsg] = useState<{ id: number; t: string } | null>(null);
+  const mostrar = useCallback((t: string) => {
+    const id = Date.now();
+    setMsg({ id, t });
+    setTimeout(() => setMsg((m) => (m?.id === id ? null : m)), 2000);
+  }, []);
+  return (
+    <ToastCtx.Provider value={mostrar}>
+      {children}
+      <AnimatePresence>
+        {msg && (
+          <motion.div
+            key={msg.id}
+            initial={{ opacity: 0, y: 20, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: 10, x: "-50%" }}
+            className="fixed bottom-[calc(108px+env(safe-area-inset-bottom))] left-1/2 z-50 whitespace-nowrap rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-fundo shadow-lg"
+          >
+            {msg.t}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </ToastCtx.Provider>
+  );
+}
+
+/** Acordeão animado. */
+export function Pergunta({ q, children }: { q: string; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div className="rounded-3xl border border-linha bg-surface">
+      <button onClick={() => setAberto(!aberto)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-extrabold">
+        {q}
+        <motion.span animate={{ rotate: aberto ? 45 : 0 }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rosa-100 text-xl text-rosa-600">+</motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {aberto && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="px-6 pb-5 text-ink-soft">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

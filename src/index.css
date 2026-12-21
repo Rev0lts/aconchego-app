@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@custom-variant noite (&:where(.noite, .noite *));
+
+:root {
+  --surface: #ffffff;
+  --surface-2: #fdf3ef;
+  --bg: #fff8f3;
+  --ink: #4a3a44;
+  --ink-soft: #7d6a74;
+  --ink-mute: #a8949e;
+  --line: #f1dfd8;
+  --rosa-t: #fbe1e5;
+  --azul-t: #e3f0f8;
+  --salvia-t: #e6f2e9;
+  --manteiga-t: #fef3d6;
+  --lilas-t: #f1ecfc;
+  --btn: #f4b6c0;
+  --btn-ink: #4a2e3a;
+  --sombra: 0 10px 30px -16px rgba(186, 120, 135, 0.55);
+}
+.noite {
+  --surface: #3b3040;
+  --surface-2: #33293a;
+  --bg: #2b2230;
+  --ink: #f6e9ec;
+  --ink-soft: #d2c1c8;
+  --ink-mute: #a593a0;
+  --line: #4b3e50;
+  --rosa-t: #4e3a4a;
+  --azul-t: #36404f;
+  --salvia-t: #354239;
+  --manteiga-t: #4a4234;
+  --lilas-t: #3f3752;
+  --btn: #f2b3be;
+  --btn-ink: #3a2531;
+  --sombra: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+
+@theme {
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Nunito", system-ui, sans-serif;
+
+  --color-creme: #fff8f3;
+  --color-rosa-50: #fdf0f2;
+  --color-rosa-100: #fbe1e5;
+  --color-rosa-200: #f7c9d1;
+  --color-rosa-300: #f4b6c0;
+  --color-rosa-400: #e8909f;
+  --color-rosa-600: #c96a7b;
+  --color-ameixa: #4a3a44;
+  --color-ameixa-soft: #7d6a74;
+  --color-azul-100: #e3f0f8;
+  --color-azul-200: #cfe4f2;
+  --color-azul-400: #7fb0d1;
+  --color-salvia-100: #e6f2e9;
+  --color-salvia-200: #d5e8da;
+  --color-salvia-400: #8dbd9b;
+  --color-salvia-600: #4f7d5c;
+  --color-manteiga-100: #fef6de;
+  --color-manteiga-200: #fdeec4;
+  --color-manteiga-400: #f0c36b;
+  --color-lilas-100: #f1ecfc;
+  --color-lilas-200: #e6defa;
+  --color-lilas-400: #a797dc;
+
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fundo: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-linha: var(--line);
+  --color-rosa-t: var(--rosa-t);
+  --color-azul-t: var(--azul-t);
+  --color-salvia-t: var(--salvia-t);
+  --color-manteiga-t: var(--manteiga-t);
+  --color-lilas-t: var(--lilas-t);
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+
+  --shadow-macia: var(--sombra);
+  --animate-flutua: flutua 6s ease-in-out infinite;
+  --animate-brilha: brilha 3s ease-in-out infinite;
+  --animate-respira: respira 4s ease-in-out infinite;
+  --animate-deriva: deriva 40s linear infinite;
+}
+
+@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes brilha { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes respira { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(167, 151, 220, .35); } 50% { transform: scale(1.03); box-shadow: 0 0 0 22px rgba(167, 151, 220, 0); } }
+@keyframes deriva { from { transform: translateX(-20%); } to { transform: translateX(120vw); } }
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; transition: background .4s, color .4s; }
+.font-serif { font-variation-settings: "SOFT" 100, "WONK" 0; }
+h1, h2, h3 { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 0; }
+::selection { background: #f7c9d1; }
+.sem-barra { scrollbar-width: none; } .sem-barra::-webkit-scrollbar { display: none; }
+input[type="date"], input[type="time"] { min-height: 52px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
