@@ -24,6 +24,7 @@ export function useDiario() {
 }
 
 export function diaAtual() {
+  if (ls.get("ac_revisao", false)) return 10;
   const ini = ls.get("ac_inicio", hojeISO());
   const d = Math.floor((new Date(hojeISO() + "T12:00:00").getTime() - new Date(ini + "T12:00:00").getTime()) / 864e5) + 1;
   return Math.max(1, Math.min(10, d));

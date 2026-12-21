@@ -32,6 +32,11 @@ function useTemaNoite() {
   return { noite, alternar: () => setPref(noite ? "claro" : "noite") };
 }
 
+// Modo revisão: /app?revisar=1 libera todos os dias do plano neste aparelho (/app?revisar=0 desliga).
+const qRev = new URLSearchParams(location.search).get("revisar");
+if (qRev === "1") ls.set("ac_revisao", true);
+if (qRev === "0") ls.del("ac_revisao");
+
 export default function AppMae() {
   const [token, setToken] = useLocal<string | null>("ac_token", null);
   const [sessao, setSessao] = useLocal<Sessao | null>("ac_cache", null);
@@ -75,6 +80,9 @@ export default function AppMae() {
 
   return (
     <div className="min-h-dvh bg-fundo pb-[calc(96px+env(safe-area-inset-bottom))]">
+      {ls.get("ac_revisao", false) && (
+        <div className="sticky top-0 z-30 bg-lilas-200 py-1.5 text-center text-xs font-extrabold text-ameixa">Modo revisão · todos os dias liberados</div>
+      )}
       <div className="mx-auto max-w-[560px]">
         <Paginas ctx={ctx} tema={tema} />
       </div>
