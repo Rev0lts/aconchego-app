@@ -45,7 +45,7 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
   ];
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_90%_0%,#fbe1e5_0,transparent_55%)] bg-fundo">
+    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_90%_0%,#fbe1e5_0,transparent_55%)] bg-fundo noite:bg-[radial-gradient(ellipse_at_90%_0%,#4e3a4a_0,transparent_55%)]">
       <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-6 pb-10 pt-[calc(24px+env(safe-area-inset-top))]">
         <div className="mb-6 flex items-center justify-between">
           <Logo tamanho={40} />

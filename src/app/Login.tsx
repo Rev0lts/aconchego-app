@@ -48,7 +48,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_80%_0%,#fbe1e5_0,transparent_55%),radial-gradient(ellipse_at_0%_100%,#e3f0f8_0,transparent_50%)] bg-fundo">
+    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_80%_0%,#fbe1e5_0,transparent_55%),radial-gradient(ellipse_at_0%_100%,#e3f0f8_0,transparent_50%)] bg-fundo noite:bg-[radial-gradient(ellipse_at_80%_0%,#4e3a4a_0,transparent_55%),radial-gradient(ellipse_at_0%_100%,#36404f_0,transparent_50%)]">
       <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-6 pb-10 pt-[calc(24px+env(safe-area-inset-top))]">
         <div className="mb-4 flex items-center gap-3">
           <Logo tamanho={44} />
