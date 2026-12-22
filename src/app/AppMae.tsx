@@ -19,6 +19,7 @@ import Memorias from "./Memorias";
 import { Contracoes, HojeGestante, Preparo, SaudeGestante } from "./Gestante";
 import { LuzNoturna, MiniPlayer, Sons } from "./Sons";
 import { GuiaInstalar } from "./Passos";
+import { Navegacao } from "./Menu";
 import ModoMadrugada from "./Madrugada";
 
 export type Bebe = { nome: string; nasc: string; gestante?: boolean };
@@ -34,7 +35,7 @@ function useTemaNoite() {
   const noite = pref === "noite" || (pref === "auto" && (hora >= 20 || hora < 6));
   useEffect(() => {
     document.documentElement.classList.toggle("noite", noite);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", noite ? "#2b2230" : "#fff8f3");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", noite ? "#0e0c11" : "#f7f4f5");
     return () => document.documentElement.classList.remove("noite");
   }, [noite]);
   return { noite, alternar: () => setPref(noite ? "claro" : "noite") };
@@ -52,6 +53,7 @@ export default function AppMae() {
   const [erroRede, setErroRede] = useState(false);
   const tema = useTemaNoite();
   useEffect(() => { const t = setTimeout(() => sessionStorage.removeItem("ac_recarregou"), 5000); return () => clearTimeout(t); }, []);
+  useEffect(() => { document.documentElement.classList.add("tema-app"); return () => document.documentElement.classList.remove("tema-app"); }, []);
 
   useEffect(() => {
     if (!token) return;
@@ -122,42 +124,6 @@ function Paginas({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; alternar: ()
         </Routes>
       </motion.main>
     </AnimatePresence>
-  );
-}
-
-const ABAS = [
-  { to: "/app", rot: "Hoje", Ic: Home, end: true },
-  { to: "/app/agenda", rot: "Agenda", Ic: CalendarHeart },
-  null,
-  { to: "/app/saude", rot: "Saúde", Ic: HeartPulse },
-  { to: "/app/sono", rot: "Sono", Ic: Moon },
-];
-const ABAS_GEST = [ABAS[0], ABAS[1], null, ABAS[3], { to: "/app/preparo", rot: "Mala", Ic: Luggage }];
-
-function Navegacao({ gestante }: { gestante: boolean }) {
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-[520px] items-center justify-around rounded-[28px] border border-linha bg-surface/90 p-1.5 shadow-macia backdrop-blur-xl">
-        {(gestante ? ABAS_GEST : ABAS).map((a) => a === null ? (
-          <div key="mais" className="flex flex-1 justify-center">
-            <motion.button whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro()} aria-label="Registrar"
-              className="-mt-7 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-rosa-300 to-rosa-400 text-white shadow-[0_10px_24px_-6px_rgba(214,110,135,.7)] ring-4 ring-fundo">
-              <Plus size={30} strokeWidth={2.6} />
-            </motion.button>
-          </div>
-        ) : (
-          <NavLink key={a.to} to={a.to} end={"end" in a ? a.end : false} className="relative flex-1">
-            {comEmoji(({ isActive }) => (
-              <div className={cx("relative z-10 flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold transition-colors", isActive ? "text-btn-ink noite:text-rosa-200" : "text-ink-mute")}>
-                {isActive && <motion.div layoutId="aba" className="absolute inset-0 -z-10 rounded-[22px] bg-rosa-t" transition={{ type: "spring", bounce: 0.25, duration: 0.5 }} />}
-                <a.Ic size={22} strokeWidth={isActive ? 2.4 : 2} />
-                {comEmoji(a.rot)}
-              </div>
-            ))}
-          </NavLink>
-        ))}
-      </div>
-    </nav>
   );
 }
 

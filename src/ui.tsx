@@ -44,9 +44,9 @@ export function Botao({
 }) {
   const base = "inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition-all active:scale-[.97] disabled:opacity-60";
   const v = {
-    rosa: "bg-btn text-btn-ink shadow-[0_12px_24px_-14px_rgba(232,144,159,.95)] hover:-translate-y-0.5 px-6 py-4",
-    claro: "bg-surface text-ink shadow-macia px-5 py-3",
-    contorno: "border-2 border-linha text-ink bg-surface px-5 py-3",
+    rosa: "bg-btn text-btn-ink shadow-[0_12px_24px_-14px_rgba(228,101,126,.9)] hover:-translate-y-0.5 px-6 py-4",
+    claro: "bg-surface-2 text-ink border border-linha px-5 py-3",
+    contorno: "border border-linha text-ink bg-surface px-5 py-3",
   }[variante];
   if (href)
     return (
@@ -62,8 +62,8 @@ export function Botao({
 }
 
 export function Cartao({ children, className = "", tom }: { children: ReactNode; className?: string; tom?: "rosa" | "azul" | "salvia" | "manteiga" | "lilas" }) {
-  const bg = tom ? { rosa: "bg-rosa-t", azul: "bg-azul-t", salvia: "bg-salvia-t", manteiga: "bg-manteiga-t", lilas: "bg-lilas-t" }[tom] : "bg-surface shadow-macia";
-  return <div className={cx("rounded-[28px] p-5", bg, className)}>{comEmoji(children)}</div>;
+  const bg = tom ? { rosa: "bg-rosa-t", azul: "bg-azul-t", salvia: "bg-salvia-t", manteiga: "bg-manteiga-t", lilas: "bg-lilas-t" }[tom] : "bg-surface border border-linha shadow-macia";
+  return <div className={cx("rounded-[24px] p-5", bg, className)}>{comEmoji(children)}</div>;
 }
 
 export function Etiqueta({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -169,14 +169,14 @@ export function Folha({ aberta, fechar, titulo, children }: { aberta: boolean; f
     <AnimatePresence>
       {aberta && (
         <>
-          <motion.div className="fixed inset-0 z-[55] bg-black/35 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fechar} />
+          <motion.div className="fixed inset-0 z-[55] bg-black/50 backdrop-blur-[6px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fechar} />
           <motion.div
-            className="fixed inset-x-0 bottom-0 z-[56] mx-auto max-h-[92dvh] max-w-[560px] overflow-y-auto rounded-t-[32px] bg-fundo px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-2xl"
+            className="fixed inset-x-0 bottom-0 z-[56] mx-auto max-h-[92dvh] max-w-[560px] overflow-y-auto rounded-t-[28px] border-t border-linha bg-surface px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-2xl"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
             drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 120) fechar(); }}
           >
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-linha" />
-            {titulo && <h2 className="mb-4 text-2xl font-semibold">{comEmoji(titulo)}</h2>}
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-ink-mute/40" />
+            {titulo && <h2 className="mb-4 text-[1.45rem] font-bold">{comEmoji(titulo)}</h2>}
             {comEmoji(children)}
           </motion.div>
         </>
@@ -194,4 +194,4 @@ export function Campo({ rot, children }: { rot: string; children: ReactNode }) {
     </label>
   );
 }
-export const inputCls = "w-full rounded-2xl border-2 border-linha bg-surface px-4 py-3 text-base outline-none focus:border-rosa-400";
+export const inputCls = "w-full rounded-2xl border border-linha bg-surface-2 px-4 py-3 text-base text-ink outline-none transition-colors focus:border-acento";

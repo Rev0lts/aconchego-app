@@ -92,9 +92,9 @@ export default function Memorias({ ctx }: { ctx: Ctx }) {
               const liberado = n <= idadeM, reg = regs[`mes-${n}`];
               return (
                 <motion.button key={n} whileTap={liberado ? { scale: 0.95 } : undefined} disabled={!liberado} onClick={() => setAberto({ tipo: "mes", n })}
-                  className={cx("relative aspect-square overflow-hidden rounded-[22px] text-left", liberado ? "bg-gradient-to-br from-rosa-100 to-lilas-100 shadow-macia" : "bg-surface-2 opacity-60")}>
+                  className={cx("relative aspect-square overflow-hidden rounded-[22px] text-left", liberado ? "bg-gradient-to-br from-rosa-t to-lilas-t shadow-macia" : "bg-surface-2 opacity-60")}>
                   {reg?.foto && <MiniFoto id={`mes-${n}`} />}
-                  <div className={cx("absolute inset-0 flex flex-col justify-end p-3", reg?.foto ? "bg-gradient-to-t from-black/60 to-transparent text-white" : "text-ameixa")}>
+                  <div className={cx("absolute inset-0 flex flex-col justify-end p-3", reg?.foto ? "bg-gradient-to-t from-black/60 to-transparent text-white" : "text-ink")}>
                     <p className="font-serif text-3xl font-semibold leading-none">{comEmoji(n)}</p>
                     <p className="text-xs font-bold">{comEmoji(n === 1 ? "mês" : "meses")}</p>
                   </div>

@@ -97,7 +97,7 @@ export function LembreteBackup() {
 export function AvisoIphone() {
   if (!ehIphone() || instalado()) return null;
   return (
-    <button onClick={abrirInstalar} className="flex w-full items-center gap-3 rounded-[22px] border-2 border-rosa-300 bg-rosa-t p-4 text-left">
+    <button onClick={abrirInstalar} className="flex w-full items-center gap-3 rounded-[22px] border border-rosa-300 bg-rosa-t p-4 text-left">
       <ShieldAlert className="shrink-0 text-rosa-600" />
       <p className="flex-1 text-sm"><b>Coloque o app na tela inicial.</b> No iPhone, o Safari pode apagar os dados de sites que ficam dias sem uso. Instalado, isso não acontece.</p>
       <ChevronRight className="text-ink-mute" />
@@ -131,14 +131,14 @@ export function PrimeirosPassos({ ctx }: { ctx: Ctx }) {
   const feitos = passos.filter((p) => p.f).length;
   if (feitos === passos.length) return null;
   return (
-    <motion.div layout className="relative rounded-[28px] bg-gradient-to-br from-lilas-100 to-rosa-100 p-5 text-ameixa">
+    <motion.div layout className="relative rounded-[28px] bg-gradient-to-br from-lilas-t to-rosa-t p-5 text-ink">
       <button aria-label="Esconder" onClick={() => setOk(true)} className="absolute right-4 top-4 opacity-50"><X size={18} /></button>
       <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Primeiros passos · {comEmoji(feitos)} de {comEmoji(passos.length)}</p>
       <h3 className="text-xl font-semibold">Deixe o Aconchego pronto</h3>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/70"><motion.div className="h-full rounded-full bg-rosa-400" animate={{ width: `${(feitos / passos.length) * 100}%` }} /></div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface/70"><motion.div className="h-full rounded-full bg-rosa-400" animate={{ width: `${(feitos / passos.length) * 100}%` }} /></div>
       <div className="mt-3 space-y-1.5">
         {passos.map((p) => (
-          <button key={p.t} disabled={p.f} onClick={p.acao} className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-bold", p.f ? "opacity-55" : "bg-white/80")}>
+          <button key={p.t} disabled={p.f} onClick={p.acao} className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-bold", p.f ? "opacity-55" : "bg-surface/80")}>
             <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", p.f ? "border-salvia-400 bg-salvia-400 text-white" : "border-rosa-300")}>{p.f && <Check size={13} strokeWidth={3.5} />}</span>
             <span className={cx("flex-1", p.f && "line-through")}>{comEmoji(p.t)}</span>
             {!p.f && <ChevronRight size={16} className="opacity-50" />}

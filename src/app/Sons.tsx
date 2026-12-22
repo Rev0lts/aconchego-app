@@ -57,7 +57,7 @@ export function Sons() {
           <div className="grid grid-cols-4 gap-2">
             {TEMPOS.map((x) => (
               <button key={x.t} onClick={() => { setPref({ ...pref, min: x.m }); if (som.tocando && som.tipo) iniciar(som.tipo, x.m); }}
-                className={cx("rounded-2xl border-2 py-2.5 text-xs font-extrabold", pref.min === x.m ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(x.t)}</button>
+                className={cx("rounded-2xl border py-2.5 text-xs font-extrabold", pref.min === x.m ? "border-acento bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(x.t)}</button>
             ))}
           </div>
           {som.tocando && som.fimEm && <p className="mt-2 text-center text-xs text-ink-soft">Desliga em {comEmoji(dur(Math.max(1, (som.fimEm - agora) / 6e4)))}</p>}
@@ -128,7 +128,7 @@ export function LuzNoturna() {
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} onClick={(e) => e.stopPropagation()}
                 className="absolute inset-x-4 bottom-[calc(24px+env(safe-area-inset-bottom))] mx-auto max-w-[420px] rounded-[28px] bg-black/55 p-5 text-white backdrop-blur">
                 <div className="flex items-center justify-between"><p className="font-bold">Luz noturna</p><button aria-label="Fechar luz" onClick={() => setAberta(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/15"><X size={18} /></button></div>
-                <div className="mt-3 grid grid-cols-3 gap-2">{CORES.map((x) => <button key={x.id} onClick={() => setCfg({ ...cfg, cor: x.id })} className={cx("flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-sm font-bold", cfg.cor === x.id ? "border-white" : "border-white/20")}><span className="h-4 w-4 rounded-full" style={{ background: x.c }} />{comEmoji(x.nome)}</button>)}</div>
+                <div className="mt-3 grid grid-cols-3 gap-2">{CORES.map((x) => <button key={x.id} onClick={() => setCfg({ ...cfg, cor: x.id })} className={cx("flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold", cfg.cor === x.id ? "border-white" : "border-white/20")}><span className="h-4 w-4 rounded-full" style={{ background: x.c }} />{comEmoji(x.nome)}</button>)}</div>
                 <label className="mt-4 block text-sm font-bold">Brilho</label>
                 <input type="range" min={0.08} max={1} step={0.02} value={cfg.brilho} onChange={(e) => setCfg({ ...cfg, brilho: +e.target.value })} className="mt-2 w-full accent-white" />
                 <div className="mt-3 flex items-center justify-between text-xs opacity-80"><span>A tela fica acesa enquanto a luz estiver aberta.</span><button onClick={abrirSons} className="font-bold underline">Sons</button></div>

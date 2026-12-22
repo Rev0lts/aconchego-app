@@ -93,7 +93,7 @@ function Guia({ ctx, fechar }: { ctx: Ctx; fechar: () => void }) {
       </AnimatePresence>
       <div className="space-y-2.5">
         {p.botoes.map((b, k) => (
-          <button key={b.t} onClick={b.f} className={cx("w-full rounded-full py-4 text-lg font-extrabold", k === 0 ? "bg-[#f2b3be] text-[#3a2531]" : "border-2 border-white/15 text-[#f6e9ec]")}>{comEmoji(b.t)}</button>
+          <button key={b.t} onClick={b.f} className={cx("w-full rounded-full py-4 text-lg font-extrabold", k === 0 ? "bg-[#f2b3be] text-[#3a2531]" : "border border-white/15 text-[#f6e9ec]")}>{comEmoji(b.t)}</button>
         ))}
       </div>
     </motion.div>
