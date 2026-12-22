@@ -1,0 +1,286 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "motion/react";
+import { Camera, ChevronRight, Plus, Share2, Trash2 } from "lucide-react";
+import type { Ctx } from "./AppMae";
+import { Cabecalho } from "./comum";
+import {
+  apagarFoto, avisarFoto, comprimir, compartilharFoto, dataBonita, salvarFoto, uid, useAgenda, useDocs, useFoto, useMedidas, useRegistros, useRemedios, useVacinas,
+  type Documento, type Remedio,
+} from "../lib/dados";
+import { dur, hhmm, hojeISO, useAgora } from "../lib/store";
+import { Botao, Campo, Cartao, Folha, cx, inputCls, useToast } from "../ui";
+
+const TIPOS_DOC: Record<Documento["tipo"], string> = { receita: "📄 Receita", exame: "🔬 Exame", laudo: "📋 Laudo", vacina: "💉 Vacina", outro: "📎 Outro" };
+
+export default function Saude({ ctx }: { ctx: Ctx }) {
+  const nome = ctx.bebe?.nome ?? "bebê";
+  return (
+    <>
+      <Cabecalho etiqueta="Saúde" titulo={`A pasta de ${nome}`} />
+      <div className="space-y-5 px-4">
+        <Documentos />
+        <Remedios />
+        <Crescimento />
+        <Vacinas />
+        {ctx.tem("fases") ? (
+          <Link to="/app/fases" className="block">
+            <Cartao tom="lilas" className="flex items-center gap-4">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface text-2xl">🌱</span>
+              <div className="flex-1"><p className="font-semibold">Desenvolvimento mês a mês</p><p className="text-sm text-ink-soft">O que esperar de {nome} agora</p></div>
+              <ChevronRight className="text-ink-mute" />
+            </Cartao>
+          </Link>
+        ) : ctx.checkout("fases") ? (
+          <a href={ctx.checkout("fases")} target="_blank" rel="noopener" className="block">
+            <Cartao tom="lilas" className="flex items-center gap-4">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface text-2xl">🌱</span>
+              <div className="flex-1"><p className="font-semibold">Desenvolvimento mês a mês</p><p className="text-sm text-ink-soft">Liberar o Guia das Fases 0 a 12 meses</p></div>
+              <ChevronRight className="text-ink-mute" />
+            </Cartao>
+          </a>
+        ) : null}
+        <p className="pb-2 text-center text-xs text-ink-mute">🔒 Fotos e dados de saúde ficam guardados só neste celular.</p>
+      </div>
+    </>
+  );
+}
+
+function Secao({ titulo, emoji, acao, children }: { titulo: string; emoji: string; acao?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section>
+      <div className="mb-2.5 flex items-center justify-between px-1">
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><span>{emoji}</span>{titulo}</h2>
+        {acao}
+      </div>
+      {children}
+    </section>
+  );
+}
+const BotaoMais = ({ onClick, rot = "Adicionar" }: { onClick: () => void; rot?: string }) => (
+  <button onClick={onClick} className="flex items-center gap-1 rounded-full bg-rosa-t px-3 py-1.5 text-sm font-extrabold text-rosa-600 noite:text-rosa-200"><Plus size={15} /> {rot}</button>
+);
+
+/* ---------------- Receitas e documentos ---------------- */
+function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
+  const url = useFoto(d.id);
+  return (
+    <motion.button whileTap={{ scale: 0.95 }} onClick={onClick} className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-surface-2 text-left shadow-macia">
+      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl">📄</div>}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 pt-6 text-white">
+        <p className="truncate text-xs font-extrabold">{d.titulo}</p>
+        <p className="text-[10px] opacity-80">{new Date(d.data + "T12:00:00").toLocaleDateString("pt-BR")}</p>
+      </div>
+    </motion.button>
+  );
+}
+
+function Documentos() {
+  const [docs, setDocs] = useDocs();
+  const arq = useRef<HTMLInputElement>(null);
+  const [novo, setNovo] = useState<{ blob: Blob; preview: string } | null>(null);
+  const [meta, setMeta] = useState<Omit<Documento, "id" | "t">>({ titulo: "", tipo: "receita", data: hojeISO() });
+  const [ver, setVer] = useState<Documento | null>(null);
+  const [filtro, setFiltro] = useState<string>("todos");
+  const toast = useToast();
+  const lista = [...docs].sort((a, b) => b.data.localeCompare(a.data)).filter((d) => filtro === "todos" || d.tipo === filtro);
+  return (
+    <Secao titulo="Receitas e documentos" emoji="📁" acao={<BotaoMais rot="Foto" onClick={() => arq.current?.click()} />}>
+      <input ref={arq} type="file" accept="image/*" className="hidden" onChange={async (e) => {
+        const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+        const b = await comprimir(f); setNovo({ blob: b, preview: URL.createObjectURL(b) }); setMeta({ titulo: "", tipo: "receita", data: hojeISO() });
+      }} />
+      {docs.length > 0 && (
+        <div className="sem-barra mb-3 flex gap-2 overflow-x-auto">
+          {["todos", ...Object.keys(TIPOS_DOC)].map((t) => (
+            <button key={t} onClick={() => setFiltro(t)} className={cx("shrink-0 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold", filtro === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
+              {t === "todos" ? "Todos" : TIPOS_DOC[t as Documento["tipo"]]}
+            </button>
+          ))}
+        </div>
+      )}
+      {lista.length ? (
+        <div className="grid grid-cols-3 gap-2.5">{lista.map((d) => <Miniatura key={d.id} d={d} onClick={() => setVer(d)} />)}</div>
+      ) : (
+        <button onClick={() => arq.current?.click()} className="flex w-full flex-col items-center rounded-[26px] border-2 border-dashed border-linha p-6 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-rosa-t text-rosa-600"><Camera /></span>
+          <span className="mt-2 font-bold">Fotografe receitas, exames e a caderneta</span>
+          <span className="text-sm text-ink-soft">Tudo num lugar só, para mostrar na farmácia ou no pronto-socorro.</span>
+        </button>
+      )}
+
+      <Folha aberta={!!novo} fechar={() => setNovo(null)} titulo="Guardar documento">
+        {novo && (
+          <div className="space-y-4">
+            <img src={novo.preview} alt="" className="max-h-64 w-full rounded-[22px] object-contain bg-surface-2" />
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(TIPOS_DOC) as Documento["tipo"][]).map((t) => (
+                <button key={t} onClick={() => setMeta({ ...meta, tipo: t })} className={cx("rounded-full border-2 px-3 py-1.5 text-sm font-bold", meta.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{TIPOS_DOC[t]}</button>
+              ))}
+            </div>
+            <Campo rot="Nome"><input value={meta.titulo} onChange={(e) => setMeta({ ...meta, titulo: e.target.value })} placeholder="Ex.: Receita amoxicilina" className={inputCls} /></Campo>
+            <Campo rot="Data"><input type="date" value={meta.data} onChange={(e) => setMeta({ ...meta, data: e.target.value })} className={inputCls} /></Campo>
+            <Botao className="w-full" onClick={async () => {
+              const id = uid(); await salvarFoto(id, novo.blob);
+              setDocs([...docs, { id, t: Date.now(), ...meta, titulo: meta.titulo.trim() || TIPOS_DOC[meta.tipo].slice(3) }]);
+              URL.revokeObjectURL(novo.preview); setNovo(null); avisarFoto(id); toast("Documento guardado 📁");
+            }}>Guardar</Botao>
+          </div>
+        )}
+      </Folha>
+      <Folha aberta={!!ver} fechar={() => setVer(null)}>{ver && <VerDoc d={ver} apagar={async () => { if (confirm("Apagar este documento?")) { await apagarFoto(ver.id); setDocs(docs.filter((x) => x.id !== ver.id)); setVer(null); } }} />}</Folha>
+    </Secao>
+  );
+}
+
+function VerDoc({ d, apagar }: { d: Documento; apagar: () => void }) {
+  const url = useFoto(d.id);
+  return (
+    <div className="space-y-4">
+      <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{TIPOS_DOC[d.tipo]} · {dataBonita(d.data)}</p><h2 className="text-2xl font-semibold">{d.titulo}</h2></div>
+      {url && <a href={url} target="_blank" rel="noopener"><img src={url} alt={d.titulo} className="w-full rounded-[22px]" /></a>}
+      <div className="grid grid-cols-[1fr_auto] gap-2">
+        <Botao onClick={() => compartilharFoto(d.id, d.titulo)}><Share2 size={18} /> Enviar ou salvar</Botao>
+        <Botao variante="contorno" className="text-rosa-600" onClick={apagar}><Trash2 size={18} /></Botao>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Remédios ---------------- */
+function Remedios() {
+  const [rems, setRems] = useRemedios();
+  const { regs, add } = useRegistros();
+  const { salvar } = useAgenda();
+  const agora = useAgora(30000);
+  const [form, setForm] = useState<Remedio | null>(null);
+  const toast = useToast();
+  const ativos = rems.filter((r) => r.ativo && (!r.ate || r.ate >= hojeISO()));
+  return (
+    <Secao titulo="Remédios em uso" emoji="💊" acao={<BotaoMais onClick={() => setForm({ id: uid(), nome: "", dose: "", intervaloH: 8, ativo: true })} />}>
+      {ativos.length ? (
+        <div className="space-y-2.5">
+          {ativos.map((r) => {
+            const ult = regs.find((x) => x.tipo === "remedio" && x.dados.nome === r.nome);
+            const prox = ult ? ult.t + r.intervaloH * 36e5 : null;
+            const atrasado = prox !== null && prox < agora;
+            return (
+              <div key={r.id} className="rounded-[24px] bg-rosa-t p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div><p className="text-lg font-semibold">{r.nome}</p><p className="text-sm text-ink-soft">{r.dose} · a cada {r.intervaloH}h{r.ate ? ` · até ${new Date(r.ate + "T12:00:00").toLocaleDateString("pt-BR")}` : ""}</p></div>
+                  <button className="text-xs font-bold text-ink-mute underline" onClick={() => setForm(r)}>editar</button>
+                </div>
+                <div className="mt-3 flex items-center gap-2">
+                  <div className="flex-1 rounded-2xl bg-surface px-3 py-2 text-sm">
+                    {ult ? <>Última: <b>{hhmm(ult.t)}</b> · {atrasado ? <b className="text-rosa-600">próxima já passou</b> : <>próxima em <b>{dur((prox! - agora) / 6e4)}</b> ({hhmm(prox!)})</>}</> : "Nenhuma dose registrada"}
+                  </div>
+                  <Botao className="!px-4 !py-2.5 text-sm" onClick={() => { add({ t: Date.now(), tipo: "remedio", dados: { nome: r.nome, dose: r.dose } }); toast(`Dose de ${r.nome} registrada 💊`); }}>Dei agora</Botao>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : <p className="rounded-[22px] bg-surface-2 p-4 text-sm text-ink-soft">Cadastre um remédio para controlar os horários das doses e nunca ficar na dúvida se já deu.</p>}
+      <Folha aberta={!!form} fechar={() => setForm(null)} titulo="Remédio">
+        {form && (
+          <div className="space-y-4">
+            <Campo rot="Nome"><input autoFocus value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Ex.: Amoxicilina" className={inputCls} /></Campo>
+            <Campo rot="Dose (como está na receita)"><input value={form.dose} onChange={(e) => setForm({ ...form, dose: e.target.value })} placeholder="Ex.: 5 ml" className={inputCls} /></Campo>
+            <div className="grid grid-cols-2 gap-3">
+              <Campo rot="De quantas em quantas horas"><select value={form.intervaloH} onChange={(e) => setForm({ ...form, intervaloH: +e.target.value })} className={inputCls}>{[4, 6, 8, 12, 24].map((h) => <option key={h} value={h}>{h}h</option>)}</select></Campo>
+              <Campo rot="Até (opcional)"><input type="date" value={form.ate ?? ""} onChange={(e) => setForm({ ...form, ate: e.target.value || undefined })} className={inputCls} /></Campo>
+            </div>
+            <Botao className="w-full" disabled={!form.nome.trim()} onClick={() => {
+              setRems(rems.some((x) => x.id === form.id) ? rems.map((x) => (x.id === form.id ? form : x)) : [...rems, form]);
+              if (!rems.some((x) => x.id === form.id) && form.intervaloH === 24) salvar({ id: uid(), tipo: "remedio", titulo: form.nome, data: hojeISO(), hora: "09:00", lembrete: 0, repetir: "diario" });
+              setForm(null); toast("Remédio salvo 💊");
+            }}>Salvar</Botao>
+            {rems.some((x) => x.id === form.id) && <button className="w-full text-sm font-bold text-rosa-600" onClick={() => { setRems(rems.map((x) => (x.id === form.id ? { ...x, ativo: false } : x))); setForm(null); }}>Parar este remédio</button>}
+          </div>
+        )}
+      </Folha>
+    </Secao>
+  );
+}
+
+/* ---------------- Crescimento ---------------- */
+function Crescimento() {
+  const [ms, setMs] = useMedidas();
+  const [aberto, setAberto] = useState(false);
+  const [f, setF] = useState({ data: hojeISO(), peso: "", altura: "", cabeca: "" });
+  const lista = [...ms].sort((a, b) => a.data.localeCompare(b.data));
+  const pesos = lista.filter((m) => m.peso);
+  const ult = lista.at(-1);
+  const num = (s: string) => (s ? parseFloat(s.replace(",", ".")) : undefined);
+  let grafico = null;
+  if (pesos.length >= 2) {
+    const W = 300, H = 90, xs = pesos.map((_, i) => (i / (pesos.length - 1)) * W);
+    const vmin = Math.min(...pesos.map((p) => p.peso!)), vmax = Math.max(...pesos.map((p) => p.peso!));
+    const ys = pesos.map((p) => H - 10 - ((p.peso! - vmin) / (vmax - vmin || 1)) * (H - 20));
+    grafico = (
+      <svg viewBox={`-6 0 ${W + 12} ${H}`} className="mt-3 w-full">
+        <motion.path d={xs.map((x, i) => `${i ? "L" : "M"}${x} ${ys[i]}`).join(" ")} fill="none" stroke="#e8909f" strokeWidth="3" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
+        {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r="4.5" fill="#fff" stroke="#e8909f" strokeWidth="2.5" />)}
+      </svg>
+    );
+  }
+  return (
+    <Secao titulo="Crescimento" emoji="📏" acao={<BotaoMais rot="Medida" onClick={() => { setF({ data: hojeISO(), peso: "", altura: "", cabeca: "" }); setAberto(true); }} />}>
+      <Cartao tom="azul">
+        {ult ? (
+          <>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {[["Peso", ult.peso ? `${String(ult.peso).replace(".", ",")} kg` : "–"], ["Altura", ult.altura ? `${ult.altura} cm` : "–"], ["Cabeça", ult.cabeca ? `${ult.cabeca} cm` : "–"]].map(([r, v]) => (
+                <div key={r} className="rounded-2xl bg-surface p-3"><p className="font-serif text-lg font-semibold">{v}</p><p className="text-[11px] font-bold text-ink-soft">{r}</p></div>
+              ))}
+            </div>
+            {grafico}
+            <p className="mt-2 text-xs text-ink-soft">Última medida: {dataBonita(ult.data)}. A curva de crescimento oficial fica com o pediatra.</p>
+          </>
+        ) : <p className="text-sm text-ink-soft">Anote peso e altura de cada consulta e veja {""}a evolução num gráfico.</p>}
+      </Cartao>
+      <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Nova medida">
+        <div className="space-y-4">
+          <Campo rot="Data"><input type="date" value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} className={inputCls} /></Campo>
+          <div className="grid grid-cols-3 gap-2">
+            <Campo rot="Peso (kg)"><input inputMode="decimal" value={f.peso} onChange={(e) => setF({ ...f, peso: e.target.value })} placeholder="7,2" className={inputCls} /></Campo>
+            <Campo rot="Altura (cm)"><input inputMode="decimal" value={f.altura} onChange={(e) => setF({ ...f, altura: e.target.value })} placeholder="66" className={inputCls} /></Campo>
+            <Campo rot="Cabeça (cm)"><input inputMode="decimal" value={f.cabeca} onChange={(e) => setF({ ...f, cabeca: e.target.value })} placeholder="43" className={inputCls} /></Campo>
+          </div>
+          <Botao className="w-full" disabled={!f.peso && !f.altura && !f.cabeca} onClick={() => { setMs([...ms, { id: uid(), data: f.data, peso: num(f.peso), altura: num(f.altura), cabeca: num(f.cabeca) }]); setAberto(false); }}>Salvar</Botao>
+        </div>
+      </Folha>
+    </Secao>
+  );
+}
+
+/* ---------------- Vacinas ---------------- */
+function Vacinas() {
+  const [vs, setVs] = useVacinas();
+  const [aberto, setAberto] = useState(false);
+  const [f, setF] = useState({ nome: "", data: hojeISO(), obs: "" });
+  const lista = [...vs].sort((a, b) => b.data.localeCompare(a.data));
+  return (
+    <Secao titulo="Vacinas tomadas" emoji="💉" acao={<BotaoMais onClick={() => { setF({ nome: "", data: hojeISO(), obs: "" }); setAberto(true); }} />}>
+      {lista.length ? (
+        <div className="space-y-2">
+          {lista.map((v) => (
+            <div key={v.id} className="flex items-center gap-3 rounded-[20px] bg-salvia-t p-3.5">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-surface">✓</span>
+              <div className="min-w-0 flex-1"><p className="truncate font-bold">{v.nome}</p><p className="text-xs text-ink-soft">{new Date(v.data + "T12:00:00").toLocaleDateString("pt-BR")}{v.obs ? ` · ${v.obs}` : ""}</p></div>
+              <button aria-label="Excluir" onClick={() => { if (confirm("Excluir esta vacina?")) setVs(vs.filter((x) => x.id !== v.id)); }} className="text-ink-mute"><Trash2 size={16} /></button>
+            </div>
+          ))}
+        </div>
+      ) : <p className="rounded-[22px] bg-surface-2 p-4 text-sm text-ink-soft">Registre as vacinas aplicadas. Para as próximas, crie um lembrete na Agenda. Fotografar a caderneta em “Receitas e documentos” também ajuda.</p>}
+      <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Vacina aplicada">
+        <div className="space-y-4">
+          <Campo rot="Vacina"><input autoFocus value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Ex.: Pentavalente 2ª dose" className={inputCls} /></Campo>
+          <Campo rot="Data"><input type="date" value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} className={inputCls} /></Campo>
+          <Campo rot="Observação (opcional)"><input value={f.obs} onChange={(e) => setF({ ...f, obs: e.target.value })} placeholder="Ex.: teve febrinha à noite" className={inputCls} /></Campo>
+          <Botao className="w-full" disabled={!f.nome.trim()} onClick={() => { setVs([...vs, { id: uid(), nome: f.nome.trim(), data: f.data, obs: f.obs.trim() || undefined }]); setAberto(false); }}>Salvar</Botao>
+        </div>
+      </Folha>
+    </Secao>
+  );
+}

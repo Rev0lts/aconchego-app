@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowRight, BellRing, CalendarHeart, Check, Clock, Eye, HandHeart, HeartHandshake, Moon, PlayCircle, ShieldCheck,
+  ArrowRight, BellRing, CalendarHeart, Camera, Check, Clock, Eye, HandHeart, HeartHandshake, Lock, Moon, PlayCircle, Plus, ShieldCheck,
   Smartphone, Sparkles, Timer, X,
 } from "lucide-react";
 import { Anel, Botao, Estrela, Logo, Lua, Nuvem, Pergunta, cx } from "../ui";
@@ -22,7 +22,7 @@ function Kicker({ children, className = "" }: { children: React.ReactNode; class
   return <span className={cx("inline-flex items-center gap-1.5 rounded-full bg-rosa-100 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[.08em] text-rosa-600", className)}>{children}</span>;
 }
 
-function CTA({ children = `Quero o plano por R$${PRECO}`, className = "" }: { children?: React.ReactNode; className?: string }) {
+function CTA({ children = `Quero o Aconchego por R$${PRECO}`, className = "" }: { children?: React.ReactNode; className?: string }) {
   return <Botao href={linkCompra()} className={cx("px-8 py-[18px] text-lg", className)}>{children} <ArrowRight size={20} /></Botao>;
 }
 
@@ -41,31 +41,25 @@ function Celular({ className = "" }: { className?: string }) {
             <p className="text-[11px] font-bold opacity-70">Theo tem 5 meses e 2 semanas</p>
           </div>
           <div className="space-y-2.5 px-3 pt-3">
-            <div className="flex items-center gap-3 rounded-[20px] bg-white p-3 shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)]">
-              <Anel valor={0.3} tamanho={56} traco={6}><span className="font-serif text-lg font-semibold">4</span></Anel>
-              <div className="min-w-0">
-                <p className="text-[9px] font-extrabold uppercase tracking-wider text-rosa-600">Hoje · 2/4 feitos</p>
-                <p className="text-[14px] font-semibold leading-tight">Crie o ritual da noite</p>
-              </div>
+            <div className="flex items-center justify-between rounded-[20px] bg-white p-3 shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)]">
+              <div><p className="text-[9px] font-extrabold uppercase tracking-wider text-rosa-600">Acordado</p><p className="font-serif text-[18px] font-semibold">há 1h10</p><p className="text-[10px] font-bold opacity-70">Próxima soneca em 40 min</p></div>
+              <div className="grid h-11 w-11 animate-respira place-items-center rounded-full bg-manteiga-200 text-xl">🌙</div>
             </div>
-            <div className="flex items-center justify-between rounded-[20px] bg-gradient-to-br from-lilas-200 to-rosa-200 p-3">
-              <div><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-70">Dormindo agora</p><p className="font-serif text-[18px] font-semibold">1h24</p><p className="text-[10px] font-bold opacity-70">desde 13:10</p></div>
-              <div className="grid h-11 w-11 animate-respira place-items-center rounded-full bg-white/70 text-xl">☀️</div>
+            <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-extrabold">
+              {[["😴", "Sono"], ["🍼", "Mamada"], ["🧷", "Fralda"], ["💊", "Remédio"]].map(([e, t]) => <div key={t} className="rounded-[14px] bg-white py-1.5"><p className="text-base">{e}</p>{t}</div>)}
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-[18px] bg-azul-100 p-3"><p className="text-[9px] font-extrabold text-ameixa-soft">Sono em 24h</p><p className="font-serif text-[17px] font-semibold">13h10</p></div>
-              <div className="rounded-[18px] bg-salvia-100 p-3"><p className="text-[9px] font-extrabold text-ameixa-soft">Próxima soneca</p><p className="font-serif text-[17px] font-semibold">16:40</p></div>
-            </div>
-            <div className="rounded-[20px] bg-lilas-100 p-3"><p className="text-[9px] font-extrabold uppercase tracking-wider text-lilas-400">Fase atual · 6º mês</p><p className="text-[14px] font-semibold">Introdução alimentar</p></div>
+            <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white">🩺</span><div><p className="text-[12px] font-bold leading-tight">Pediatra · Dra. Ana</p><p className="text-[10px] opacity-70">sexta, 10:30 · lembrete 1 dia antes</p></div></div>
+            <div className="flex items-center gap-2.5 rounded-[18px] bg-rosa-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white">💊</span><div><p className="text-[12px] font-bold leading-tight">Amoxicilina 5 ml</p><p className="text-[10px] opacity-70">próxima dose às 18:00</p></div></div>
+            <div className="rounded-[18px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-3 text-white"><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">Esta noite</p><p className="font-serif text-[20px] font-semibold leading-none">20:15 <span className="text-[10px] font-sans font-bold opacity-80">no berço · ritual às 19:50</span></p></div>
           </div>
-          <div className="mx-3 mt-3 flex justify-around rounded-[18px] border border-[#f1dfd8] bg-white py-2 text-[9px] font-extrabold text-ameixa-soft">
-            {["Início", "Plano", "Diário", "Janelas", "Fases"].map((t, i) => <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{t}</span>)}
+          <div className="mx-3 mt-3 flex items-center justify-around rounded-[18px] border border-[#f1dfd8] bg-white py-1.5 text-[9px] font-extrabold text-ameixa-soft">
+            {["Hoje", "Agenda", "+", "Saúde", "Sono"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{t}</span>)}
           </div>
         </div>
       </div>
       <motion.div animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 4 }}
         className="absolute -left-14 top-28 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(186,120,135,.7)] sm:flex">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-salvia-200 text-salvia-600"><Check size={15} strokeWidth={3} /></span> Dia 3 concluído
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-salvia-200 text-salvia-600"><Check size={15} strokeWidth={3} /></span> Lembrete: vacina amanhã
       </motion.div>
       <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 5 }}
         className="absolute -right-12 bottom-36 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(186,120,135,.7)] sm:flex">
@@ -89,24 +83,24 @@ function resultado(r: number[]) {
     return {
       titulo: "Nessa idade, rotina vem antes de tudo",
       texto: "Até os 4 meses é normal acordar para mamar. O que mais ajuda agora é acertar a janela de sono, criar o ritual da noite e separar dia de noite. O app libera exatamente essa parte para bebês pequenos.",
-      dias: "Dias 1 a 5 do plano",
+      dias: "hora de dormir, ritual e sonecas da idade",
     };
   if (adormece < 3 && acorda >= 1)
     return {
       titulo: "Parece uma associação de sono",
       texto: `Quando o bebê só adormece ${["mamando", "no colo", "em movimento"][adormece]}, ele precisa da mesma ajuda em cada despertar entre um ciclo e outro. O plano ensina, com você ao lado, a pegar no sono no berço, sem deixar chorar sozinho.`,
-      dias: "Dias 5 a 8 do plano",
+      dias: "a escada da autonomia, sem choro sozinho",
     };
   if (demora >= 1)
     return {
       titulo: "A janela de sono pode estar passando do ponto",
       texto: "Hora de dormir longa costuma ser bebê cansado demais ou ainda sem sono. A calculadora de janelas e um ritual curto e sempre igual costumam encurtar essa batalha.",
-      dias: "Dias 2 a 4 do plano",
+      dias: "a hora de dormir calculada e o ritual guiado",
     };
   return {
     titulo: "Seu bebê já tem uma boa base",
     texto: "Vale ajustar os horários das sonecas e manter a rotina firme nas fases difíceis (dentes, saltos, viagens). O diário mostra o que está funcionando.",
-    dias: "Dias 2, 9 e 10 do plano",
+    dias: "o planejador de sonecas e o registro da rotina",
   };
 }
 
@@ -141,7 +135,7 @@ function Quiz() {
             <p className="mt-3 text-lg text-ameixa-soft">{res!.texto}</p>
             <div className="mt-5 rounded-2xl bg-lilas-100 p-4 font-bold">No Aconchego, o foco para você: <span className="text-lilas-400">{res!.dias}</span></div>
             <div className="mt-6 flex flex-wrap items-center gap-4">
-              <CTA>Começar o plano</CTA>
+              <CTA>Quero o Aconchego</CTA>
               <button onClick={() => setResp([])} className="text-sm font-bold text-ameixa-soft underline">refazer</button>
             </div>
             <p className="mt-4 text-xs text-ameixa-soft">Resultado educativo, não é diagnóstico. Sinais de alerta devem ser vistos pelo pediatra.</p>
@@ -179,12 +173,12 @@ export default function Landing() {
         ))}
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.1fr_.9fr]">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="text-center lg:text-left">
-            <Kicker><Moon size={14} /> Plano Sono Tranquilo</Kicker>
+            <Kicker><Sparkles size={14} /> O app do bebê</Kicker>
             <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">
-              Seu bebê pode dormir melhor. <em className="text-rosa-400">E você também.</em>
+              A rotina do bebê organizada. <em className="text-rosa-400">E noites mais tranquilas.</em>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-xl text-ameixa-soft lg:mx-0">
-              O app que guia a rotina de sono do seu bebê em 10 dias, um passo por dia. Com carinho, sem rotina engessada e sem deixar chorar sozinho.
+              Mamadas, sonecas, remédios, consultas, receitas e um assistente que ajuda seu bebê a dormir melhor, sem deixar chorar sozinho. Tudo num app só, no seu celular.
             </p>
             <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
               <CTA />
@@ -215,7 +209,8 @@ export default function Landing() {
               "Acorda várias vezes por noite e só volta a dormir mamando.",
               "As sonecas duram 20 minutos e o dia vira uma maratona.",
               "A hora de dormir virou uma batalha de mais de uma hora.",
-              "Você está exausta e cuida das madrugadas praticamente sozinha.",
+              "Você não lembra se já deu o remédio nem de que lado foi a última mamada.",
+              "A receita sumiu bem na hora da farmácia, e na consulta você esqueceu metade das dúvidas.",
             ].map((t, i) => (
               <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.06 }}
                 className="flex items-center gap-4 rounded-3xl bg-white p-5 font-bold shadow-[0_10px_24px_-18px_rgba(186,120,135,.7)]">
@@ -224,7 +219,7 @@ export default function Landing() {
             ))}
           </div>
           <motion.p {...sobe} className="mt-10 rounded-[28px] border-2 border-dashed border-rosa-300 bg-white p-6 text-center text-lg">
-            Quase sempre não é falta de jeito nem “bebê difícil”. É falta de uma <b>rotina de sono</b>: o momento certo da soneca, um ritual que o bebê reconhece e um jeito de adormecer que ele consegue repetir sozinho de madrugada.
+            Quase sempre não é falta de jeito nem “bebê difícil”. É falta de <b>rotina e de organização</b>: tudo anotado num lugar só, o momento certo da soneca, um ritual que o bebê reconhece e um jeito de adormecer que ele consegue repetir de madrugada.
           </motion.p>
         </div>
       </section>
@@ -246,14 +241,14 @@ export default function Landing() {
         <div className="mx-auto max-w-5xl px-5">
           <motion.div {...sobe} className="text-center">
             <Kicker><Smartphone size={14} /> Por que um app</Kicker>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Às 3 da manhã, ninguém assiste aula.</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-lg text-ameixa-soft">A maioria dos métodos de sono vem em vídeo ou PDF. O Aconchego vive no seu celular e te acompanha na hora que você precisa.</p>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Às 3 da manhã, ninguém abre PDF.</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-lg text-ameixa-soft">Caderninho, bloco de notas, foto perdida na galeria, curso em vídeo… O Aconchego junta tudo e te responde na hora que você precisa.</p>
           </motion.div>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             <motion.div {...sobe} className="rounded-[32px] border border-[#f1dfd8] bg-white p-7">
-              <p className="flex items-center gap-2 font-extrabold text-ameixa-soft"><PlayCircle size={20} /> Curso em vídeo ou PDF</p>
+              <p className="flex items-center gap-2 font-extrabold text-ameixa-soft"><PlayCircle size={20} /> Do jeito de sempre</p>
               <ul className="mt-5 space-y-3.5 text-ameixa-soft">
-                {["Horas de aula para assistir antes de começar", "Você precisa lembrar o que fazer em cada dia", "Anotações em papel ou de cabeça", "Nada para consultar no meio da madrugada"].map((t) => (
+                {["Horários de mamada e remédio de cabeça", "Receitas espalhadas pela galeria do celular", "Dúvidas para o pediatra esquecidas na hora", "Método de sono em vídeo que ninguém lembra de madrugada"].map((t) => (
                   <li key={t} className="flex gap-3"><X size={20} className="mt-0.5 shrink-0 text-rosa-300" />{t}</li>
                 ))}
               </ul>
@@ -261,7 +256,7 @@ export default function Landing() {
             <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 p-7 shadow-[0_30px_60px_-36px_rgba(186,120,135,.9)]">
               <p className="flex items-center gap-2 font-extrabold"><Logo tamanho={26} /> Aconchego</p>
               <ul className="mt-5 space-y-3.5">
-                {["Um passo curto por dia, com checklist", "O app mostra o que fazer hoje", "Diário do sono com um toque", "Horário da próxima soneca na tela, tela escura à noite"].map((t) => (
+                {["Mamada, fralda, sono e remédio em um toque", "Agenda com lembrete no calendário do celular", "Receitas e exames em foto, prontos para enviar", "Hora de dormir calculada e guia da madrugada na tela"].map((t) => (
                   <li key={t} className="flex gap-3 font-bold"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-salvia-400 text-white"><Check size={13} strokeWidth={3.5} /></span>{t}</li>
                 ))}
               </ul>
@@ -278,35 +273,39 @@ export default function Landing() {
             <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Tudo na palma da mão.</h2>
           </motion.div>
           <div className="mt-12 grid gap-5 md:grid-cols-6">
-            <motion.div {...sobe} className="rounded-[32px] bg-rosa-100 p-7 md:col-span-4">
-              <CalendarHeart className="text-rosa-400" size={32} />
-              <h3 className="mt-4 text-2xl font-semibold">Plano de 10 dias</h3>
-              <p className="mt-2 max-w-md text-ameixa-soft">Um dia liberado por vez: o que fazer, por que funciona e um checklist curto. Do quarto ao ritual da noite, dos despertares às sonecas.</p>
-              <div className="mt-6 flex gap-2 overflow-hidden">
-                {Array.from({ length: 10 }, (_, i) => (
-                  <div key={i} className={cx("grid h-14 w-12 shrink-0 place-items-center rounded-2xl text-lg font-extrabold", i < 3 ? "bg-salvia-200 text-salvia-600" : i === 3 ? "border-2 border-rosa-400 bg-white" : "bg-white/60 text-ameixa-soft")}>
-                    {i < 3 ? <Check size={18} strokeWidth={3} /> : i + 1}
-                  </div>
-                ))}
-              </div>
+            <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-7 text-white md:col-span-4">
+              <Moon size={32} className="text-manteiga-200" />
+              <h3 className="mt-4 text-2xl font-semibold">Assistente de sono</h3>
+              <p className="mt-2 max-w-md opacity-90">Em 5 minutos o app entende o sono do seu bebê e monta o plano: hora de dormir calculada, ritual guiado na tela, escada da autonomia sem choro sozinho e um guia para cada vez que ele acordar de madrugada.</p>
+              <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">{["⏰ Hora de dormir", "🛁 Ritual guiado", "🪜 Escada", "🌙 Modo madrugada", "📈 Relatório"].map((t) => <span key={t} className="rounded-full bg-white/15 px-3 py-1.5">{t}</span>)}</div>
+            </motion.div>
+            <motion.div {...sobe} className="rounded-[32px] bg-rosa-100 p-7 md:col-span-2">
+              <Plus className="text-rosa-400" size={32} />
+              <h3 className="mt-4 text-2xl font-semibold">Registro em um toque</h3>
+              <p className="mt-2 text-ameixa-soft">Mamada com cronômetro e lado do peito, fralda, sono, remédio, temperatura. A linha do tempo do dia se monta sozinha.</p>
+            </motion.div>
+            <motion.div {...sobe} className="rounded-[32px] bg-azul-100 p-7 md:col-span-3">
+              <CalendarHeart className="text-azul-400" size={32} />
+              <h3 className="mt-4 text-2xl font-semibold">Agendinha do bebê</h3>
+              <p className="mt-2 text-ameixa-soft">Consultas, vacinas, exames e remédios num calendário, com lembrete no calendário do celular. E um cantinho para anotar as dúvidas e levar para o pediatra.</p>
+            </motion.div>
+            <motion.div {...sobe} className="rounded-[32px] bg-salvia-100 p-7 md:col-span-3">
+              <Camera className="text-salvia-400" size={32} />
+              <h3 className="mt-4 text-2xl font-semibold">Pasta de saúde</h3>
+              <p className="mt-2 text-ameixa-soft">Fotografe receitas, exames e a caderneta. Controle as doses dos remédios, as vacinas tomadas e o peso e a altura num gráfico.</p>
             </motion.div>
             <motion.div {...sobe} className="rounded-[32px] bg-lilas-100 p-7 md:col-span-2">
-              <Moon className="text-lilas-400" size={32} />
-              <h3 className="mt-4 text-2xl font-semibold">Diário em um toque</h3>
-              <p className="mt-2 text-ameixa-soft">Dormiu, acordou: um botão. Total de sono, sonecas, despertares e a semana em gráfico.</p>
-            </motion.div>
-            <motion.div {...sobe} className="rounded-[32px] bg-azul-100 p-7 md:col-span-2">
-              <Timer className="text-azul-400" size={32} />
+              <Timer className="text-lilas-400" size={32} />
               <h3 className="mt-4 text-2xl font-semibold">Próxima soneca</h3>
-              <p className="mt-2 text-ameixa-soft">Pela idade e pela hora que acordou, o app mostra a janela certa e avisa se passou do ponto.</p>
-            </motion.div>
-            <motion.div {...sobe} className="rounded-[32px] bg-salvia-100 p-7 md:col-span-2">
-              <ShieldCheck className="text-salvia-400" size={32} />
-              <h3 className="mt-4 text-2xl font-semibold">Sono seguro</h3>
-              <p className="mt-2 text-ameixa-soft">As recomendações da Sociedade Brasileira de Pediatria e os sinais para procurar o pediatra.</p>
+              <p className="mt-2 text-ameixa-soft">Pela idade e pela hora que acordou, o app mostra a janela certa antes de ele passar do ponto.</p>
             </motion.div>
             <motion.div {...sobe} className="rounded-[32px] bg-manteiga-100 p-7 md:col-span-2">
-              <BellRing className="text-manteiga-400" size={32} />
+              <Lock className="text-manteiga-400" size={32} />
+              <h3 className="mt-4 text-2xl font-semibold">Seus dados com você</h3>
+              <p className="mt-2 text-ameixa-soft">Fotos e informações de saúde ficam guardadas só no seu celular.</p>
+            </motion.div>
+            <motion.div {...sobe} className="rounded-[32px] bg-rosa-50 p-7 md:col-span-2">
+              <BellRing className="text-rosa-400" size={32} />
               <h3 className="mt-4 text-2xl font-semibold">Feito para a madrugada</h3>
               <p className="mt-2 text-ameixa-soft">Tela escura automática à noite, botões grandes e funciona até sem internet.</p>
             </motion.div>
@@ -320,7 +319,7 @@ export default function Landing() {
           <motion.div {...sobe}>
             <Kicker><HandHeart size={14} /> Sem choro sozinho</Kicker>
             <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">Você continua do lado dele. Só ajuda um pouco menos a cada noite.</h2>
-            <p className="mt-5 text-lg text-ameixa-soft">O plano usa o método da presença: você fica ao lado do berço, acalma com a voz e a mão, e o bebê aprende aos poucos a pegar no sono, com você ali.</p>
+            <p className="mt-5 text-lg text-ameixa-soft">O assistente usa o método da presença: você fica ao lado do berço, acalma com a voz e a mão, e o bebê aprende aos poucos a pegar no sono, com você ali.</p>
           </motion.div>
           <div className="grid gap-4">
             {[
@@ -342,14 +341,14 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-5">
           <motion.div {...sobe} className="text-center">
             <Kicker>Como funciona</Kicker>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Da compra ao Dia 1 em minutos.</h2>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Da compra ao primeiro registro em minutos.</h2>
           </motion.div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Compre", "Pix ou cartão, pagamento único, garantia de 7 dias."],
               ["Entre", "Abra o app e digite o e-mail da compra. Sem senha."],
               ["Personalize", "Nome e idade do bebê: o app se ajusta a ele."],
-              ["Comece", "O Dia 1 já está liberado. Um passo novo por dia."],
+              ["Use", "Registre o dia, marque a consulta, monte o plano de sono."],
             ].map(([t, d], i) => (
               <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-[28px] border border-[#f1dfd8] bg-white p-6">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-rosa-100 font-serif text-xl font-semibold text-rosa-600">{i + 1}</span>
@@ -369,7 +368,7 @@ export default function Landing() {
           <blockquote className="mx-auto mt-6 max-w-3xl font-serif text-2xl italic leading-snug sm:text-3xl">
             “Nós passamos por essas madrugadas. O Aconchego é o que gostaríamos de ter tido no celular naquela época.”
           </blockquote>
-          <p className="mx-auto mt-6 max-w-2xl text-ameixa-soft">Reunimos num app simples a rotina que funciona, organizada a partir das recomendações da Sociedade Brasileira de Pediatria. Sem promessa milagrosa: um caminho claro, um passo por dia, e você no controle. O pai também usa: é só entrar com o mesmo e-mail no celular dele.</p>
+          <p className="mx-auto mt-6 max-w-2xl text-ameixa-soft">Reunimos num app simples a rotina que funciona, organizada a partir das recomendações da Sociedade Brasileira de Pediatria. Sem promessa milagrosa: tudo organizado num lugar só, um caminho claro para o sono e você no controle. O pai também usa: é só entrar com o mesmo e-mail no celular dele.</p>
         </motion.div>
       </section>
 
@@ -384,7 +383,7 @@ export default function Landing() {
             <motion.div {...sobe} className="rounded-[32px] border-2 border-salvia-400 bg-white p-7">
               <h3 className="text-2xl font-semibold">É para você se…</h3>
               <ul className="mt-4 space-y-3">
-                {["seu bebê tem de 4 meses a 2 anos e o sono virou um problema", "tem um bebê menor e quer começar a rotina certa desde já", "quer um caminho claro, sem deixar o bebê chorando sozinho", "não tem rede de apoio e precisa de algo prático", "prefere algo no celular a horas de aula"].map((t) => (
+                {["seu bebê tem de 4 meses a 2 anos e o sono virou um problema", "tem um bebê menor e quer começar a rotina certa desde já", "quer um caminho claro, sem deixar o bebê chorando sozinho", "não tem rede de apoio e precisa de algo prático", "vive perdendo receitas, horários de remédio e dúvidas da consulta"].map((t) => (
                   <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-salvia-400" strokeWidth={3} />{t}</li>
                 ))}
               </ul>
@@ -406,14 +405,14 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-5 text-center">
           <motion.div {...sobe}>
             <Kicker>Comece hoje</Kicker>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Plano Sono Tranquilo</h2>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Aconchego completo</h2>
           </motion.div>
           <motion.div {...sobe} className="relative mx-auto mt-10 max-w-[460px] rounded-[40px] bg-white p-8 text-left shadow-[0_40px_80px_-40px_rgba(186,120,135,.9)] ring-2 ring-rosa-300">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-rosa-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">App completo</div>
             <p className="text-center font-serif text-7xl font-semibold"><span className="align-super text-2xl">R$</span>{PRECO}</p>
             <p className="text-center text-ameixa-soft">pagamento único · acesso imediato</p>
             <ul className="my-7 space-y-3">
-              {["Plano de 10 dias no app", "Diário do sono em um toque", "Janelas de sono por idade", "Guia de sono seguro (SBP)", "Modo noite e uso sem internet", "iPhone e Android, sem loja"].map((t) => (
+              {["Assistente de sono com plano personalizado", "Registro de mamadas, fraldas, sono e remédios", "Agendinha com lembretes no celular", "Pasta de saúde: receitas, vacinas e crescimento", "Modo madrugada e uso sem internet", "iPhone e Android, sem loja"].map((t) => (
                 <li key={t} className="flex gap-3 border-b border-[#f1dfd8] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{t}</li>
               ))}
             </ul>
@@ -435,12 +434,14 @@ export default function Landing() {
             <h2 className="mt-4 text-4xl font-semibold">Perguntas frequentes</h2>
           </motion.div>
           <div className="mt-10 space-y-3 [--line:#f1dfd8] [--surface:#fff]">
-            <Pergunta q="Preciso deixar meu bebê chorar?">Não. O plano usa o método da presença: você fica ao lado e ajuda cada vez menos. Se ele chorar forte, você pega, acalma e tenta de novo.</Pergunta>
+            <Pergunta q="Preciso deixar meu bebê chorar?">Não. O assistente de sono usa o método da presença: você fica ao lado e ajuda cada vez menos. Se ele chorar forte, você pega, acalma e tenta de novo.</Pergunta>
             <Pergunta q="Vou ficar presa a horários rígidos?">Não. As janelas de sono são um guia para você não perder o ponto, mas os sinais do bebê vêm primeiro. A ideia é uma rotina que cabe na vida real.</Pergunta>
             <Pergunta q="Funciona para recém-nascido?">Para bebês com menos de 4 meses, o app indica só a parte de rotina (janelas, ambiente, ritual e horários), que é o que faz sentido nessa idade.</Pergunta>
-            <Pergunta q="Em quanto tempo vou ver resultado?">Cada bebê tem seu ritmo. O plano tem 10 dias de passos e muitas famílias percebem mudanças já nos primeiros dias. Não prometemos noite inteira em data marcada: prometemos um caminho claro.</Pergunta>
+            <Pergunta q="Em quanto tempo vou ver resultado?">Cada bebê tem seu ritmo. Muitas famílias percebem mudanças nas primeiras noites, e a melhora completa costuma vir em 2 a 3 semanas. Não prometemos noite inteira em data marcada: prometemos um caminho claro.</Pergunta>
             <Pergunta q="Como acesso? Precisa baixar na loja?">Não precisa de loja. Depois da compra, abra o link do app, digite o e-mail da compra e coloque o ícone na tela inicial do celular.</Pergunta>
-            <Pergunta q="O pai pode usar também?">Sim. É só entrar com o mesmo e-mail no celular dele.</Pergunta>
+            <Pergunta q="O pai pode usar também?">Sim, é só entrar com o mesmo e-mail no celular dele. Os registros, fotos e anotações ficam em cada aparelho.</Pergunta>
+            <Pergunta q="Os lembretes funcionam com o app fechado?">Sim. Cada compromisso tem o botão de adicionar ao calendário do celular (iPhone ou Google Agenda), e é o próprio calendário que avisa.</Pergunta>
+            <Pergunta q="As fotos das receitas ficam onde?">Só no seu celular. Nada de saúde do seu bebê vai para a internet.</Pergunta>
             <Pergunta q="Isso substitui o pediatra?">Não. O app ajuda a organizar a rotina. Ronco forte, pausas na respiração, febre ou pouco ganho de peso devem ser vistos pelo pediatra.</Pergunta>
             <Pergunta q="E se eu não gostar?">Você tem 7 dias de garantia. É só pedir o reembolso pela plataforma de pagamento.</Pergunta>
           </div>

@@ -1,0 +1,231 @@
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { BellRing, CalendarPlus, Check, ChevronLeft, ChevronRight, MapPin, Plus, Share2, Trash2 } from "lucide-react";
+import type { Ctx } from "./AppMae";
+import { Cabecalho } from "./comum";
+import { DIAS_SEM, MESES, TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, uid, useAgenda, useNotas, type Evento, type TipoEvento } from "../lib/dados";
+import { baixarICS, linkGoogle } from "../lib/ics";
+import { hojeISO } from "../lib/store";
+import { Botao, Campo, Cartao, Folha, cx, inputCls, useToast } from "../ui";
+
+const ABAS = ["Calendário", "Anotações", "Para o pediatra"] as const;
+
+export default function Agenda({ ctx }: { ctx: Ctx }) {
+  const [aba, setAba] = useState<(typeof ABAS)[number]>("Calendário");
+  const nome = ctx.bebe?.nome ?? "bebê";
+  return (
+    <>
+      <Cabecalho etiqueta="Agendinha" titulo={`A agenda de ${nome}`} />
+      <div className="px-4">
+        <div className="mb-4 flex rounded-full bg-surface-2 p-1">
+          {ABAS.map((a) => (
+            <button key={a} onClick={() => setAba(a)} className="relative flex-1 rounded-full py-2.5 text-sm font-extrabold">
+              {aba === a && <motion.span layoutId="aba-agenda" className="absolute inset-0 rounded-full bg-surface shadow-macia" />}
+              <span className={cx("relative", aba === a ? "text-ink" : "text-ink-mute")}>{a}</span>
+            </button>
+          ))}
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={aba} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            {aba === "Calendário" && <Calendario nome={nome} />}
+            {aba === "Anotações" && <Notas pergunta={false} />}
+            {aba === "Para o pediatra" && <Notas pergunta nomeBebe={nome} />}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- Calendário ---------------- */
+function Calendario({ nome }: { nome: string }) {
+  const { eventos, salvar, remover } = useAgenda();
+  const [mes, setMes] = useState(() => { const d = new Date(); d.setDate(1); return d; });
+  const [dia, setDia] = useState(hojeISO());
+  const [form, setForm] = useState<Evento | null>(null);
+  const [detalhe, setDetalhe] = useState<Evento | null>(null);
+  const toast = useToast();
+
+  const celulas = useMemo(() => {
+    const ini = new Date(mes); ini.setDate(1 - ini.getDay());
+    return Array.from({ length: 42 }, (_, k) => { const d = new Date(ini); d.setDate(ini.getDate() + k); return d; });
+  }, [mes]);
+  const doDia = eventos.filter((e) => ocorreEm(e, dia));
+  const novo = (): Evento => ({ id: uid(), tipo: "consulta", titulo: "", data: dia, hora: "09:00", lembrete: 60, repetir: "nao" });
+
+  return (
+    <div className="space-y-4">
+      <Cartao className="!p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <button aria-label="Mês anterior" onClick={() => { const d = new Date(mes); d.setMonth(d.getMonth() - 1); setMes(d); }} className="grid h-9 w-9 place-items-center rounded-full bg-surface-2"><ChevronLeft size={18} /></button>
+          <p className="font-serif text-lg font-semibold capitalize">{MESES[mes.getMonth()]} {mes.getFullYear()}</p>
+          <button aria-label="Próximo mês" onClick={() => { const d = new Date(mes); d.setMonth(d.getMonth() + 1); setMes(d); }} className="grid h-9 w-9 place-items-center rounded-full bg-surface-2"><ChevronRight size={18} /></button>
+        </div>
+        <div className="grid grid-cols-7 text-center text-[11px] font-extrabold uppercase text-ink-mute">{DIAS_SEM.map((d) => <span key={d}>{d}</span>)}</div>
+        <div className="mt-1 grid grid-cols-7 gap-y-1">
+          {celulas.map((d) => {
+            const iso = isoDe(d), fora = d.getMonth() !== mes.getMonth(), sel = iso === dia, hoje = iso === hojeISO();
+            const tipos = [...new Set(eventos.filter((e) => e.repetir !== "diario" && ocorreEm(e, iso)).map((e) => e.tipo))].slice(0, 3);
+            return (
+              <button key={iso} onClick={() => setDia(iso)} className="flex flex-col items-center py-1">
+                <span className={cx("grid h-9 w-9 place-items-center rounded-full text-sm font-bold transition-colors", sel ? "bg-rosa-400 text-white" : hoje ? "bg-rosa-t text-ink" : fora ? "text-ink-mute/50" : "")}>{d.getDate()}</span>
+                <span className="mt-0.5 flex h-1.5 gap-0.5">
+                  {tipos.map((t) => <span key={t} className={cx("h-1.5 w-1.5 rounded-full", { consulta: "bg-azul-400", vacina: "bg-salvia-400", exame: "bg-lilas-400", remedio: "bg-rosa-400", outro: "bg-manteiga-400" }[t])} />)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Cartao>
+
+      <div className="flex items-center justify-between px-1">
+        <h3 className="text-lg font-semibold">{dataBonita(dia)}</h3>
+        <Botao className="!px-4 !py-2 text-sm" onClick={() => setForm(novo())}><Plus size={16} /> Novo</Botao>
+      </div>
+      {doDia.length ? (
+        <div className="space-y-2.5">
+          {doDia.map((e) => (
+            <motion.button key={e.id} layout whileTap={{ scale: 0.98 }} onClick={() => setDetalhe(e)} className={cx("flex w-full items-center gap-3 rounded-[22px] p-4 text-left", TIPOS_EVENTO[e.tipo].cor, e.feito && "opacity-60")}>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">{TIPOS_EVENTO[e.tipo].emoji}</span>
+              <div className="min-w-0 flex-1">
+                <p className={cx("truncate font-bold", e.feito && "line-through")}>{e.titulo}</p>
+                <p className="truncate text-sm text-ink-soft">{e.hora}{e.local ? ` · ${e.local}` : ""}{e.repetir && e.repetir !== "nao" ? ` · ${{ diario: "todo dia", semanal: "toda semana", mensal: "todo mês" }[e.repetir]}` : ""}</p>
+              </div>
+              {e.lembrete > 0 && <BellRing size={16} className="text-ink-mute" />}
+            </motion.button>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-[26px] border-2 border-dashed border-linha p-6 text-center text-ink-soft">
+          <p className="text-3xl">🗓️</p>
+          <p className="mt-1">Nada marcado neste dia.</p>
+          <button onClick={() => setForm(novo())} className="mt-2 font-bold text-rosa-600 underline">Adicionar consulta, vacina ou lembrete</button>
+        </div>
+      )}
+
+      <FormEvento ev={form} fechar={() => setForm(null)} salvar={(e) => { salvar(e); setForm(null); setDia(e.data); setDetalhe(e); toast("Compromisso salvo 🗓️"); }} />
+      <Folha aberta={!!detalhe} fechar={() => setDetalhe(null)}>
+        {detalhe && (
+          <div className="space-y-4">
+            <div className={cx("flex items-center gap-4 rounded-[26px] p-5", TIPOS_EVENTO[detalhe.tipo].cor)}>
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-surface text-3xl">{TIPOS_EVENTO[detalhe.tipo].emoji}</span>
+              <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{TIPOS_EVENTO[detalhe.tipo].nome}</p><p className="text-xl font-semibold leading-tight">{detalhe.titulo}</p></div>
+            </div>
+            <div className="space-y-1.5 px-1 text-sm">
+              <p>📅 {dataBonita(detalhe.data)} às {detalhe.hora}</p>
+              {detalhe.local && <p className="flex items-center gap-1.5"><MapPin size={14} /> {detalhe.local}</p>}
+              {detalhe.notas && <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3">{detalhe.notas}</p>}
+            </div>
+            <div className="rounded-[24px] bg-lilas-t p-4">
+              <p className="font-bold">⏰ Receber o lembrete no celular</p>
+              <p className="mt-1 text-sm text-ink-soft">Adicione ao calendário do seu celular e ele avisa {detalhe.lembrete ? `${detalhe.lembrete >= 1440 ? `${detalhe.lembrete / 1440} dia antes` : `${detalhe.lembrete >= 60 ? `${detalhe.lembrete / 60}h` : `${detalhe.lembrete} min`} antes`}` : "na hora"}, mesmo com o app fechado.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Botao variante="claro" className="!py-3 text-sm" onClick={() => baixarICS(detalhe, nome)}><CalendarPlus size={16} /> iPhone / outros</Botao>
+                <Botao variante="claro" className="!py-3 text-sm" href={linkGoogle(detalhe, nome)} alvo="_blank">Google Agenda</Botao>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { const e = { ...detalhe, feito: !detalhe.feito }; salvar(e); setDetalhe(e); }}><Check size={16} /> {detalhe.feito ? "Desfazer" : "Feito"}</Botao>
+              <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { setForm(detalhe); setDetalhe(null); }}>Editar</Botao>
+              <Botao variante="contorno" className="!px-2 !py-3 text-sm text-rosa-600" onClick={() => { if (confirm("Excluir este compromisso?")) { remover(detalhe.id); setDetalhe(null); } }}><Trash2 size={16} /></Botao>
+            </div>
+          </div>
+        )}
+      </Folha>
+    </div>
+  );
+}
+
+function FormEvento({ ev, fechar, salvar }: { ev: Evento | null; fechar: () => void; salvar: (e: Evento) => void }) {
+  const [e, setE] = useState<Evento | null>(ev);
+  const [ultimo, setUltimo] = useState<Evento | null>(null);
+  if (ev !== ultimo) { setUltimo(ev); setE(ev); }
+  const up = (d: Partial<Evento>) => setE((x) => (x ? { ...x, ...d } : x));
+  return (
+    <Folha aberta={!!ev} fechar={fechar} titulo={ev?.titulo ? "Editar compromisso" : "Novo compromisso"}>
+      {e && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-5 gap-2">
+            {(Object.keys(TIPOS_EVENTO) as TipoEvento[]).map((t) => (
+              <button key={t} onClick={() => up({ tipo: t, repetir: t === "remedio" ? "diario" : e.repetir })}
+                className={cx("flex flex-col items-center gap-1 rounded-2xl border-2 py-2.5", e.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
+                <span className="text-2xl">{TIPOS_EVENTO[t].emoji}</span><span className="text-[10px] font-extrabold">{TIPOS_EVENTO[t].nome}</span>
+              </button>
+            ))}
+          </div>
+          <Campo rot="O quê?"><input autoFocus value={e.titulo} onChange={(x) => up({ titulo: x.target.value })} placeholder={{ consulta: "Pediatra, Dra. Ana", vacina: "Vacina dos 6 meses", exame: "Ultrassom", remedio: "Vitamina D", outro: "Teste do pezinho" }[e.tipo]} className={inputCls} /></Campo>
+          <div className="grid grid-cols-2 gap-3">
+            <Campo rot="Dia"><input type="date" value={e.data} onChange={(x) => up({ data: x.target.value })} className={inputCls} /></Campo>
+            <Campo rot="Hora"><input type="time" value={e.hora} onChange={(x) => up({ hora: x.target.value })} className={inputCls} /></Campo>
+          </div>
+          {e.tipo !== "remedio" && <Campo rot="Local (opcional)"><input value={e.local ?? ""} onChange={(x) => up({ local: x.target.value })} placeholder="Clínica, endereço" className={inputCls} /></Campo>}
+          <div className="grid grid-cols-2 gap-3">
+            <Campo rot="Lembrete">
+              <select value={e.lembrete} onChange={(x) => up({ lembrete: +x.target.value })} className={inputCls}>
+                <option value={0}>Na hora</option><option value={15}>15 min antes</option><option value={60}>1 hora antes</option><option value={180}>3 horas antes</option><option value={1440}>1 dia antes</option>
+              </select>
+            </Campo>
+            <Campo rot="Repetir">
+              <select value={e.repetir ?? "nao"} onChange={(x) => up({ repetir: x.target.value as Evento["repetir"] })} className={inputCls}>
+                <option value="nao">Não repete</option><option value="diario">Todo dia</option><option value="semanal">Toda semana</option><option value="mensal">Todo mês</option>
+              </select>
+            </Campo>
+          </div>
+          <Campo rot="Anotações (opcional)"><textarea rows={3} value={e.notas ?? ""} onChange={(x) => up({ notas: x.target.value })} placeholder="O que levar, o que perguntar…" className={cx(inputCls, "resize-none")} /></Campo>
+          <Botao className="w-full text-lg" disabled={!e.titulo.trim() || !e.data} onClick={() => salvar({ ...e, titulo: e.titulo.trim() })}>Salvar</Botao>
+        </div>
+      )}
+    </Folha>
+  );
+}
+
+/* ---------------- Anotações e perguntas ---------------- */
+function Notas({ pergunta, nomeBebe }: { pergunta: boolean; nomeBebe?: string }) {
+  const { notas, add, atualizar, remover } = useNotas();
+  const [txt, setTxt] = useState("");
+  const toast = useToast();
+  const lista = notas.filter((n) => !!n.pergunta === pergunta);
+  const abertas = lista.filter((n) => !n.resolvida);
+  async function levar() {
+    const texto = `Dúvidas sobre ${nomeBebe} para a consulta:\n\n` + abertas.map((n, i) => `${i + 1}. ${n.texto}`).join("\n");
+    if (navigator.share) { try { await navigator.share({ text: texto }); } catch { /* cancelado */ } }
+    else { await navigator.clipboard.writeText(texto); toast("Lista copiada 📋"); }
+  }
+  return (
+    <div className="space-y-4">
+      {pergunta && (
+        <Cartao tom="rosa" className="text-sm">
+          <p className="font-bold">🩺 Anote as dúvidas assim que surgirem</p>
+          <p className="mt-1 text-ink-soft">Na consulta, a gente sempre esquece alguma. Aqui elas ficam guardadas, e você marca as que o pediatra já respondeu.</p>
+        </Cartao>
+      )}
+      <div className="flex gap-2">
+        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={pergunta ? "Ex.: posso dar água antes dos 6 meses?" : "Escreva uma anotação…"}
+          onKeyDown={(e) => { if (e.key === "Enter" && txt.trim()) { add({ texto: txt.trim(), pergunta }); setTxt(""); } }} className={inputCls} />
+        <Botao className="!px-4" disabled={!txt.trim()} onClick={() => { add({ texto: txt.trim(), pergunta }); setTxt(""); toast(pergunta ? "Dúvida guardada 🩺" : "Anotação salva 📝"); }}><Plus size={20} /></Botao>
+      </div>
+      {pergunta && abertas.length > 0 && <Botao variante="claro" className="w-full" onClick={levar}><Share2 size={18} /> Levar para a consulta ({abertas.length})</Botao>}
+      <div className="space-y-2.5">
+        <AnimatePresence initial={false}>
+          {lista.map((n) => (
+            <motion.div key={n.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -40 }}
+              className={cx("flex items-start gap-3 rounded-[22px] p-4", pergunta ? (n.resolvida ? "bg-salvia-t" : "bg-surface shadow-macia") : "bg-manteiga-t")}>
+              {pergunta && (
+                <button aria-label="Respondida" onClick={() => atualizar(n.id, { resolvida: !n.resolvida })}
+                  className={cx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", n.resolvida ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>
+                  {n.resolvida && <Check size={14} strokeWidth={3.5} />}
+                </button>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className={cx("whitespace-pre-wrap", n.resolvida && "text-ink-mute line-through")}>{n.texto}</p>
+                <p className="mt-1 text-xs text-ink-mute">{new Date(n.t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })} · {new Date(n.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+              </div>
+              <button aria-label="Excluir" onClick={() => { if (confirm("Excluir?")) remover(n.id); }} className="text-ink-mute"><Trash2 size={16} /></button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {!lista.length && <p className="py-6 text-center text-ink-mute">{pergunta ? "Nenhuma dúvida anotada ainda." : "Nenhuma anotação ainda."}</p>}
+      </div>
+    </div>
+  );
+}

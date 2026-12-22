@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -160,3 +161,36 @@ export function Pergunta({ q, children }: { q: string; children: ReactNode }) {
     </div>
   );
 }
+
+/** Folha que sobe de baixo (bottom sheet). */
+export function Folha({ aberta, fechar, titulo, children }: { aberta: boolean; fechar: () => void; titulo?: string; children: ReactNode }) {
+  return createPortal(
+    <AnimatePresence>
+      {aberta && (
+        <>
+          <motion.div className="fixed inset-0 z-[55] bg-black/35 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fechar} />
+          <motion.div
+            className="fixed inset-x-0 bottom-0 z-[56] mx-auto max-h-[92dvh] max-w-[560px] overflow-y-auto rounded-t-[32px] bg-fundo px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-2xl"
+            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 120) fechar(); }}
+          >
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-linha" />
+            {titulo && <h2 className="mb-4 text-2xl font-semibold">{titulo}</h2>}
+            {children}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  , document.body);
+}
+
+/** Campo de formulário padrão. */
+export function Campo({ rot, children }: { rot: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-bold text-ink-soft">{rot}</span>
+      {children}
+    </label>
+  );
+}
+export const inputCls = "w-full rounded-2xl border-2 border-linha bg-surface px-4 py-3 text-base outline-none focus:border-rosa-400";

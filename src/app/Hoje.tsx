@@ -1,0 +1,211 @@
+import { Link } from "react-router-dom";
+import { motion } from "motion/react";
+import { CalendarDays, ChevronRight, Moon } from "lucide-react";
+import type { Ctx } from "./AppMae";
+import { Instalar, useDiario } from "./comum";
+import { CheckinManha } from "./ferramentas";
+import { abrirMadrugada, horaDeDormirHoje, type Horarios } from "./metodo";
+import { abrirRegistro } from "./Registrar";
+import { FotoBebe } from "./Perfil";
+import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, useAgenda, useRegistros, type Registro } from "../lib/dados";
+import { dur, hhmm, hojeISO, useAgora, useLocal } from "../lib/store";
+import { idadeMeses, idadeTexto, janelaPara, sessoes } from "../lib/sono";
+import { Cartao, Estrela, Lua, Nuvem, cx } from "../ui";
+
+function saudacao(h: number) {
+  if (h >= 5 && h < 12) return { txt: "Bom dia", ceu: "from-manteiga-200 via-rosa-100 to-azul-100", noite: false };
+  if (h >= 12 && h < 18) return { txt: "Boa tarde", ceu: "from-azul-200 via-azul-100 to-rosa-100", noite: false };
+  return { txt: "Boa noite", ceu: "from-[#5a4d72] via-[#7a5065] to-[#3b3040]", noite: true };
+}
+
+const ATALHOS = [
+  { id: "sono", e: "😴", n: "Sono" }, { id: "mamada", e: "🍼", n: "Mamada" }, { id: "fralda", e: "🧷", n: "Fralda" },
+  { id: "remedio", e: "💊", n: "Remédio" }, { id: "nota", e: "📝", n: "Nota" },
+];
+
+function descReg(r: Registro) {
+  const d = r.dados;
+  switch (r.tipo) {
+    case "mamada": return d.modo === "peito" ? { e: "🤱", t: `Peito ${d.lado}`, s: `${d.min} min` } : d.modo === "mamadeira" ? { e: "🍼", t: "Mamadeira", s: `${d.ml} ml` } : { e: "🥣", t: "Comida", s: d.txt };
+    case "fralda": return { e: d.tipo === "xixi" ? "💧" : "💩", t: "Fralda", s: { xixi: "xixi", coco: "cocô", ambos: "xixi e cocô" }[d.tipo as string] };
+    case "remedio": return { e: "💊", t: d.nome, s: d.dose };
+    case "temp": return { e: "🌡️", t: `${Number(d.c).toFixed(1).replace(".", ",")} °C`, s: d.c >= 37.8 ? "febre" : "" };
+    default: return { e: "📝", t: "Nota", s: "" };
+  }
+}
+
+export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; alternar: () => void } }) {
+  const agora = useAgora(20000);
+  const h = new Date(agora).getHours();
+  const s = saudacao(h);
+  const escuro = s.noite || tema.noite;
+  const bebe = ctx.bebe!;
+  const mae = (ctx.sessao.nome || "").split(" ")[0];
+  const { ev, dorme } = useDiario();
+  const { regs } = useRegistros();
+  const { eventos } = useAgenda();
+  const [horarios] = useLocal<Horarios | null>("ac_horarios", null);
+  const meses = idadeMeses(bebe.nasc) ?? 6;
+  const j = janelaPara(meses);
+  const ult = ev.at(-1);
+  const hoje = hojeISO();
+  const ini = new Date(agora); ini.setHours(0, 0, 0, 0);
+  const a = ini.getTime();
+
+  // Próxima soneca (se acordado) e hora de dormir
+  const proxIni = !dorme && ult ? ult.t + j.de * 6e4 : null;
+  const proxFim = !dorme && ult ? ult.t + j.a * 6e4 : null;
+  const dormir = horaDeDormirHoje(horarios)?.hora;
+
+  // Resumo do dia
+  const sonoHoje = sessoes(ev).reduce((acc, [i, f]) => acc + Math.max(0, Math.min(f, a + 864e5) - Math.max(i, a)), 0) / 6e4;
+  const regsHoje = regs.filter((r) => r.t >= a);
+  const mamadas = regsHoje.filter((r) => r.tipo === "mamada").length;
+  const fraldas = regsHoje.filter((r) => r.tipo === "fralda").length;
+
+  // Linha do tempo de hoje
+  type Item = { t: number; e: string; titulo: string; sub?: string; previsto?: boolean; cor: string };
+  const itens: Item[] = [];
+  for (const [i, f, aberto] of sessoes(ev)) {
+    if (f < a) continue;
+    itens.push({ t: i, e: "🌙", titulo: aberto ? "Dormindo agora" : "Sono", sub: aberto ? `há ${dur((agora - i) / 6e4)}` : `${hhmm(i)} – ${hhmm(f)} · ${dur((f - i) / 6e4)}`, cor: "bg-lilas-t" });
+  }
+  for (const r of regsHoje) { const d = descReg(r); itens.push({ t: r.t, e: d.e, titulo: d.t, sub: d.s, cor: "bg-surface" }); }
+  for (const e of eventos.filter((x) => ocorreEm(x, hoje))) {
+    const [hh, mm] = (e.hora || "09:00").split(":").map(Number); const t = new Date(a); t.setHours(hh, mm);
+    itens.push({ t: t.getTime(), e: TIPOS_EVENTO[e.tipo].emoji, titulo: e.titulo, sub: e.local || TIPOS_EVENTO[e.tipo].nome, cor: TIPOS_EVENTO[e.tipo].cor });
+  }
+  if (proxIni && proxIni > agora - 30 * 6e4) itens.push({ t: proxIni, e: "✨", titulo: "Próxima soneca", sub: `entre ${hhmm(proxIni)} e ${hhmm(proxFim!)}`, previsto: true, cor: "bg-salvia-t" });
+  if (dormir) { const [hh, mm] = dormir.split(":").map(Number); const t = new Date(a); t.setHours(hh, mm); if (t.getTime() > agora) itens.push({ t: t.getTime(), e: "🛏️", titulo: "Hora de dormir", sub: "ritual 25 min antes", previsto: true, cor: "bg-salvia-t" }); }
+  itens.sort((x, y) => x.t - y.t);
+
+  const proximos = (() => {
+    const out: { e: (typeof eventos)[number]; dia: string }[] = [];
+    for (let k = 1; k <= 30 && out.length < 3; k++) {
+      const d = new Date(); d.setDate(d.getDate() + k); const iso = isoDe(d);
+      for (const e of eventos) if (ocorreEm(e, iso) && e.tipo !== "remedio" && out.length < 3) out.push({ e, dia: iso });
+    }
+    return out;
+  })();
+
+  const pct = proxIni && proxFim ? Math.min(1, Math.max(0, (agora - ult!.t) / (proxFim - ult!.t))) : 0;
+
+  return (
+    <div className="space-y-4 px-4 pt-[calc(12px+env(safe-area-inset-top))]">
+      {/* Céu com o bebê */}
+      <section className={cx("relative overflow-hidden rounded-[34px] bg-gradient-to-br p-5 pb-6", escuro ? "from-[#5a4d72] via-[#7a5065] to-[#3b3040] text-[#fbeef1]" : `${s.ceu} text-ameixa`)}>
+        {escuro ? (
+          <>
+            <Lua className="absolute right-5 top-4 h-12 w-12 opacity-90" />
+            {[[20, 25], [58, 14], [84, 55], [45, 62]].map(([x, y], i) => <Estrela key={i} className="absolute h-3 w-3 animate-brilha" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.7}s` }} />)}
+          </>
+        ) : <div className="absolute right-5 top-4 h-12 w-12 rounded-full bg-manteiga-200 shadow-[0_0_40px_10px_rgba(253,238,196,.85)]" />}
+        <Nuvem className="absolute -bottom-3 -left-4 w-40 opacity-80" cor={escuro ? "#4e3a4a" : "#fff"} />
+        <div className="relative flex items-center gap-4">
+          <Link to="/app/perfil"><FotoBebe tamanho={76} /></Link>
+          <div className="min-w-0">
+            <p className="text-sm font-bold opacity-80">{s.txt}{mae ? `, ${mae}` : ""}</p>
+            <h1 className="truncate text-[1.7rem] font-semibold leading-tight">{bebe.nome}</h1>
+            <p className="text-sm font-bold opacity-75">{idadeTexto(bebe.nasc)}</p>
+          </div>
+        </div>
+        {/* Agora */}
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => abrirRegistro("sono")}
+          className="relative mt-5 w-full rounded-[24px] bg-white/75 p-4 text-left text-ameixa backdrop-blur">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">{dorme ? "Dormindo agora" : ult ? "Acordado" : "Agora"}</p>
+              <p className="font-serif text-2xl font-semibold">{ult ? `há ${dur((agora - ult.t) / 6e4)}` : "Registre o primeiro sono"}</p>
+              {!dorme && proxIni && <p className="text-sm font-bold opacity-70">{agora < proxIni ? `Próxima soneca em ${dur((proxIni - agora) / 6e4)}` : agora <= proxFim! ? "Hora da soneca: comece o ritual" : "Passou da janela: hora de dormir"}</p>}
+              {dorme && <p className="text-sm font-bold opacity-70">desde {hhmm(ult!.t)} · toque quando acordar</p>}
+            </div>
+            <div className={cx("grid h-14 w-14 place-items-center rounded-full text-2xl", dorme ? "animate-respira bg-lilas-200" : "bg-manteiga-200")}>{dorme ? "☀️" : "🌙"}</div>
+          </div>
+          {!dorme && proxIni && (
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10">
+              <motion.div className={cx("h-full rounded-full", pct >= 1 ? "bg-rosa-400" : pct >= (j.de / j.a) ? "bg-salvia-400" : "bg-azul-400")} animate={{ width: `${pct * 100}%` }} />
+            </div>
+          )}
+        </motion.button>
+      </section>
+
+      {/* Atalhos */}
+      <div className="grid grid-cols-5 gap-2">
+        {ATALHOS.map((x) => (
+          <motion.button key={x.id} whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro(x.id)} className="flex flex-col items-center gap-1 rounded-[22px] bg-surface py-3 shadow-macia">
+            <span className="text-2xl">{x.e}</span><span className="text-[11px] font-extrabold text-ink-soft">{x.n}</span>
+          </motion.button>
+        ))}
+      </div>
+
+      {ctx.tem("sono") && ls_temConfig() && <CheckinManha nome={bebe.nome} compacto />}
+
+      {(h >= 19 || h < 7) && ctx.tem("sono") && (
+        <motion.button whileTap={{ scale: 0.97 }} onClick={abrirMadrugada}
+          className="flex w-full items-center justify-between rounded-[28px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-5 text-left text-[#fbeef1]">
+          <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Modo madrugada</p><p className="font-serif text-xl font-semibold">{bebe.nome} acordou?</p><p className="text-sm opacity-75">O app guia você, passo a passo.</p></div>
+          <Moon size={30} />
+        </motion.button>
+      )}
+
+      {/* Resumo */}
+      <div className="grid grid-cols-3 gap-2.5">
+        {[["😴", sonoHoje ? dur(sonoHoje) : "–", "sono hoje", "bg-lilas-t"], ["🍼", String(mamadas), "mamadas", "bg-manteiga-t"], ["🧷", String(fraldas), "fraldas", "bg-azul-t"]].map(([e, v, r, bg]) => (
+          <div key={r} className={cx("rounded-[22px] p-3 text-center", bg)}>
+            <div className="text-lg">{e}</div><div className="font-serif text-xl font-semibold leading-tight">{v}</div><div className="text-[11px] font-bold text-ink-soft">{r}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Linha do tempo */}
+      <Cartao>
+        <h2 className="text-xl font-semibold">O dia de {bebe.nome}</h2>
+        {itens.length ? (
+          <div className="relative mt-4 space-y-2.5 pl-5">
+            <div className="absolute bottom-2 left-[7px] top-2 w-0.5 rounded-full bg-linha" />
+            {itens.map((it, k) => {
+              const passou = it.t <= agora;
+              return (
+                <motion.div key={k} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: k * 0.03 }} className="relative flex items-center gap-3">
+                  <span className={cx("absolute -left-5 h-3.5 w-3.5 rounded-full border-2 border-surface", it.previsto ? "bg-salvia-400" : passou ? "bg-rosa-400" : "bg-azul-400")} />
+                  <span className="w-11 shrink-0 text-sm font-extrabold tabular-nums text-ink-soft">{hhmm(it.t)}</span>
+                  <div className={cx("flex flex-1 items-center gap-2.5 rounded-2xl px-3 py-2.5", it.cor, it.previsto && "border-2 border-dashed border-salvia-400/60", it.cor === "bg-surface" && "border border-linha")}>
+                    <span className="text-xl">{it.e}</span>
+                    <div className="min-w-0"><p className="truncate font-bold leading-tight">{it.titulo}</p>{it.sub && <p className="truncate text-xs text-ink-soft">{it.sub}</p>}</div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        ) : <p className="mt-2 text-ink-soft">Nada registrado ainda hoje. Use o botão <b>+</b> lá embaixo para registrar sono, mamadas e fraldas.</p>}
+      </Cartao>
+
+      {/* Próximos compromissos */}
+      <Link to="/app/agenda" className="block">
+        <Cartao tom="azul">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><CalendarDays size={20} /> Próximos compromissos</h2>
+            <ChevronRight className="text-ink-mute" />
+          </div>
+          {proximos.length ? (
+            <div className="mt-3 space-y-2">
+              {proximos.map(({ e, dia }, k) => (
+                <div key={k} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
+                  <span className="text-xl">{TIPOS_EVENTO[e.tipo].emoji}</span>
+                  <div className="min-w-0 flex-1"><p className="truncate font-bold">{e.titulo}</p><p className="text-xs text-ink-soft">{dataBonita(dia)} · {e.hora}</p></div>
+                </div>
+              ))}
+            </div>
+          ) : <p className="mt-1 text-sm text-ink-soft">Nenhuma consulta ou vacina marcada. Toque para adicionar.</p>}
+        </Cartao>
+      </Link>
+
+      <Instalar />
+      <p className="px-6 pb-2 pt-2 text-center text-xs text-ink-mute">O Aconchego não substitui o acompanhamento do pediatra.</p>
+    </div>
+  );
+}
+
+function ls_temConfig() {
+  try { return !!localStorage.getItem("ac_diag"); } catch { return false; }
+}

@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarHeart, Home, Moon, Sprout, Timer } from "lucide-react";
+import { CalendarHeart, HeartPulse, Home, Moon, Plus } from "lucide-react";
 import { buscarConteudo, CHECKOUT, type Sessao } from "../lib/api";
 import { ls, useLocal } from "../lib/store";
 import { cx } from "../ui";
 import Login from "./Login";
 import Boas from "./Boas";
-import Inicio from "./Inicio";
-import Plano from "./Plano";
-import Diario from "./Diario";
-import Janelas from "./Janelas";
+import Hoje from "./Hoje";
+import Agenda from "./Agenda";
+import Saude from "./Saude";
+import Sono from "./Sono";
+import Perfil from "./Perfil";
 import Fases from "./Fases";
+import Registrar, { abrirRegistro } from "./Registrar";
 import ModoMadrugada from "./Madrugada";
 
 export type Bebe = { nome: string; nasc: string };
@@ -82,13 +84,11 @@ export default function AppMae() {
 
   return (
     <div className="min-h-dvh bg-fundo pb-[calc(96px+env(safe-area-inset-bottom))]">
-      {ls.get("ac_revisao", false) && (
-        <div className="sticky top-0 z-30 bg-lilas-200 py-1.5 text-center text-xs font-extrabold text-ameixa">Modo revisão · todos os dias liberados</div>
-      )}
       <div className="mx-auto max-w-[560px]">
         <Paginas ctx={ctx} tema={tema} />
       </div>
       <Navegacao />
+      <Registrar nome={bebe.nome} nasc={bebe.nasc} />
       <ModoMadrugada ctx={ctx} />
     </div>
   );
@@ -100,11 +100,12 @@ function Paginas({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; alternar: ()
     <AnimatePresence mode="wait">
       <motion.main key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
         <Routes location={loc}>
-          <Route index element={<Inicio ctx={ctx} tema={tema} />} />
-          <Route path="plano" element={<Plano ctx={ctx} />} />
-          <Route path="diario" element={<Diario />} />
-          <Route path="janelas" element={<Janelas ctx={ctx} />} />
+          <Route index element={<Hoje ctx={ctx} tema={tema} />} />
+          <Route path="agenda" element={<Agenda ctx={ctx} />} />
+          <Route path="saude" element={<Saude ctx={ctx} />} />
+          <Route path="sono" element={<Sono ctx={ctx} />} />
           <Route path="fases" element={<Fases ctx={ctx} />} />
+          <Route path="perfil" element={<Perfil ctx={ctx} tema={tema} />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </motion.main>
@@ -113,24 +114,31 @@ function Paginas({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; alternar: ()
 }
 
 const ABAS = [
-  { to: "/app", rot: "Início", Ic: Home, end: true },
-  { to: "/app/plano", rot: "Plano", Ic: CalendarHeart },
-  { to: "/app/diario", rot: "Diário", Ic: Moon },
-  { to: "/app/janelas", rot: "Janelas", Ic: Timer },
-  { to: "/app/fases", rot: "Fases", Ic: Sprout },
+  { to: "/app", rot: "Hoje", Ic: Home, end: true },
+  { to: "/app/agenda", rot: "Agenda", Ic: CalendarHeart },
+  null,
+  { to: "/app/saude", rot: "Saúde", Ic: HeartPulse },
+  { to: "/app/sono", rot: "Sono", Ic: Moon },
 ];
 
 function Navegacao() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-[520px] justify-around rounded-[28px] border border-linha bg-surface/90 p-1.5 shadow-macia backdrop-blur-xl">
-        {ABAS.map(({ to, rot, Ic, end }) => (
-          <NavLink key={to} to={to} end={end} className="relative flex-1">
+      <div className="mx-auto flex max-w-[520px] items-center justify-around rounded-[28px] border border-linha bg-surface/90 p-1.5 shadow-macia backdrop-blur-xl">
+        {ABAS.map((a) => a === null ? (
+          <div key="mais" className="flex flex-1 justify-center">
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro()} aria-label="Registrar"
+              className="-mt-7 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-rosa-300 to-rosa-400 text-white shadow-[0_10px_24px_-6px_rgba(214,110,135,.7)] ring-4 ring-fundo">
+              <Plus size={30} strokeWidth={2.6} />
+            </motion.button>
+          </div>
+        ) : (
+          <NavLink key={a.to} to={a.to} end={a.end} className="relative flex-1">
             {({ isActive }) => (
               <div className={cx("relative z-10 flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold transition-colors", isActive ? "text-btn-ink noite:text-rosa-200" : "text-ink-mute")}>
                 {isActive && <motion.div layoutId="aba" className="absolute inset-0 -z-10 rounded-[22px] bg-rosa-t" transition={{ type: "spring", bounce: 0.25, duration: 0.5 }} />}
-                <Ic size={22} strokeWidth={isActive ? 2.4 : 2} />
-                {rot}
+                <a.Ic size={22} strokeWidth={isActive ? 2.4 : 2} />
+                {a.rot}
               </div>
             )}
           </NavLink>

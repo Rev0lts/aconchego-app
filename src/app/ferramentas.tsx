@@ -47,7 +47,7 @@ export function Diagnostico({ ctx, concluir, feita }: P) {
     { q: "Quantas vezes ele acorda numa noite comum?", op: DESP },
   ];
   if (diag && !refazer) {
-    const foco = diag.assoc !== "nenhuma" ? "a escada da autonomia (Dias 6 a 8)" : ["o modo madrugada e os horários (Dias 5 e 7)", "a hora de dormir e o ritual (Dias 4 e 5)", "o planejador de sonecas (Dia 9)", "o quarto e os horários (Dias 3 e 5)"][diag.principal];
+    const foco = diag.assoc !== "nenhuma" ? "a escada da autonomia e o modo madrugada" : ["o modo madrugada e a hora de dormir", "a hora de dormir e o ritual", "o planejador de sonecas", "o quarto e a hora de acordar"][diag.principal];
     return (
       <div className="space-y-3">
         <div className="rounded-3xl bg-gradient-to-br from-lilas-200 to-rosa-100 p-5 text-ameixa">
@@ -209,7 +209,7 @@ export function Ritual({ concluir, feita }: P) {
   );
 }
 
-function TocadorRitual({ passos, fechar }: { passos: string[]; fechar: () => void }) {
+export function TocadorRitual({ passos, fechar }: { passos: string[]; fechar: () => void }) {
   const [i, setI] = useState(0);
   const [seg, setSeg] = useState(0);
   const p = PASSOS_RITUAL[passos[i]];
@@ -300,14 +300,14 @@ export function useEscada(ctx: Ctx) {
   return { escada, assoc, degraus, diag };
 }
 
-const ICONES: Record<string, string[]> = {
+export const ICONES: Record<string, string[]> = {
   peito: ["🤱", "🍼", "🫂", "✋", "🗣️", "🚪", "🌙"],
   colo: ["🤗", "🫂", "😌", "✋", "🗣️", "🚪", "🌙"],
   movimento: ["🚼", "😌", "🫂", "✋", "🗣️", "🚪", "🌙"],
 };
 
 /** Noites boas seguidas (dormiu em até 15 min) desde que entrou no degrau atual. */
-function noitesBoasSeguidas(desde: string) {
+export function noitesBoasSeguidas(desde: string) {
   const cs = checkinsOrdenados().filter(([d]) => d > desde);
   let n = 0;
   for (let i = cs.length - 1; i >= 0 && cs[i][1].lat === 0; i--) n++;
@@ -330,7 +330,7 @@ export function Escada({ ctx, concluir, feita }: P) {
           <p className="text-3xl">🌙</p>
           <p className="mt-2 font-semibold">{escada?.sem_associacao}</p>
         </div>
-        {!diag && <p className="text-sm text-ink-soft">Faça o diagnóstico do Dia 1 para montar a escada certa.</p>}
+        {!diag && <p className="text-sm text-ink-soft">Faça o diagnóstico para montar a escada certa.</p>}
         {!feita && <Botao className="w-full" onClick={concluir}>Entendi</Botao>}
       </div>
     );
@@ -584,7 +584,7 @@ export function Relatorio({ ctx, concluir, feita }: P) {
   return (
     <div className="space-y-4">
       <div className="space-y-2 rounded-3xl bg-gradient-to-br from-rosa-100 to-lilas-200 p-4 text-ameixa [--surface:#fff]">
-        <p className="font-bold">Começo do plano → agora</p>
+        <p className="font-bold">Primeiros dias → agora</p>
         {latA !== null && latB !== null ? linha("Tempo para dormir", LAT[Math.round(latA)], LAT[Math.round(latB)], latB < latA ? true : latB > latA ? false : null) : <p className="text-sm">Faça check-ins para ver o tempo para dormir.</p>}
         {despA !== null && despB !== null && linha("Despertares por noite", despA.toFixed(1), despB.toFixed(1), despB < despA ? true : despB > despA ? false : null)}
         {sonoA && sonoB && dias.length >= 4 ? linha("Sono em 24h (diário)", dur(sonoA), dur(sonoB), sonoB > sonoA ? true : null) : null}
