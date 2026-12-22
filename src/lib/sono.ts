@@ -30,7 +30,7 @@ export function idadeTexto(nasc?: string | null) {
   if (meses < 0) return "";
   if (meses === 0) {
     const sem = Math.floor(dias / 7);
-    return sem >= 1 ? `${sem} semana${sem > 1 ? "s" : ""}` : `${dias} dia${dias === 1 ? "" : "s"}`;
+    return sem >= 1 ? `${sem} semana${sem > 1 ? "s" : ""}` : dias === 0 ? "nasceu hoje 💗" : `${dias} dia${dias === 1 ? "" : "s"}`;
   }
   if (meses >= 24) return `${Math.floor(meses / 12)} anos`;
   const sem = Math.floor(dias / 7);

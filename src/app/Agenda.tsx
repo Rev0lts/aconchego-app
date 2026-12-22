@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { BellRing, CalendarPlus, Check, ChevronLeft, ChevronRight, MapPin, Plus, Share2, Trash2 } from "lucide-react";
 import type { Ctx } from "./AppMae";
@@ -7,15 +7,17 @@ import { DIAS_SEM, MESES, TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, uid, useAge
 import { baixarICS, linkGoogle } from "../lib/ics";
 import { hojeISO } from "../lib/store";
 import { Botao, Campo, Cartao, Folha, cx, inputCls, useToast } from "../ui";
+import { BotaoResumo } from "./Saude";
 
-const ABAS = ["Calendário", "Anotações", "Para o pediatra"] as const;
+const ABAS = ["Calendário", "Anotações", "Dúvidas"] as const;
 
 export default function Agenda({ ctx }: { ctx: Ctx }) {
   const [aba, setAba] = useState<(typeof ABAS)[number]>("Calendário");
-  const nome = ctx.bebe?.nome ?? "bebê";
+  const gest = !!ctx.bebe?.gestante;
+  const nome = gest ? "você" : ctx.bebe?.nome ?? "bebê";
   return (
     <>
-      <Cabecalho etiqueta="Agendinha" titulo={`A agenda de ${nome}`} />
+      <Cabecalho etiqueta={gest ? "Pré-natal" : "Agendinha"} titulo={gest ? "Minha agenda" : `A agenda de ${nome}`} />
       <div className="px-4">
         <div className="mb-4 flex rounded-full bg-surface-2 p-1">
           {ABAS.map((a) => (
@@ -27,9 +29,9 @@ export default function Agenda({ ctx }: { ctx: Ctx }) {
         </div>
         <AnimatePresence mode="wait">
           <motion.div key={aba} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-            {aba === "Calendário" && <Calendario nome={nome} />}
+            {aba === "Calendário" && <Calendario nome={gest ? "pré-natal" : nome} novo={new URLSearchParams(location.search).get("novo") === "1"} gest={gest} />}
             {aba === "Anotações" && <Notas pergunta={false} />}
-            {aba === "Para o pediatra" && <Notas pergunta nomeBebe={nome} />}
+            {aba === "Dúvidas" && <Notas pergunta nomeBebe={nome} quem={gest ? "obstetra" : "pediatra"} />}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -38,7 +40,7 @@ export default function Agenda({ ctx }: { ctx: Ctx }) {
 }
 
 /* ---------------- Calendário ---------------- */
-function Calendario({ nome }: { nome: string }) {
+function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: string; novo?: boolean; gest?: boolean }) {
   const { eventos, salvar, remover } = useAgenda();
   const [mes, setMes] = useState(() => { const d = new Date(); d.setDate(1); return d; });
   const [dia, setDia] = useState(hojeISO());
@@ -52,6 +54,7 @@ function Calendario({ nome }: { nome: string }) {
   }, [mes]);
   const doDia = eventos.filter((e) => ocorreEm(e, dia));
   const novo = (): Evento => ({ id: uid(), tipo: "consulta", titulo: "", data: dia, hora: "09:00", lembrete: 60, repetir: "nao" });
+  useEffect(() => { if (abrirNovo) { setForm(novo()); history.replaceState(null, "", "/app/agenda"); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-4">
@@ -103,7 +106,7 @@ function Calendario({ nome }: { nome: string }) {
         </div>
       )}
 
-      <FormEvento ev={form} fechar={() => setForm(null)} salvar={(e) => { salvar(e); setForm(null); setDia(e.data); setDetalhe(e); toast("Compromisso salvo 🗓️"); }} />
+      <FormEvento gest={gest} ev={form} fechar={() => setForm(null)} salvar={(e) => { salvar(e); setForm(null); setDia(e.data); setDetalhe(e); toast("Compromisso salvo 🗓️"); }} />
       <Folha aberta={!!detalhe} fechar={() => setDetalhe(null)}>
         {detalhe && (
           <div className="space-y-4">
@@ -136,7 +139,7 @@ function Calendario({ nome }: { nome: string }) {
   );
 }
 
-function FormEvento({ ev, fechar, salvar }: { ev: Evento | null; fechar: () => void; salvar: (e: Evento) => void }) {
+function FormEvento({ ev, fechar, salvar, gest = false }: { ev: Evento | null; fechar: () => void; salvar: (e: Evento) => void; gest?: boolean }) {
   const [e, setE] = useState<Evento | null>(ev);
   const [ultimo, setUltimo] = useState<Evento | null>(null);
   if (ev !== ultimo) { setUltimo(ev); setE(ev); }
@@ -153,7 +156,7 @@ function FormEvento({ ev, fechar, salvar }: { ev: Evento | null; fechar: () => v
               </button>
             ))}
           </div>
-          <Campo rot="O quê?"><input autoFocus value={e.titulo} onChange={(x) => up({ titulo: x.target.value })} placeholder={{ consulta: "Pediatra, Dra. Ana", vacina: "Vacina dos 6 meses", exame: "Ultrassom", remedio: "Vitamina D", outro: "Teste do pezinho" }[e.tipo]} className={inputCls} /></Campo>
+          <Campo rot="O quê?"><input autoFocus value={e.titulo} onChange={(x) => up({ titulo: x.target.value })} placeholder={gest ? { consulta: "Pré-natal, Dr. Paulo", vacina: "Vacina dTpa", exame: "Ultrassom morfológico", remedio: "Ácido fólico", outro: "Visita à maternidade" }[e.tipo] : { consulta: "Pediatra, Dra. Ana", vacina: "Vacina dos 6 meses", exame: "Ultrassom", remedio: "Vitamina D", outro: "Teste do pezinho" }[e.tipo]} className={inputCls} /></Campo>
           <div className="grid grid-cols-2 gap-3">
             <Campo rot="Dia"><input type="date" value={e.data} onChange={(x) => up({ data: x.target.value })} className={inputCls} /></Campo>
             <Campo rot="Hora"><input type="time" value={e.hora} onChange={(x) => up({ hora: x.target.value })} className={inputCls} /></Campo>
@@ -180,14 +183,14 @@ function FormEvento({ ev, fechar, salvar }: { ev: Evento | null; fechar: () => v
 }
 
 /* ---------------- Anotações e perguntas ---------------- */
-function Notas({ pergunta, nomeBebe }: { pergunta: boolean; nomeBebe?: string }) {
+function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; nomeBebe?: string; quem?: string }) {
   const { notas, add, atualizar, remover } = useNotas();
   const [txt, setTxt] = useState("");
   const toast = useToast();
   const lista = notas.filter((n) => !!n.pergunta === pergunta);
   const abertas = lista.filter((n) => !n.resolvida);
   async function levar() {
-    const texto = `Dúvidas sobre ${nomeBebe} para a consulta:\n\n` + abertas.map((n, i) => `${i + 1}. ${n.texto}`).join("\n");
+    const texto = (quem === "obstetra" ? "Minhas dúvidas para a consulta:\n\n" : `Dúvidas sobre ${nomeBebe} para a consulta:\n\n`) + abertas.map((n, i) => `${i + 1}. ${n.texto}`).join("\n");
     if (navigator.share) { try { await navigator.share({ text: texto }); } catch { /* cancelado */ } }
     else { await navigator.clipboard.writeText(texto); toast("Lista copiada 📋"); }
   }
@@ -196,7 +199,7 @@ function Notas({ pergunta, nomeBebe }: { pergunta: boolean; nomeBebe?: string })
       {pergunta && (
         <Cartao tom="rosa" className="text-sm">
           <p className="font-bold">🩺 Anote as dúvidas assim que surgirem</p>
-          <p className="mt-1 text-ink-soft">Na consulta, a gente sempre esquece alguma. Aqui elas ficam guardadas, e você marca as que o pediatra já respondeu.</p>
+          <p className="mt-1 text-ink-soft">Na consulta, a gente sempre esquece alguma. Aqui elas ficam guardadas, e você marca as que o {quem} já respondeu.</p>
         </Cartao>
       )}
       <div className="flex gap-2">
@@ -204,7 +207,8 @@ function Notas({ pergunta, nomeBebe }: { pergunta: boolean; nomeBebe?: string })
           onKeyDown={(e) => { if (e.key === "Enter" && txt.trim()) { add({ texto: txt.trim(), pergunta }); setTxt(""); } }} className={inputCls} />
         <Botao className="!px-4" disabled={!txt.trim()} onClick={() => { add({ texto: txt.trim(), pergunta }); setTxt(""); toast(pergunta ? "Dúvida guardada 🩺" : "Anotação salva 📝"); }}><Plus size={20} /></Botao>
       </div>
-      {pergunta && abertas.length > 0 && <Botao variante="claro" className="w-full" onClick={levar}><Share2 size={18} /> Levar para a consulta ({abertas.length})</Botao>}
+      {pergunta && abertas.length > 0 && <Botao variante="claro" className="w-full" onClick={levar}><Share2 size={18} /> Enviar a lista ({abertas.length})</Botao>}
+      {pergunta && quem === "pediatra" && <BotaoResumo nome={nomeBebe ?? "bebê"} />}
       <div className="space-y-2.5">
         <AnimatePresence initial={false}>
           {lista.map((n) => (

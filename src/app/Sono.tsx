@@ -1,7 +1,8 @@
 import { createPortal } from "react-dom";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronRight, Moon, Play, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ChevronDown, ChevronRight, Lamp, Moon, Music, Play, ShieldCheck, TriangleAlert } from "lucide-react";
+import { abrirLuz, abrirSons } from "../lib/sons";
 import type { Ctx } from "./AppMae";
 import { Bloqueado, Cabecalho, useDiario } from "./comum";
 import { CheckinManha, Diagnostico, Escada, Fome, HoraDormir, ICONES, Madrugada, Quarto, Relatorio, Ritual, Sinais, Sonecas, TocadorRitual, useEscada } from "./ferramentas";
@@ -32,6 +33,20 @@ const FERRS: Ferr[] = [
 export default function Sono({ ctx }: { ctx: Ctx }) {
   const nome = ctx.bebe?.nome ?? "bebê";
   const [setup, setSetup] = useLocal<number>("ac_sono_setup", 0);
+  if (ctx.bebe?.gestante) {
+    return (
+      <>
+        <Cabecalho etiqueta="Sono" titulo="Sono do bebê" />
+        <div className="space-y-3 px-4">
+          <Cartao tom="lilas"><p className="font-semibold">O assistente de sono abre quando o bebê nascer.</p><p className="mt-1 text-sm text-ink-soft">Enquanto isso, os sons e a luz noturna já podem ajudar você a descansar.</p></Cartao>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Botao variante="claro" onClick={abrirSons}><Music size={18} /> Sons</Botao>
+            <Botao variante="claro" onClick={abrirLuz}><Lamp size={18} /> Luz</Botao>
+          </div>
+        </div>
+      </>
+    );
+  }
   if (!ctx.tem("sono")) {
     return (
       <>
@@ -85,11 +100,12 @@ function Painel({ ctx }: { ctx: Ctx }) {
   const { assoc, degraus } = useEscada(ctx);
   const [tocando, setTocando] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
+  const [mais, setMais] = useLocal<boolean>("ac_sono_mais", false);
   const hd = horaDeDormirHoje(horarios);
   const durRitual = ritual.reduce((a, p) => a + (PASSOS_RITUAL[p]?.min ?? 5), 0);
   const iniRitual = hd ? hm(min(hd.hora) - durRitual) : null;
   const h = new Date(agora).getHours();
-  const noite = h >= 19 || h < 6;
+  const manha = h >= 5 && h < 12;
   const meses = idadeMeses(ctx.bebe?.nasc);
   const jan = janelaPara(meses ?? 0);
   const problemas = ctx.itens("sono").find((x) => x.tipo === "problemas")?.lista ?? [];
@@ -127,7 +143,12 @@ function Painel({ ctx }: { ctx: Ctx }) {
         </div>
       </motion.div>
 
-      {!noite && <CheckinManha nome={nome} />}
+      <div className="grid grid-cols-2 gap-2.5">
+        <motion.button whileTap={{ scale: 0.96 }} onClick={abrirSons} className="flex items-center gap-3 rounded-[22px] bg-lilas-t p-4 text-left"><Music className="text-lilas-400" /><span><span className="block font-bold leading-tight">Sons</span><span className="text-xs text-ink-soft">ruído branco, shhh</span></span></motion.button>
+        <motion.button whileTap={{ scale: 0.96 }} onClick={abrirLuz} className="flex items-center gap-3 rounded-[22px] bg-manteiga-t p-4 text-left"><Lamp className="text-manteiga-400" /><span><span className="block font-bold leading-tight">Luz noturna</span><span className="text-xs text-ink-soft">tela quente e fraca</span></span></motion.button>
+      </div>
+
+      {manha && <CheckinManha nome={nome} />}
 
       {/* Escada */}
       <button onClick={() => setAberta("escada")} className="block w-full text-left">
@@ -153,6 +174,10 @@ function Painel({ ctx }: { ctx: Ctx }) {
 
       <Semana ev={ev} />
 
+      <button onClick={() => setMais(!mais)} className="flex w-full items-center justify-between rounded-[22px] bg-surface px-5 py-4 font-bold shadow-macia">
+        <span>Ferramentas, dúvidas e guias</span><ChevronDown size={20} className={cx("text-ink-mute transition-transform", mais && "rotate-180")} />
+      </button>
+      {mais && (<>
       {/* Janela */}
       <Cartao tom="azul" className="flex items-center gap-4">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">⏳</span>
@@ -173,10 +198,9 @@ function Painel({ ctx }: { ctx: Ctx }) {
 
       {/* Situações difíceis */}
       {problemas.length > 0 && (
-        <section>
-          <h2 className="mb-2.5 px-1 text-xl font-semibold">E se acontecer…</h2>
-          <div className="space-y-2">{problemas.map((p: any) => <Pergunta key={p.titulo} q={p.titulo}><p>{p.texto}</p></Pergunta>)}</div>
-        </section>
+        <button onClick={() => setAberta("problemas")} className="block w-full text-left">
+          <Cartao tom="manteiga" className="flex items-center gap-3"><span className="text-2xl">🆘</span><div className="flex-1"><p className="font-bold">E se acontecer…</p><p className="text-sm text-ink-soft">{problemas.length} situações difíceis: dentes, doença, fase dos 4 meses, viagem</p></div><ChevronRight size={18} className="text-ink-mute" /></Cartao>
+        </button>
       )}
 
       {/* Guia */}
@@ -199,6 +223,7 @@ function Painel({ ctx }: { ctx: Ctx }) {
           <Cartao tom="salvia" className="flex items-center gap-3"><ShieldCheck className="shrink-0 text-salvia-400" /><p className="flex-1 font-bold">Sono seguro: as regras de ouro</p><ChevronRight size={18} className="text-ink-mute" /></Cartao>
         </button>
       )}
+      </>)}
       <p className="pb-2 text-center text-xs text-ink-mute">O Aconchego não substitui o pediatra. Febre, falta de ar ou perda de peso: procure atendimento.</p>
 
       {createPortal(<AnimatePresence>{tocando && <TocadorRitual passos={ritual} fechar={() => setTocando(false)} />}</AnimatePresence>, document.body)}
@@ -215,6 +240,9 @@ function Painel({ ctx }: { ctx: Ctx }) {
             </div>
           );
         })()}
+        {aberta === "problemas" && (
+          <div className="space-y-2"><h2 className="mb-2 text-2xl font-semibold">E se acontecer…</h2>{problemas.map((p: any) => <Pergunta key={p.titulo} q={p.titulo}><p>{p.texto}</p></Pergunta>)}</div>
+        )}
         {aberta === "seguro" && seguro && (
           <div className="space-y-3">
             <h2 className="text-2xl font-semibold">{seguro.titulo}</h2><p className="text-ink-soft">{seguro.texto?.[0]}</p>

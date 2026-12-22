@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
-import { Camera, LogOut, Moon, Sun } from "lucide-react";
+import { Camera, ChevronRight, LogOut, Moon, Smartphone, Sun } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AvisoIphone, CartaoBackup, abrirInstalar } from "./Passos";
+import { gestacao } from "./Gestante";
 import { Cabecalho } from "./comum";
 import type { Ctx } from "./AppMae";
 import { avisarFoto, comprimir, salvarFoto, useFoto } from "../lib/dados";
@@ -17,14 +20,15 @@ export function FotoBebe({ tamanho = 64, className = "" }: { tamanho?: number; c
 }
 
 export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; alternar: () => void } }) {
-  const [bebe, setBebe] = useLocal<{ nome: string; nasc: string } | null>("ac_bebe", null);
+  const [bebe, setBebe] = useLocal<{ nome: string; nasc: string; gestante?: boolean } | null>("ac_bebe", null);
+  const gest = !!bebe?.gestante;
   const [nome, setNome] = useState(bebe?.nome ?? "");
   const [nasc, setNasc] = useState(bebe?.nasc ?? "");
   const arq = useRef<HTMLInputElement>(null);
   const toast = useToast();
   return (
     <>
-      <Cabecalho etiqueta="Perfil" titulo={`${bebe?.nome ?? "Bebê"}`} />
+      <Cabecalho etiqueta="Perfil" titulo={gest ? "Minha gestação" : `${bebe?.nome ?? "Bebê"}`} />
       <div className="space-y-4 px-4">
         <Cartao className="flex flex-col items-center text-center">
           <button onClick={() => arq.current?.click()} className="relative">
@@ -35,14 +39,22 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
             const f = e.target.files?.[0]; if (!f) return;
             await salvarFoto("bebe", await comprimir(f, 800)); avisarFoto("bebe"); toast("Foto atualizada 💗");
           }} />
-          <p className="mt-3 text-sm text-ink-soft">{bebe ? idadeTexto(bebe.nasc) : ""}</p>
+          <p className="mt-3 text-sm text-ink-soft">{bebe ? (gest ? gestacao(bebe.nasc).texto : idadeTexto(bebe.nasc)) : ""}</p>
         </Cartao>
         <Cartao className="space-y-3">
-          <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} className={inputCls} /></Campo>
-          <Campo rot="Data de nascimento"><input type="date" max={hojeISO()} value={nasc} onChange={(e) => setNasc(e.target.value)} className={inputCls} /></Campo>
-          <Botao className="w-full" disabled={!nome.trim() || !nasc} onClick={() => { setBebe({ nome: nome.trim(), nasc }); toast("Dados salvos"); }}>Salvar</Botao>
+          <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder={gest ? "Ainda sem nome? Tudo bem" : ""} className={inputCls} /></Campo>
+          <Campo rot={gest ? "Data prevista do parto" : "Data de nascimento"}><input type="date" {...(gest ? { min: hojeISO() } : { max: hojeISO() })} value={nasc} onChange={(e) => setNasc(e.target.value)} className={inputCls} /></Campo>
+          <Botao className="w-full" disabled={(!gest && !nome.trim()) || !nasc} onClick={() => { setBebe(gest ? { nome: nome.trim(), nasc, gestante: true } : { nome: nome.trim(), nasc }); toast("Dados salvos"); }}>Salvar</Botao>
         </Cartao>
+        {!gest && (
+          <Link to="/app/memorias" className="block">
+            <Cartao tom="rosa" className="flex items-center gap-3"><span className="text-2xl">📸</span><p className="flex-1 font-bold">Memórias, marcos e mesversários</p><ChevronRight className="text-ink-mute" /></Cartao>
+          </Link>
+        )}
+        <AvisoIphone />
+        <CartaoBackup />
         <Cartao className="space-y-2">
+          <button onClick={abrirInstalar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold"><Smartphone size={20} /> Colocar na tela inicial</button>
           <button onClick={tema.alternar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold">
             {tema.noite ? <Sun size={20} /> : <Moon size={20} />} {tema.noite ? "Usar modo dia" : "Usar modo noite"}
             <span className="ml-auto text-xs font-semibold text-ink-mute">o app escurece sozinho das 20h às 6h</span>

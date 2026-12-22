@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { Camera, ChevronRight, Plus, Share2, Trash2 } from "lucide-react";
+import { BellRing, Camera, ChevronDown, ChevronRight, FileText, Plus, Share2, Trash2 } from "lucide-react";
 import type { Ctx } from "./AppMae";
 import { Cabecalho } from "./comum";
 import {
@@ -10,6 +10,10 @@ import {
 } from "../lib/dados";
 import { dur, hhmm, hojeISO, useAgora } from "../lib/store";
 import { Botao, Campo, Cartao, Folha, cx, inputCls, useToast } from "../ui";
+import { FONTE_VACINAS, VACINAS_CRIANCA, dataSugerida, rotuloIdade, type DoseSUS } from "../lib/vacinas";
+import { baixarICSDoses, linkGoogleDoses } from "../lib/ics";
+import { compartilharResumo } from "../lib/resumo";
+import { useLocal } from "../lib/store";
 
 const TIPOS_DOC: Record<Documento["tipo"], string> = { receita: "📄 Receita", exame: "🔬 Exame", laudo: "📋 Laudo", vacina: "💉 Vacina", outro: "📎 Outro" };
 
@@ -19,8 +23,10 @@ export default function Saude({ ctx }: { ctx: Ctx }) {
     <>
       <Cabecalho etiqueta="Saúde" titulo={`A pasta de ${nome}`} />
       <div className="space-y-5 px-4">
+        <BotaoResumo nome={nome} />
         <Documentos />
-        <Remedios />
+        <Remedios nome={nome} />
+        <VacinasSUS nasc={ctx.bebe?.nasc ?? hojeISO()} nome={nome} />
         <Crescimento />
         <Vacinas />
         {ctx.tem("fases") ? (
@@ -75,7 +81,7 @@ function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
   );
 }
 
-function Documentos() {
+export function Documentos() {
   const [docs, setDocs] = useDocs();
   const arq = useRef<HTMLInputElement>(null);
   const [novo, setNovo] = useState<{ blob: Blob; preview: string } | null>(null);
@@ -148,12 +154,13 @@ function VerDoc({ d, apagar }: { d: Documento; apagar: () => void }) {
 }
 
 /* ---------------- Remédios ---------------- */
-function Remedios() {
+export function Remedios({ nome }: { nome: string }) {
   const [rems, setRems] = useRemedios();
   const { regs, add } = useRegistros();
   const { salvar } = useAgenda();
   const agora = useAgora(30000);
   const [form, setForm] = useState<Remedio | null>(null);
+  const [lembrar, setLembrar] = useState<{ r: Remedio; primeira: Date } | null>(null);
   const toast = useToast();
   const ativos = rems.filter((r) => r.ativo && (!r.ate || r.ate >= hojeISO()));
   return (
@@ -176,11 +183,28 @@ function Remedios() {
                   </div>
                   <Botao className="!px-4 !py-2.5 text-sm" onClick={() => { add({ t: Date.now(), tipo: "remedio", dados: { nome: r.nome, dose: r.dose } }); toast(`Dose de ${r.nome} registrada 💊`); }}>Dei agora</Botao>
                 </div>
+                <button onClick={() => setLembrar({ r, primeira: new Date(prox && prox > agora ? prox : agora + r.intervaloH * 36e5) })} className="mt-2 flex items-center gap-1.5 text-sm font-bold text-rosa-600 noite:text-rosa-200"><BellRing size={15} /> Avisar no celular em todas as doses</button>
               </div>
             );
           })}
         </div>
       ) : <p className="rounded-[22px] bg-surface-2 p-4 text-sm text-ink-soft">Cadastre um remédio para controlar os horários das doses e nunca ficar na dúvida se já deu.</p>}
+      <Folha aberta={!!lembrar} fechar={() => setLembrar(null)} titulo="Lembrete de todas as doses">
+        {lembrar && (
+          <div className="space-y-4">
+            <p className="text-ink-soft">O calendário do celular vai avisar a cada {lembrar.r.intervaloH}h{lembrar.r.ate ? `, até ${new Date(lembrar.r.ate + "T12:00:00").toLocaleDateString("pt-BR")}` : ", por 7 dias"}, mesmo com o app fechado.</p>
+            <Campo rot="Primeira dose do lembrete">
+              <input type="datetime-local" value={`${lembrar.primeira.getFullYear()}-${String(lembrar.primeira.getMonth() + 1).padStart(2, "0")}-${String(lembrar.primeira.getDate()).padStart(2, "0")}T${hhmm(lembrar.primeira.getTime())}`}
+                onChange={(e) => e.target.value && setLembrar({ ...lembrar, primeira: new Date(e.target.value) })} className={inputCls} />
+            </Campo>
+            <div className="grid grid-cols-2 gap-2">
+              <Botao variante="claro" onClick={() => baixarICSDoses(lembrar.r, lembrar.primeira, nome)}>iPhone / outros</Botao>
+              <Botao variante="claro" href={linkGoogleDoses(lembrar.r, lembrar.primeira, nome)} alvo="_blank">Google Agenda</Botao>
+            </div>
+            <p className="text-xs text-ink-mute">Sem data de fim na receita? Edite o remédio e coloque o “Até” para os avisos pararem no dia certo.</p>
+          </div>
+        )}
+      </Folha>
       <Folha aberta={!!form} fechar={() => setForm(null)} titulo="Remédio">
         {form && (
           <div className="space-y-4">
@@ -261,7 +285,7 @@ function Vacinas() {
   const [f, setF] = useState({ nome: "", data: hojeISO(), obs: "" });
   const lista = [...vs].sort((a, b) => b.data.localeCompare(a.data));
   return (
-    <Secao titulo="Vacinas tomadas" emoji="💉" acao={<BotaoMais onClick={() => { setF({ nome: "", data: hojeISO(), obs: "" }); setAberto(true); }} />}>
+    <Secao titulo="Outras vacinas (rede particular)" emoji="🏥" acao={<BotaoMais onClick={() => { setF({ nome: "", data: hojeISO(), obs: "" }); setAberto(true); }} />}>
       {lista.length ? (
         <div className="space-y-2">
           {lista.map((v) => (
@@ -272,7 +296,7 @@ function Vacinas() {
             </div>
           ))}
         </div>
-      ) : <p className="rounded-[22px] bg-surface-2 p-4 text-sm text-ink-soft">Registre as vacinas aplicadas. Para as próximas, crie um lembrete na Agenda. Fotografar a caderneta em “Receitas e documentos” também ajuda.</p>}
+      ) : <p className="rounded-[22px] bg-surface-2 p-4 text-sm text-ink-soft">Vacinas que não estão no calendário do SUS, como as da rede particular. Fotografar a caderneta em “Receitas e documentos” também ajuda.</p>}
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Vacina aplicada">
         <div className="space-y-4">
           <Campo rot="Vacina"><input autoFocus value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Ex.: Pentavalente 2ª dose" className={inputCls} /></Campo>
@@ -280,6 +304,102 @@ function Vacinas() {
           <Campo rot="Observação (opcional)"><input value={f.obs} onChange={(e) => setF({ ...f, obs: e.target.value })} placeholder="Ex.: teve febrinha à noite" className={inputCls} /></Campo>
           <Botao className="w-full" disabled={!f.nome.trim()} onClick={() => { setVs([...vs, { id: uid(), nome: f.nome.trim(), data: f.data, obs: f.obs.trim() || undefined }]); setAberto(false); }}>Salvar</Botao>
         </div>
+      </Folha>
+    </Secao>
+  );
+}
+
+/* ---------------- Resumo para o pediatra ---------------- */
+export function BotaoResumo({ nome }: { nome: string }) {
+  const [gerando, setGerando] = useState(false);
+  const toast = useToast();
+  return (
+    <motion.button whileTap={{ scale: 0.98 }} disabled={gerando} onClick={async () => {
+      setGerando(true);
+      try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF. Tente de novo."); } finally { setGerando(false); }
+    }} className="flex w-full items-center gap-4 rounded-[26px] bg-gradient-to-br from-azul-200 via-lilas-100 to-rosa-100 p-4 text-left text-ameixa shadow-macia">
+      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/80"><FileText size={26} className="text-azul-400" /></span>
+      <div className="flex-1">
+        <p className="font-serif text-lg font-semibold leading-tight">{gerando ? "Montando o resumo…" : "Resumo para o pediatra"}</p>
+        <p className="text-sm opacity-80">PDF com as últimas 2 semanas de {nome}: sono, mamadas, febres, remédios e suas dúvidas.</p>
+      </div>
+      <ChevronRight className="opacity-50" />
+    </motion.button>
+  );
+}
+
+/* ---------------- Vacinas do SUS ---------------- */
+function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
+  const [tomadas, setTomadas] = useLocal<Record<string, { data: string }>>("ac_vac_sus", {});
+  const { salvar } = useAgenda();
+  const [abertos, setAbertos] = useState<Record<number, boolean>>({});
+  const [dose, setDose] = useState<DoseSUS | null>(null);
+  const [data, setData] = useState(hojeISO());
+  const toast = useToast();
+  const hoje = hojeISO();
+  const grupos = [...new Set(VACINAS_CRIANCA.map((v) => v.meses))];
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const pendentes = VACINAS_CRIANCA.filter((v) => !tomadas[v.id]);
+  const proxima = pendentes.find((v) => iso(dataSugerida(nasc, v.meses)) >= hoje) ?? null;
+  const passaram = pendentes.filter((v) => iso(dataSugerida(nasc, v.meses)) < hoje);
+  const total = VACINAS_CRIANCA.length, feitas = total - pendentes.length;
+  const aberto = (m: number) => abertos[m] ?? (m === proxima?.meses || passaram.some((v) => v.meses === m));
+  return (
+    <Secao titulo="Vacinas" emoji="💉">
+      <Cartao tom="salvia" className="!p-4">
+        <div className="flex items-center gap-3">
+          <div className="relative h-14 w-14 shrink-0">
+            <svg viewBox="0 0 36 36" className="h-14 w-14 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="4" /><circle cx="18" cy="18" r="15" fill="none" stroke="#8dbd9b" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(feitas / total) * 94.2} 94.2`} /></svg>
+            <span className="absolute inset-0 grid place-items-center text-sm font-extrabold">{feitas}/{total}</span>
+          </div>
+          <div className="min-w-0 text-sm">
+            {proxima ? <><p className="font-bold">Próxima: {proxima.nome}</p><p className="text-ink-soft">{proxima.dose} · a partir de {dataSugerida(nasc, proxima.meses).toLocaleDateString("pt-BR")}</p></> : <p className="font-bold">Calendário até 4 anos completo 🎉</p>}
+            {passaram.length > 0 && <p className="mt-1 font-bold text-rosa-600 noite:text-rosa-200">{passaram.length} dose{passaram.length > 1 ? "s" : ""} com data sugerida já passada: confira a caderneta e marque aqui.</p>}
+          </div>
+        </div>
+      </Cartao>
+      <div className="mt-2.5 space-y-2">
+        {grupos.map((m) => {
+          const doses = VACINAS_CRIANCA.filter((v) => v.meses === m);
+          const ok = doses.filter((v) => tomadas[v.id]).length;
+          const dia = dataSugerida(nasc, m);
+          const futuro = iso(dia) > hoje;
+          return (
+            <div key={m} className="overflow-hidden rounded-[20px] bg-surface shadow-macia">
+              <button onClick={() => setAbertos({ ...abertos, [m]: !aberto(m) })} className="flex w-full items-center gap-3 p-3.5 text-left">
+                <span className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-extrabold", ok === doses.length ? "bg-salvia-400 text-white" : "bg-surface-2")}>{ok === doses.length ? "✓" : `${ok}/${doses.length}`}</span>
+                <div className="flex-1"><p className="font-bold">{rotuloIdade(m)}</p><p className="text-xs text-ink-soft">{futuro ? "a partir de " : ""}{dia.toLocaleDateString("pt-BR")}</p></div>
+                <ChevronDown size={18} className={cx("text-ink-mute transition-transform", aberto(m) && "rotate-180")} />
+              </button>
+              {aberto(m) && (
+                <div className="space-y-1.5 px-3.5 pb-3.5">
+                  {doses.map((v) => (
+                    <button key={v.id} onClick={() => { setDose(v); setData(tomadas[v.id]?.data ?? (iso(dia) < hoje ? iso(dia) : hoje)); }} className="flex w-full items-center gap-3 rounded-2xl bg-surface-2 p-2.5 text-left">
+                      <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", tomadas[v.id] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{tomadas[v.id] && "✓"}</span>
+                      <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-tight">{v.nome}</p><p className="text-xs text-ink-soft">{v.dose}{tomadas[v.id] ? ` · tomada em ${new Date(tomadas[v.id].data + "T12:00:00").toLocaleDateString("pt-BR")}` : ""}</p></div>
+                    </button>
+                  ))}
+                  {futuro && ok < doses.length && (
+                    <button onClick={() => { salvar({ id: uid(), tipo: "vacina", titulo: `Vacinas dos ${rotuloIdade(m)}`, data: iso(dia), hora: "09:00", lembrete: 1440, repetir: "nao", notas: doses.map((v) => `${v.nome} (${v.dose})`).join("\n") }); toast("Lembrete criado na Agenda 🗓️"); }}
+                      className="mt-1 flex items-center gap-1.5 text-sm font-bold text-rosa-600 noite:text-rosa-200"><BellRing size={15} /> Criar lembrete na Agenda</button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 px-1 text-xs text-ink-mute">Baseado no {FONTE_VACINAS}. As datas são sugestões pela idade de {nome}: confirme sempre no posto e na caderneta. Vacinas da rede particular podem ter outro esquema.</p>
+      <Folha aberta={!!dose} fechar={() => setDose(null)} titulo={dose ? `${dose.nome}` : ""}>
+        {dose && (
+          <div className="space-y-4">
+            <p className="text-ink-soft">{dose.dose} · indicada com {rotuloIdade(dose.meses).toLowerCase()}</p>
+            {dose.nota && <Cartao tom="manteiga" className="text-sm">{dose.nota}</Cartao>}
+            <Campo rot="Data em que tomou"><input type="date" max={hoje} min={nasc} value={data} onChange={(e) => setData(e.target.value)} className={inputCls} /></Campo>
+            <Botao className="w-full" onClick={() => { setTomadas({ ...tomadas, [dose.id]: { data } }); setDose(null); toast("Vacina marcada 💉"); }}>{tomadas[dose.id] ? "Atualizar data" : "Marcar como tomada"}</Botao>
+            {tomadas[dose.id] && <button className="w-full text-sm font-bold text-rosa-600" onClick={() => { const { [dose.id]: _, ...resto } = tomadas; setTomadas(resto); setDose(null); }}>Desmarcar</button>}
+          </div>
+        )}
       </Folha>
     </Secao>
   );

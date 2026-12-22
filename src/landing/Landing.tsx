@@ -173,12 +173,12 @@ export default function Landing() {
         ))}
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.1fr_.9fr]">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="text-center lg:text-left">
-            <Kicker><Sparkles size={14} /> O app do bebê</Kicker>
+            <Kicker><Moon size={14} /> Sono do bebê, sem choro sozinho</Kicker>
             <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">
-              A rotina do bebê organizada. <em className="text-rosa-400">E noites mais tranquilas.</em>
+              Seu bebê pode dormir melhor. <em className="text-rosa-400">E você também.</em>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-xl text-ameixa-soft lg:mx-0">
-              Mamadas, sonecas, remédios, consultas, receitas e um assistente que ajuda seu bebê a dormir melhor, sem deixar chorar sozinho. Tudo num app só, no seu celular.
+              Um assistente no seu celular que calcula a hora de dormir, guia o ritual e te acompanha de madrugada. E ainda vem junto: ruído branco, registro de mamadas, agenda de vacinas, receitas em foto e o resumo para o pediatra.
             </p>
             <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
               <CTA />
@@ -313,6 +313,34 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* E ainda vem junto */}
+      <section className="pb-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <motion.div {...sobe} className="text-center">
+            <Kicker><Sparkles size={14} /> E ainda vem junto</Kicker>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">O que nenhum app grátis te dá.</h2>
+          </motion.div>
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            {[
+              { e: "📄", t: "Resumo para o pediatra", d: "Um toque e o app gera um PDF com as últimas 2 semanas: sono, mamadas, febres, remédios, crescimento e as suas dúvidas. É só mostrar na consulta.", bg: "bg-azul-100" },
+              { e: "🎶", t: "Ruído branco e luz noturna", d: "Seis sons para dormir (shhh, útero, chuva…) com timer, e uma tela de luz quente para trocar a fralda sem acender a luz. Funciona sem internet.", bg: "bg-lilas-100" },
+              { e: "📸", t: "Memórias e mesversário", d: "Primeiro sorriso, primeiro dentinho, primeiros passos. Cada momento vira um card lindo, pronto para postar ou mandar para a família.", bg: "bg-rosa-100" },
+              { e: "💉", t: "Vacinas do SUS já no calendário", d: "As vacinas de cada idade com a data sugerida para o seu bebê. Marque as que tomou e receba o lembrete das próximas.", bg: "bg-salvia-100" },
+            ].map((x, i) => (
+              <motion.div key={x.t} {...sobe} transition={{ duration: 0.5, delay: i * 0.06 }} className={cx("rounded-[32px] p-7", x.bg)}>
+                <span className="text-4xl">{x.e}</span>
+                <h3 className="mt-3 text-2xl font-semibold">{x.t}</h3>
+                <p className="mt-2 text-ameixa-soft">{x.d}</p>
+              </motion.div>
+            ))}
+          </div>
+          <motion.div {...sobe} className="mt-5 flex flex-col items-center gap-4 rounded-[32px] bg-gradient-to-br from-manteiga-100 to-rosa-100 p-7 text-center sm:flex-row sm:text-left">
+            <span className="text-5xl">🤰</span>
+            <div><h3 className="text-2xl font-semibold">Grávida? Comece agora.</h3><p className="mt-1 text-ameixa-soft">O Aconchego já funciona na gestação: semanas, consultas do pré-natal, fotos dos exames, vacinas, mala da maternidade e cronômetro de contrações. No dia do parto, ele vira o app do bebê.</p></div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Método */}
       <section className="relative overflow-hidden bg-gradient-to-b from-creme to-azul-100 py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2">
@@ -383,7 +411,7 @@ export default function Landing() {
             <motion.div {...sobe} className="rounded-[32px] border-2 border-salvia-400 bg-white p-7">
               <h3 className="text-2xl font-semibold">É para você se…</h3>
               <ul className="mt-4 space-y-3">
-                {["seu bebê tem de 4 meses a 2 anos e o sono virou um problema", "tem um bebê menor e quer começar a rotina certa desde já", "quer um caminho claro, sem deixar o bebê chorando sozinho", "não tem rede de apoio e precisa de algo prático", "vive perdendo receitas, horários de remédio e dúvidas da consulta"].map((t) => (
+                {["seu bebê tem de 4 meses a 2 anos e o sono virou um problema", "tem um bebê menor ou está grávida e quer começar certo desde já", "quer um caminho claro, sem deixar o bebê chorando sozinho", "não tem rede de apoio e precisa de algo prático", "vive perdendo receitas, horários de remédio e dúvidas da consulta"].map((t) => (
                   <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-salvia-400" strokeWidth={3} />{t}</li>
                 ))}
               </ul>
@@ -412,7 +440,7 @@ export default function Landing() {
             <p className="text-center font-serif text-7xl font-semibold"><span className="align-super text-2xl">R$</span>{PRECO}</p>
             <p className="text-center text-ameixa-soft">pagamento único · acesso imediato</p>
             <ul className="my-7 space-y-3">
-              {["Assistente de sono com plano personalizado", "Registro de mamadas, fraldas, sono e remédios", "Agendinha com lembretes no celular", "Pasta de saúde: receitas, vacinas e crescimento", "Modo madrugada e uso sem internet", "iPhone e Android, sem loja"].map((t) => (
+              {["Assistente de sono com plano personalizado", "Ruído branco e luz noturna", "Registro de mamadas, fraldas, sono e remédios", "Agenda, vacinas do SUS e lembretes no celular", "Resumo em PDF para o pediatra", "Receitas e exames em foto", "Memórias e cards de mesversário", "Modo gestante, iPhone e Android, sem loja"].map((t) => (
                 <li key={t} className="flex gap-3 border-b border-[#f1dfd8] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{t}</li>
               ))}
             </ul>
@@ -436,12 +464,13 @@ export default function Landing() {
           <div className="mt-10 space-y-3 [--line:#f1dfd8] [--surface:#fff]">
             <Pergunta q="Preciso deixar meu bebê chorar?">Não. O assistente de sono usa o método da presença: você fica ao lado e ajuda cada vez menos. Se ele chorar forte, você pega, acalma e tenta de novo.</Pergunta>
             <Pergunta q="Vou ficar presa a horários rígidos?">Não. As janelas de sono são um guia para você não perder o ponto, mas os sinais do bebê vêm primeiro. A ideia é uma rotina que cabe na vida real.</Pergunta>
+            <Pergunta q="Serve para quem está grávida?">Sim. Na gestação o app mostra as semanas, organiza o pré-natal, os exames, as vacinas, a mala da maternidade e tem um cronômetro de contrações. Quando o bebê nasce, ele vira o app do bebê, sem perder nada.</Pergunta>
             <Pergunta q="Funciona para recém-nascido?">Para bebês com menos de 4 meses, o app indica só a parte de rotina (janelas, ambiente, ritual e horários), que é o que faz sentido nessa idade.</Pergunta>
             <Pergunta q="Em quanto tempo vou ver resultado?">Cada bebê tem seu ritmo. Muitas famílias percebem mudanças nas primeiras noites, e a melhora completa costuma vir em 2 a 3 semanas. Não prometemos noite inteira em data marcada: prometemos um caminho claro.</Pergunta>
             <Pergunta q="Como acesso? Precisa baixar na loja?">Não precisa de loja. Depois da compra, abra o link do app, digite o e-mail da compra e coloque o ícone na tela inicial do celular.</Pergunta>
             <Pergunta q="O pai pode usar também?">Sim, é só entrar com o mesmo e-mail no celular dele. Os registros, fotos e anotações ficam em cada aparelho.</Pergunta>
             <Pergunta q="Os lembretes funcionam com o app fechado?">Sim. Cada compromisso tem o botão de adicionar ao calendário do celular (iPhone ou Google Agenda), e é o próprio calendário que avisa.</Pergunta>
-            <Pergunta q="As fotos das receitas ficam onde?">Só no seu celular. Nada de saúde do seu bebê vai para a internet.</Pergunta>
+            <Pergunta q="As fotos das receitas ficam onde?">Só no seu celular. Nada de saúde do seu bebê vai para a internet. Você pode fazer uma cópia de segurança e guardar no Drive ou no WhatsApp quando quiser.</Pergunta>
             <Pergunta q="Isso substitui o pediatra?">Não. O app ajuda a organizar a rotina. Ronco forte, pausas na respiração, febre ou pouco ganho de peso devem ser vistos pelo pediatra.</Pergunta>
             <Pergunta q="E se eu não gostar?">Você tem 7 dias de garantia. É só pedir o reembolso pela plataforma de pagamento.</Pergunta>
           </div>

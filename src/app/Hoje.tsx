@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { CalendarDays, ChevronRight, Moon } from "lucide-react";
+import { CalendarDays, ChevronRight, FileText, Lamp, Moon, Music } from "lucide-react";
 import type { Ctx } from "./AppMae";
-import { Instalar, useDiario } from "./comum";
+import { useDiario } from "./comum";
+import { AvisoIphone, LembreteBackup, PrimeirosPassos } from "./Passos";
+import { MARCOS, diaMesversario, useMemorias } from "./Memorias";
+import { abrirLuz, abrirSons } from "../lib/sons";
+import { compartilharResumo } from "../lib/resumo";
+import { VACINAS_CRIANCA, dataSugerida } from "../lib/vacinas";
 import { CheckinManha } from "./ferramentas";
 import { abrirMadrugada, horaDeDormirHoje, type Horarios } from "./metodo";
 import { abrirRegistro } from "./Registrar";
@@ -10,7 +15,7 @@ import { FotoBebe } from "./Perfil";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, useAgenda, useRegistros, type Registro } from "../lib/dados";
 import { dur, hhmm, hojeISO, useAgora, useLocal } from "../lib/store";
 import { idadeMeses, idadeTexto, janelaPara, sessoes } from "../lib/sono";
-import { Cartao, Estrela, Lua, Nuvem, cx } from "../ui";
+import { Cartao, Estrela, Lua, Nuvem, cx, useToast } from "../ui";
 
 function saudacao(h: number) {
   if (h >= 5 && h < 12) return { txt: "Bom dia", ceu: "from-manteiga-200 via-rosa-100 to-azul-100", noite: false };
@@ -88,6 +93,23 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
     return out;
   })();
 
+  // Última mamada
+  const ultMam = [...regs].filter((r) => r.tipo === "mamada").sort((x, y) => y.t - x.t)[0];
+  const ultPeito = [...regs].filter((r) => r.tipo === "mamada" && r.dados.modo === "peito").sort((x, y) => y.t - x.t)[0];
+  const descMam = ultMam ? (ultMam.dados.modo === "peito" ? `peito ${ultMam.dados.lado}` : ultMam.dados.modo === "mamadeira" ? `mamadeira ${ultMam.dados.ml} ml` : "comida") : "";
+
+  // Mesversário e memórias
+  const { regs: mem } = useMemorias();
+  const nMes = (() => { for (let n = 1; n <= 24; n++) { const d = diaMesversario(bebe.nasc, n); const dif = Math.round((new Date(isoDe(d) + "T12:00:00").getTime() - new Date(hoje + "T12:00:00").getTime()) / 864e5); if (dif >= -2 && dif <= 3) return { n, dif }; if (dif > 3) return null; } return null; })();
+  const qtdMem = Object.keys(mem).length;
+  const marcoAgora = MARCOS.find((m) => !mem[m.id] && (m.ate ?? 99) > meses && (m.ate ?? 99) - meses < 4);
+
+  // Consulta próxima e vacina chegando
+  const consulta = (() => { for (let k = 0; k <= 2; k++) { const d = new Date(); d.setDate(d.getDate() + k); const iso = isoDe(d); const e = eventos.find((x) => x.tipo === "consulta" && ocorreEm(x, iso)); if (e) return { e, k }; } return null; })();
+  const [vacSus] = useLocal<Record<string, { data: string }>>("ac_vac_sus", {});
+  const vacProx = VACINAS_CRIANCA.filter((v) => !vacSus[v.id]).map((v) => ({ v, d: dataSugerida(bebe.nasc, v.meses) })).filter(({ d }) => { const dif = (d.getTime() - agora) / 864e5; return dif > -1 && dif < 14; });
+  const toast = useToast();
+
   const pct = proxIni && proxFim ? Math.min(1, Math.max(0, (agora - ult!.t) / (proxFim - ult!.t))) : 0;
 
   return (
@@ -138,7 +160,40 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         ))}
       </div>
 
-      {ctx.tem("sono") && ls_temConfig() && <CheckinManha nome={bebe.nome} compacto />}
+      {ultMam && (
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => abrirRegistro("mamada")} className="flex w-full items-center gap-3 rounded-[22px] bg-manteiga-t p-4 text-left">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">{ultMam.dados.modo === "peito" ? "🤱" : "🍼"}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">Última mamada</p>
+            <p className="font-bold leading-tight">{descMam}, há {dur((agora - ultMam.t) / 6e4)}</p>
+            {ultPeito && <p className="text-sm text-ink-soft">Próximo peito: <b>{ultPeito.dados.lado === "esquerdo" ? "direito ▶" : "◀ esquerdo"}</b></p>}
+          </div>
+          <span className="text-xs font-extrabold text-ink-soft">{hhmm(ultMam.t)}</span>
+        </motion.button>
+      )}
+
+      <PrimeirosPassos ctx={ctx} />
+      <AvisoIphone />
+
+      {nMes && (
+        <Link to="/app/memorias" className="block">
+          <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-4 rounded-[28px] bg-gradient-to-br from-rosa-200 via-rosa-100 to-manteiga-100 p-5 text-ameixa">
+            <span className="text-4xl">🎂</span>
+            <div className="flex-1"><p className="font-serif text-xl font-semibold leading-tight">{nMes.dif === 0 ? `Hoje ${bebe.nome} faz ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!` : nMes.dif > 0 ? `Faltam ${nMes.dif} dia${nMes.dif > 1 ? "s" : ""} para os ${nMes.n} meses` : `${bebe.nome} fez ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!`}</p><p className="text-sm opacity-80">Tire a foto e monte o card do mesversário.</p></div>
+            <ChevronRight className="opacity-50" />
+          </motion.div>
+        </Link>
+      )}
+
+      {consulta && (
+        <motion.button whileTap={{ scale: 0.98 }} onClick={async () => { try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF"); } }}
+          className="flex w-full items-center gap-3 rounded-[24px] bg-azul-t p-4 text-left">
+          <FileText className="shrink-0 text-azul-400" size={26} />
+          <div className="flex-1"><p className="font-bold leading-tight">{consulta.e.titulo} {consulta.k === 0 ? "hoje" : consulta.k === 1 ? "amanhã" : "depois de amanhã"}, {consulta.e.hora}</p><p className="text-sm text-ink-soft">Toque para gerar o resumo em PDF e mostrar na consulta.</p></div>
+        </motion.button>
+      )}
+
+      {ctx.tem("sono") && ls_temConfig() && h >= 5 && h < 12 && <CheckinManha nome={bebe.nome} compacto />}
 
       {(h >= 19 || h < 7) && ctx.tem("sono") && (
         <motion.button whileTap={{ scale: 0.97 }} onClick={abrirMadrugada}
@@ -146,6 +201,12 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Modo madrugada</p><p className="font-serif text-xl font-semibold">{bebe.nome} acordou?</p><p className="text-sm opacity-75">O app guia você, passo a passo.</p></div>
           <Moon size={30} />
         </motion.button>
+      )}
+      {(h >= 18 || h < 7) && (
+        <div className="grid grid-cols-2 gap-2.5">
+          <motion.button whileTap={{ scale: 0.96 }} onClick={abrirSons} className="flex items-center gap-3 rounded-[22px] bg-lilas-t p-4 text-left"><Music className="text-lilas-400" /><span className="font-bold leading-tight">Ruído branco</span></motion.button>
+          <motion.button whileTap={{ scale: 0.96 }} onClick={abrirLuz} className="flex items-center gap-3 rounded-[22px] bg-manteiga-t p-4 text-left"><Lamp className="text-manteiga-400" /><span className="font-bold leading-tight">Luz noturna</span></motion.button>
+        </div>
       )}
 
       {/* Resumo */}
@@ -199,8 +260,24 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           ) : <p className="mt-1 text-sm text-ink-soft">Nenhuma consulta ou vacina marcada. Toque para adicionar.</p>}
         </Cartao>
       </Link>
+      {vacProx.length > 0 && (
+        <Link to="/app/saude" className="block">
+          <Cartao tom="salvia" className="flex items-center gap-3">
+            <span className="text-2xl">💉</span>
+            <div className="min-w-0 flex-1 text-sm"><p className="font-bold">Vacinas dos {vacProx[0].v.meses} meses chegando</p><p className="truncate text-ink-soft">{[...new Set(vacProx.map((x) => x.v.nome.split(" (")[0]))].join(", ")} · a partir de {vacProx[0].d.toLocaleDateString("pt-BR")}</p></div>
+            <ChevronRight className="text-ink-mute" />
+          </Cartao>
+        </Link>
+      )}
+      <Link to="/app/memorias" className="block">
+        <Cartao tom="rosa" className="flex items-center gap-3">
+          <span className="text-2xl">📸</span>
+          <div className="flex-1 text-sm"><p className="font-bold">Memórias de {bebe.nome}</p><p className="text-ink-soft">{marcoAgora ? `Já ${marcoAgora.frase}? Guarde o momento.` : qtdMem ? `${qtdMem} momento${qtdMem > 1 ? "s" : ""} guardado${qtdMem > 1 ? "s" : ""}` : "Mesversários, marcos e primeiras vezes"}</p></div>
+          <ChevronRight className="text-ink-mute" />
+        </Cartao>
+      </Link>
+      <LembreteBackup />
 
-      <Instalar />
       <p className="px-6 pb-2 pt-2 text-center text-xs text-ink-mute">O Aconchego não substitui o acompanhamento do pediatra.</p>
     </div>
   );
