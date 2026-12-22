@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: false,
       includeAssets: ["icon-192.png", "icon-512.png"],
       manifest: {
         name: "Aconchego — o app da mamãe",
@@ -28,6 +29,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ["**/*.{js,css,html,png,woff2}"],
       },
     }),

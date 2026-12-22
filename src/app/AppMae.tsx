@@ -44,6 +44,7 @@ export default function AppMae() {
   const [bebe] = useLocal<Bebe | null>("ac_bebe", null);
   const [erroRede, setErroRede] = useState(false);
   const tema = useTemaNoite();
+  useEffect(() => { const t = setTimeout(() => sessionStorage.removeItem("ac_recarregou"), 5000); return () => clearTimeout(t); }, []);
 
   useEffect(() => {
     if (!token) return;
