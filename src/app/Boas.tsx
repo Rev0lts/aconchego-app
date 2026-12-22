@@ -64,7 +64,7 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
           type="date" value={nasc} max={hoje} onChange={(e) => setNasc(e.target.value)}
           className="mt-6 w-full rounded-2xl border-2 border-linha bg-surface px-5 py-3 text-xl outline-none focus:border-rosa-400"
         />
-        {nasc && <p className="mt-3 font-bold text-rosa-600">{nome.trim()} tem {idadeTexto(nasc) || "0 dias"} 💗</p>}
+        {nasc && <p className="mt-3 font-bold text-rosa-600">{idadeTexto(nasc).startsWith("nasceu") ? `${nome.trim()} nasceu hoje! 💗` : `${nome.trim()} tem ${idadeTexto(nasc)} 💗`}</p>}
         <Botao className="mt-6 w-full text-lg" disabled={!nasc || nasc > hoje} onClick={concluir}>Entrar no meu Aconchego <ArrowRight size={20} /></Botao>
       </div>
     ),
