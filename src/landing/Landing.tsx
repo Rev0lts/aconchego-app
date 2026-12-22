@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { comEmoji, Emoji } from "../lib/emoji";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight, BellRing, CalendarHeart, Camera, Check, Clock, Eye, HandHeart, HeartHandshake, Lock, Moon, PlayCircle, Plus, ShieldCheck,
@@ -19,11 +20,11 @@ function linkCompra() {
 const sobe = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.6 } };
 
 function Kicker({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <span className={cx("inline-flex items-center gap-1.5 rounded-full bg-rosa-100 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[.08em] text-rosa-600", className)}>{children}</span>;
+  return <span className={cx("inline-flex items-center gap-1.5 rounded-full bg-rosa-100 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[.08em] text-rosa-600", className)}>{comEmoji(children)}</span>;
 }
 
 function CTA({ children = `Quero o Aconchego por R$${PRECO}`, className = "" }: { children?: React.ReactNode; className?: string }) {
-  return <Botao href={linkCompra()} className={cx("px-8 py-[18px] text-lg", className)}>{children} <ArrowRight size={20} /></Botao>;
+  return <Botao href={linkCompra()} className={cx("px-8 py-[18px] text-lg", className)}>{comEmoji(children)} <ArrowRight size={20} /></Botao>;
 }
 
 /* ---------- Celular com a tela do app ---------- */
@@ -36,24 +37,24 @@ function Celular({ className = "" }: { className?: string }) {
             <div className="absolute right-5 top-6 h-10 w-10 rounded-full bg-manteiga-200 shadow-[0_0_30px_8px_rgba(253,238,196,.9)]" />
             <Nuvem className="absolute -bottom-2 -left-3 w-32" />
             <Nuvem className="absolute -bottom-3 -right-4 w-24" />
-            <p className="text-[11px] font-bold opacity-70">☀️ Bom dia, Ana</p>
+            <p className="text-[11px] font-bold opacity-70"><Emoji e="☀️" /> Bom dia, Ana</p>
             <p className="font-serif text-[19px] font-semibold leading-tight">Como está o Theo hoje?</p>
             <p className="text-[11px] font-bold opacity-70">Theo tem 5 meses e 2 semanas</p>
           </div>
           <div className="space-y-2.5 px-3 pt-3">
             <div className="flex items-center justify-between rounded-[20px] bg-white p-3 shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)]">
               <div><p className="text-[9px] font-extrabold uppercase tracking-wider text-rosa-600">Acordado</p><p className="font-serif text-[18px] font-semibold">há 1h10</p><p className="text-[10px] font-bold opacity-70">Próxima soneca em 40 min</p></div>
-              <div className="grid h-11 w-11 animate-respira place-items-center rounded-full bg-manteiga-200 text-xl">🌙</div>
+              <div className="grid h-11 w-11 animate-respira place-items-center rounded-full bg-manteiga-200 text-xl"><Emoji e="🌙" /></div>
             </div>
             <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-extrabold">
-              {[["😴", "Sono"], ["🍼", "Mamada"], ["🧷", "Fralda"], ["💊", "Remédio"]].map(([e, t]) => <div key={t} className="rounded-[14px] bg-white py-1.5"><p className="text-base">{e}</p>{t}</div>)}
+              {[["😴", "Sono"], ["🍼", "Mamada"], ["🧷", "Fralda"], ["💊", "Remédio"]].map(([e, t]) => <div key={t} className="rounded-[14px] bg-white py-1.5"><p className="text-base">{comEmoji(e)}</p>{comEmoji(t)}</div>)}
             </div>
-            <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white">🩺</span><div><p className="text-[12px] font-bold leading-tight">Pediatra · Dra. Ana</p><p className="text-[10px] opacity-70">sexta, 10:30 · lembrete 1 dia antes</p></div></div>
-            <div className="flex items-center gap-2.5 rounded-[18px] bg-rosa-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white">💊</span><div><p className="text-[12px] font-bold leading-tight">Amoxicilina 5 ml</p><p className="text-[10px] opacity-70">próxima dose às 18:00</p></div></div>
+            <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="🩺" /></span><div><p className="text-[12px] font-bold leading-tight">Pediatra · Dra. Ana</p><p className="text-[10px] opacity-70">sexta, 10:30 · lembrete 1 dia antes</p></div></div>
+            <div className="flex items-center gap-2.5 rounded-[18px] bg-rosa-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="💊" /></span><div><p className="text-[12px] font-bold leading-tight">Amoxicilina 5 ml</p><p className="text-[10px] opacity-70">próxima dose às 18:00</p></div></div>
             <div className="rounded-[18px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-3 text-white"><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">Esta noite</p><p className="font-serif text-[20px] font-semibold leading-none">20:15 <span className="text-[10px] font-sans font-bold opacity-80">no berço · ritual às 19:50</span></p></div>
           </div>
           <div className="mx-3 mt-3 flex items-center justify-around rounded-[18px] border border-[#f1dfd8] bg-white py-1.5 text-[9px] font-extrabold text-ameixa-soft">
-            {["Hoje", "Agenda", "+", "Saúde", "Sono"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{t}</span>)}
+            {["Hoje", "Agenda", "+", "Saúde", "Sono"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{comEmoji(t)}</span>)}
           </div>
         </div>
       </div>
@@ -117,13 +118,13 @@ function Quiz() {
       <AnimatePresence mode="wait">
         {!fim ? (
           <motion.div key={resp.length} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3 }}>
-            <p className="text-sm font-extrabold text-rosa-600">Pergunta {resp.length + 1} de {PERGUNTAS.length}</p>
-            <h3 className="mt-1 text-2xl font-semibold sm:text-[1.7rem]">{atual.q}</h3>
+            <p className="text-sm font-extrabold text-rosa-600">Pergunta {comEmoji(resp.length + 1)} de {comEmoji(PERGUNTAS.length)}</p>
+            <h3 className="mt-1 text-2xl font-semibold sm:text-[1.7rem]">{comEmoji(atual.q)}</h3>
             <div className="mt-6 grid gap-3">
               {atual.op.map((o, i) => (
                 <motion.button key={o} whileHover={{ x: 4 }} whileTap={{ scale: 0.98 }} onClick={() => setResp([...resp, i])}
                   className="flex items-center justify-between rounded-2xl border-2 border-[#f1dfd8] bg-creme px-5 py-4 text-left text-lg font-bold transition-colors hover:border-rosa-300 hover:bg-rosa-50">
-                  {o} <ArrowRight size={18} className="text-rosa-400" />
+                  {comEmoji(o)} <ArrowRight size={18} className="text-rosa-400" />
                 </motion.button>
               ))}
             </div>
@@ -131,9 +132,9 @@ function Quiz() {
         ) : (
           <motion.div key="res" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-salvia-100 px-4 py-1.5 text-sm font-extrabold text-salvia-600"><Sparkles size={16} /> Seu resultado</div>
-            <h3 className="text-[1.75rem] font-semibold leading-tight">{res!.titulo}</h3>
-            <p className="mt-3 text-lg text-ameixa-soft">{res!.texto}</p>
-            <div className="mt-5 rounded-2xl bg-lilas-100 p-4 font-bold">No Aconchego, o foco para você: <span className="text-lilas-400">{res!.dias}</span></div>
+            <h3 className="text-[1.75rem] font-semibold leading-tight">{comEmoji(res!.titulo)}</h3>
+            <p className="mt-3 text-lg text-ameixa-soft">{comEmoji(res!.texto)}</p>
+            <div className="mt-5 rounded-2xl bg-lilas-100 p-4 font-bold">No Aconchego, o foco para você: <span className="text-lilas-400">{comEmoji(res!.dias)}</span></div>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <CTA>Quero o Aconchego</CTA>
               <button onClick={() => setResp([])} className="text-sm font-bold text-ameixa-soft underline">refazer</button>
@@ -146,11 +147,102 @@ function Quiz() {
   );
 }
 
+/* ---------- Celular da gestante ---------- */
+function CelularGestante({ className = "" }: { className?: string }) {
+  return (
+    <div className={cx("relative mx-auto w-[300px]", className)}>
+      <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(186,120,135,.7)] ring-[10px] ring-[#f7e7e2]">
+        <div className="overflow-hidden rounded-[38px] bg-creme pb-4 text-ameixa">
+          <div className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 px-5 pb-8 pt-8">
+            <Lua className="absolute right-5 top-6 h-9 w-9 opacity-80" />
+            <p className="text-[11px] font-bold opacity-70">Oi, Ana</p>
+            <p className="font-serif text-[26px] font-semibold leading-none">29 semanas</p>
+            <p className="mt-1 text-[10px] font-bold opacity-70">3º trimestre · faltam 75 dias</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/70"><div className="h-full w-[73%] rounded-full bg-gradient-to-r from-rosa-300 to-lilas-400" /></div>
+          </div>
+          <div className="space-y-2.5 px-3 pt-3">
+            <div className="rounded-[18px] bg-white p-3 text-[11px] shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)]"><b>Nesta fase:</b> abre os olhos e os chutes ficam fortes. Hora da vacina do VSR.</div>
+            <div className="grid grid-cols-2 gap-2 text-[11px] font-bold">
+              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="⏱️" /> Contrações</div>
+              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🧳" /> Mala 12/27</div>
+              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🔬" /> Exames</div>
+              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🩺" /> Pré-natal</div>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="🩺" /></span><div><p className="text-[12px] font-bold leading-tight">Pré-natal · Dr. Paulo</p><p className="text-[10px] opacity-70">quinta, 14:00 · lembrete 1 dia antes</p></div></div>
+            <div className="rounded-[18px] bg-gradient-to-br from-rosa-300 to-rosa-400 p-3 text-white"><p className="font-serif text-[16px] font-semibold"><Emoji e="👶" /> Helena nasceu!</p><p className="text-[10px] opacity-90">No grande dia, vira o app do bebê</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Ângulos de venda: um produto, três dores ---------- */
+type Angulo = "sono" | "gestante" | "rotina";
+const ANG: Record<Angulo, {
+  titulo: string; kicker: string; h1a: string; h1b: string; sub: string; link: [string, string];
+  doresKicker: string; doresH2: string; dores: string[]; fecho: ReactNode; paraQuem: string[];
+}> = {
+  sono: {
+    titulo: "Aconchego — o bebê dormindo melhor, sem choro sozinho",
+    kicker: "Sono do bebê, sem choro sozinho",
+    h1a: "Seu bebê pode dormir melhor.", h1b: "E você também.",
+    sub: "Um assistente no seu celular que calcula a hora de dormir, guia o ritual e te acompanha de madrugada. E ainda vem junto: ruído branco, registro de mamadas, vacinas, receitas em foto e o resumo para o pediatra.",
+    link: ["#quiz", "Fazer o teste grátis"],
+    doresKicker: "Talvez seja a sua noite", doresH2: "Se você se reconhece aqui, foi feito para você.",
+    dores: [
+      "Ele só dorme no colo e acorda assim que encosta no berço.",
+      "Acorda várias vezes por noite e só volta a dormir mamando.",
+      "As sonecas duram 20 minutos e o dia vira uma maratona.",
+      "A hora de dormir virou uma batalha de mais de uma hora.",
+      "Você está exausta e cuida das madrugadas praticamente sozinha.",
+    ],
+    fecho: <>Quase sempre não é falta de jeito nem “bebê difícil”. É falta de uma <b>rotina de sono</b>: o momento certo da soneca, um ritual que o bebê reconhece e um jeito de adormecer que ele consegue repetir de madrugada.</>,
+    paraQuem: ["seu bebê tem de 4 meses a 2 anos e o sono virou um problema", "tem um bebê menor e quer começar a rotina certa desde já", "quer um caminho claro, sem deixar o bebê chorando sozinho", "não tem rede de apoio e precisa de algo prático", "prefere algo no celular a horas de aula"],
+  },
+  gestante: {
+    titulo: "Aconchego — o app da sua gravidez que vira o app do bebê",
+    kicker: "Para gestantes",
+    h1a: "Sua gravidez organizada.", h1b: "E o bebê já chega com o app pronto.",
+    sub: "Semana a semana, consultas do pré-natal com lembrete, exames em foto, vacinas da gestação, mala da maternidade e cronômetro de contrações. No dia do parto, o Aconchego vira o app do bebê, com sono, mamadas e vacinas.",
+    link: ["#recursos", "Ver tudo o que vem"],
+    doresKicker: "Talvez seja você", doresH2: "Uma gravidez já tem coisa demais para lembrar.",
+    dores: [
+      "Os exames ficam espalhados entre papel, e-mail e a galeria do celular.",
+      "Você sai da consulta e lembra da pergunta que esqueceu de fazer.",
+      "Não sabe direito quando tomar a dTpa e a vacina do VSR.",
+      "A mala da maternidade ainda é uma lista na cabeça.",
+      "E já bate a dúvida: como vai ser o sono do bebê quando ele chegar?",
+    ],
+    fecho: <>O Aconchego junta tudo num lugar só: <b>agenda, exames, vacinas, mala e contrações</b>. Quando o bebê nascer, é só tocar em “nasceu!” e o app passa a cuidar da rotina dele, inclusive do sono.</>,
+    paraQuem: ["está grávida e quer o pré-natal organizado no celular", "quer saber o que acontece em cada semana, sem ler 20 sites", "quer chegar ao parto com a mala pronta e sabendo cronometrar as contrações", "quer começar a rotina do bebê certa desde o primeiro dia"],
+  },
+  rotina: {
+    titulo: "Aconchego — a rotina do bebê num app só",
+    kicker: "Para mães de bebês de 0 a 2 anos",
+    h1a: "Mamadas, remédios, vacinas e consultas.", h1b: "Tudo num lugar só.",
+    sub: "Registre mamada, fralda e sono em um toque. Veja qual peito oferecer, quando é a próxima dose do remédio e quais vacinas vêm por aí. Na consulta, mostre o resumo em PDF. E se o sono complicar, o assistente de sono já está lá.",
+    link: ["#recursos", "Ver tudo o que vem"],
+    doresKicker: "Talvez seja o seu dia", doresH2: "Quem cuida de bebê não tem cabeça para lembrar de tudo.",
+    dores: [
+      "Você não lembra se já deu o remédio nem de que lado foi a última mamada.",
+      "A receita sumiu bem na hora da farmácia.",
+      "Na consulta, você esqueceu metade das dúvidas e não sabia dizer quantas mamadas ele fez.",
+      "A caderneta de vacinas é um mistério: qual é a próxima?",
+      "Cada coisa está anotada num lugar: papel, bloco de notas, WhatsApp.",
+    ],
+    fecho: <>Não é desorganização sua: é <b>coisa demais para uma pessoa só</b>. O Aconchego guarda tudo, lembra por você e monta o resumo para o pediatra sozinho.</>,
+    paraQuem: ["tem um bebê de 0 a 2 anos e vive anotando as coisas em vários lugares", "dá remédio no horário e tem medo de esquecer uma dose", "quer chegar na consulta com tudo na mão", "quer guardar os marcos e o mesversário com fotos"],
+  },
+};
+
 /* ---------- Página ---------- */
-export default function Landing() {
+export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
+  const A = ANG[angulo];
   const [rolou, setRolou] = useState(false);
   useEffect(() => {
     document.documentElement.classList.remove("noite");
+    document.title = A.titulo;
     const h = () => setRolou(window.scrollY > 600);
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
@@ -173,16 +265,16 @@ export default function Landing() {
         ))}
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.1fr_.9fr]">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="text-center lg:text-left">
-            <Kicker><Moon size={14} /> Sono do bebê, sem choro sozinho</Kicker>
+            <Kicker>{angulo === "sono" ? <Moon size={14} /> : <Sparkles size={14} />} {A.kicker}</Kicker>
             <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">
-              Seu bebê pode dormir melhor. <em className="text-rosa-400">E você também.</em>
+              {A.h1a} <em className="text-rosa-400">{A.h1b}</em>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-xl text-ameixa-soft lg:mx-0">
-              Um assistente no seu celular que calcula a hora de dormir, guia o ritual e te acompanha de madrugada. E ainda vem junto: ruído branco, registro de mamadas, agenda de vacinas, receitas em foto e o resumo para o pediatra.
+              {A.sub}
             </p>
             <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
               <CTA />
-              <a href="#quiz" className="font-extrabold text-rosa-600 underline-offset-4 hover:underline">Fazer o teste grátis</a>
+              <a href={A.link[0]} className="font-extrabold text-rosa-600 underline-offset-4 hover:underline">{A.link[1]}</a>
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-bold text-ameixa-soft lg:justify-start">
               <span className="flex items-center gap-1.5"><Check size={16} className="text-salvia-400" strokeWidth={3} /> Acesso imediato</span>
@@ -191,7 +283,7 @@ export default function Landing() {
             </div>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 40, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.9, delay: 0.2 }}>
-            <Celular />
+            {angulo === "gestante" ? <CelularGestante /> : <Celular />}
           </motion.div>
         </div>
       </section>
@@ -200,32 +292,25 @@ export default function Landing() {
       <section className="relative rounded-t-[56px] bg-rosa-50 py-24">
         <div className="mx-auto max-w-3xl px-5">
           <motion.div {...sobe} className="text-center">
-            <Kicker>Talvez seja a sua noite</Kicker>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Se você se reconhece aqui, foi feito para você.</h2>
+            <Kicker>{A.doresKicker}</Kicker>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">{A.doresH2}</h2>
           </motion.div>
           <div className="mt-10 grid gap-3">
-            {[
-              "Ele só dorme no colo e acorda assim que encosta no berço.",
-              "Acorda várias vezes por noite e só volta a dormir mamando.",
-              "As sonecas duram 20 minutos e o dia vira uma maratona.",
-              "A hora de dormir virou uma batalha de mais de uma hora.",
-              "Você não lembra se já deu o remédio nem de que lado foi a última mamada.",
-              "A receita sumiu bem na hora da farmácia, e na consulta você esqueceu metade das dúvidas.",
-            ].map((t, i) => (
+            {A.dores.map((t, i) => (
               <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.06 }}
                 className="flex items-center gap-4 rounded-3xl bg-white p-5 font-bold shadow-[0_10px_24px_-18px_rgba(186,120,135,.7)]">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lilas-100 text-lilas-400"><Moon size={18} /></span>{t}
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lilas-100 text-lilas-400">{angulo === "sono" ? <Moon size={18} /> : angulo === "gestante" ? <HeartHandshake size={18} /> : <CalendarHeart size={18} />}</span>{comEmoji(t)}
               </motion.div>
             ))}
           </div>
           <motion.p {...sobe} className="mt-10 rounded-[28px] border-2 border-dashed border-rosa-300 bg-white p-6 text-center text-lg">
-            Quase sempre não é falta de jeito nem “bebê difícil”. É falta de <b>rotina e de organização</b>: tudo anotado num lugar só, o momento certo da soneca, um ritual que o bebê reconhece e um jeito de adormecer que ele consegue repetir de madrugada.
+            {A.fecho}
           </motion.p>
         </div>
       </section>
 
       {/* Quiz */}
-      <section id="quiz" className="scroll-mt-6 bg-[linear-gradient(180deg,#fdf0f2_0,#f1ecfc_100%)] py-24">
+      {angulo === "sono" && <section id="quiz" className="scroll-mt-6 bg-[linear-gradient(180deg,#fdf0f2_0,#f1ecfc_100%)] py-24">
         <div className="mx-auto max-w-6xl px-5">
           <motion.div {...sobe} className="mb-10 text-center">
             <Kicker><Sparkles size={14} /> Teste grátis · 30 segundos</Kicker>
@@ -234,7 +319,7 @@ export default function Landing() {
           </motion.div>
           <motion.div {...sobe}><Quiz /></motion.div>
         </div>
-      </section>
+      </section>}
 
       {/* App x curso */}
       <section className="py-24">
@@ -249,7 +334,7 @@ export default function Landing() {
               <p className="flex items-center gap-2 font-extrabold text-ameixa-soft"><PlayCircle size={20} /> Do jeito de sempre</p>
               <ul className="mt-5 space-y-3.5 text-ameixa-soft">
                 {["Horários de mamada e remédio de cabeça", "Receitas espalhadas pela galeria do celular", "Dúvidas para o pediatra esquecidas na hora", "Método de sono em vídeo que ninguém lembra de madrugada"].map((t) => (
-                  <li key={t} className="flex gap-3"><X size={20} className="mt-0.5 shrink-0 text-rosa-300" />{t}</li>
+                  <li key={t} className="flex gap-3"><X size={20} className="mt-0.5 shrink-0 text-rosa-300" />{comEmoji(t)}</li>
                 ))}
               </ul>
             </motion.div>
@@ -257,7 +342,7 @@ export default function Landing() {
               <p className="flex items-center gap-2 font-extrabold"><Logo tamanho={26} /> Aconchego</p>
               <ul className="mt-5 space-y-3.5">
                 {["Mamada, fralda, sono e remédio em um toque", "Agenda com lembrete no calendário do celular", "Receitas e exames em foto, prontos para enviar", "Hora de dormir calculada e guia da madrugada na tela"].map((t) => (
-                  <li key={t} className="flex gap-3 font-bold"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-salvia-400 text-white"><Check size={13} strokeWidth={3.5} /></span>{t}</li>
+                  <li key={t} className="flex gap-3 font-bold"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-salvia-400 text-white"><Check size={13} strokeWidth={3.5} /></span>{comEmoji(t)}</li>
                 ))}
               </ul>
             </motion.div>
@@ -266,7 +351,7 @@ export default function Landing() {
       </section>
 
       {/* Recursos */}
-      <section className="bg-creme pb-24">
+      <section id="recursos" className="scroll-mt-6 bg-creme pb-24">
         <div className="mx-auto max-w-6xl px-5">
           <motion.div {...sobe} className="text-center">
             <Kicker>O que vem no app</Kicker>
@@ -277,7 +362,7 @@ export default function Landing() {
               <Moon size={32} className="text-manteiga-200" />
               <h3 className="mt-4 text-2xl font-semibold">Assistente de sono</h3>
               <p className="mt-2 max-w-md opacity-90">Em 5 minutos o app entende o sono do seu bebê e monta o plano: hora de dormir calculada, ritual guiado na tela, escada da autonomia sem choro sozinho e um guia para cada vez que ele acordar de madrugada.</p>
-              <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">{["⏰ Hora de dormir", "🛁 Ritual guiado", "🪜 Escada", "🌙 Modo madrugada", "📈 Relatório"].map((t) => <span key={t} className="rounded-full bg-white/15 px-3 py-1.5">{t}</span>)}</div>
+              <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">{["⏰ Hora de dormir", "🛁 Ritual guiado", "🪜 Escada", "🌙 Modo madrugada", "📈 Relatório"].map((t) => <span key={t} className="rounded-full bg-white/15 px-3 py-1.5">{comEmoji(t)}</span>)}</div>
             </motion.div>
             <motion.div {...sobe} className="rounded-[32px] bg-rosa-100 p-7 md:col-span-2">
               <Plus className="text-rosa-400" size={32} />
@@ -328,21 +413,21 @@ export default function Landing() {
               { e: "💉", t: "Vacinas do SUS já no calendário", d: "As vacinas de cada idade com a data sugerida para o seu bebê. Marque as que tomou e receba o lembrete das próximas.", bg: "bg-salvia-100" },
             ].map((x, i) => (
               <motion.div key={x.t} {...sobe} transition={{ duration: 0.5, delay: i * 0.06 }} className={cx("rounded-[32px] p-7", x.bg)}>
-                <span className="text-4xl">{x.e}</span>
-                <h3 className="mt-3 text-2xl font-semibold">{x.t}</h3>
-                <p className="mt-2 text-ameixa-soft">{x.d}</p>
+                <span className="text-4xl">{comEmoji(x.e)}</span>
+                <h3 className="mt-3 text-2xl font-semibold">{comEmoji(x.t)}</h3>
+                <p className="mt-2 text-ameixa-soft">{comEmoji(x.d)}</p>
               </motion.div>
             ))}
           </div>
           <motion.div {...sobe} className="mt-5 flex flex-col items-center gap-4 rounded-[32px] bg-gradient-to-br from-manteiga-100 to-rosa-100 p-7 text-center sm:flex-row sm:text-left">
-            <span className="text-5xl">🤰</span>
+            <span className="text-5xl"><Emoji e="🤰" /></span>
             <div><h3 className="text-2xl font-semibold">Grávida? Comece agora.</h3><p className="mt-1 text-ameixa-soft">O Aconchego já funciona na gestação: semanas, consultas do pré-natal, fotos dos exames, vacinas, mala da maternidade e cronômetro de contrações. No dia do parto, ele vira o app do bebê.</p></div>
           </motion.div>
         </div>
       </section>
 
       {/* Método */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-creme to-azul-100 py-24">
+      {angulo === "sono" && <section className="relative overflow-hidden bg-gradient-to-b from-creme to-azul-100 py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2">
           <motion.div {...sobe}>
             <Kicker><HandHeart size={14} /> Sem choro sozinho</Kicker>
@@ -357,12 +442,12 @@ export default function Landing() {
             ].map(({ Ic, t, d, bg, c }, i) => (
               <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.1 }} className="flex gap-4 rounded-[28px] bg-white p-6 shadow-[0_14px_30px_-22px_rgba(186,120,135,.8)]">
                 <div className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", bg, c)}><Ic size={24} /></div>
-                <div><h3 className="text-xl font-semibold">{t}</h3><p className="mt-1 text-ameixa-soft">{d}</p></div>
+                <div><h3 className="text-xl font-semibold">{comEmoji(t)}</h3><p className="mt-1 text-ameixa-soft">{comEmoji(d)}</p></div>
               </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Como funciona */}
       <section className="py-24">
@@ -379,9 +464,9 @@ export default function Landing() {
               ["Use", "Registre o dia, marque a consulta, monte o plano de sono."],
             ].map(([t, d], i) => (
               <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-[28px] border border-[#f1dfd8] bg-white p-6">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-rosa-100 font-serif text-xl font-semibold text-rosa-600">{i + 1}</span>
-                <h3 className="mt-4 text-xl font-semibold">{t}</h3>
-                <p className="mt-1 text-ameixa-soft">{d}</p>
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-rosa-100 font-serif text-xl font-semibold text-rosa-600">{comEmoji(i + 1)}</span>
+                <h3 className="mt-4 text-xl font-semibold">{comEmoji(t)}</h3>
+                <p className="mt-1 text-ameixa-soft">{comEmoji(d)}</p>
               </motion.div>
             ))}
           </div>
@@ -411,8 +496,8 @@ export default function Landing() {
             <motion.div {...sobe} className="rounded-[32px] border-2 border-salvia-400 bg-white p-7">
               <h3 className="text-2xl font-semibold">É para você se…</h3>
               <ul className="mt-4 space-y-3">
-                {["seu bebê tem de 4 meses a 2 anos e o sono virou um problema", "tem um bebê menor ou está grávida e quer começar certo desde já", "quer um caminho claro, sem deixar o bebê chorando sozinho", "não tem rede de apoio e precisa de algo prático", "vive perdendo receitas, horários de remédio e dúvidas da consulta"].map((t) => (
-                  <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-salvia-400" strokeWidth={3} />{t}</li>
+                {A.paraQuem.map((t) => (
+                  <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0 text-salvia-400" strokeWidth={3} />{comEmoji(t)}</li>
                 ))}
               </ul>
             </motion.div>
@@ -420,7 +505,7 @@ export default function Landing() {
               <h3 className="text-2xl font-semibold">Não é para você se…</h3>
               <ul className="mt-4 space-y-3 text-ameixa-soft">
                 {["procura uma solução mágica para hoje à noite", "o bebê tem um problema de saúde que afeta o sono (refluxo, apneia, alergias) sem orientação do pediatra", "quer substituir o acompanhamento médico, que o app não substitui"].map((t) => (
-                  <li key={t} className="flex gap-3"><X size={20} className="mt-0.5 shrink-0 text-rosa-300" />{t}</li>
+                  <li key={t} className="flex gap-3"><X size={20} className="mt-0.5 shrink-0 text-rosa-300" />{comEmoji(t)}</li>
                 ))}
               </ul>
             </motion.div>
@@ -437,11 +522,11 @@ export default function Landing() {
           </motion.div>
           <motion.div {...sobe} className="relative mx-auto mt-10 max-w-[460px] rounded-[40px] bg-white p-8 text-left shadow-[0_40px_80px_-40px_rgba(186,120,135,.9)] ring-2 ring-rosa-300">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-rosa-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">App completo</div>
-            <p className="text-center font-serif text-7xl font-semibold"><span className="align-super text-2xl">R$</span>{PRECO}</p>
+            <p className="text-center font-serif text-7xl font-semibold"><span className="align-super text-2xl">R$</span>{comEmoji(PRECO)}</p>
             <p className="text-center text-ameixa-soft">pagamento único · acesso imediato</p>
             <ul className="my-7 space-y-3">
               {["Assistente de sono com plano personalizado", "Ruído branco e luz noturna", "Registro de mamadas, fraldas, sono e remédios", "Agenda, vacinas do SUS e lembretes no celular", "Resumo em PDF para o pediatra", "Receitas e exames em foto", "Memórias e cards de mesversário", "Modo gestante, iPhone e Android, sem loja"].map((t) => (
-                <li key={t} className="flex gap-3 border-b border-[#f1dfd8] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{t}</li>
+                <li key={t} className="flex gap-3 border-b border-[#f1dfd8] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{comEmoji(t)}</li>
               ))}
             </ul>
             <CTA className="w-full">Quero começar hoje</CTA>

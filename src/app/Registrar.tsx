@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
@@ -52,13 +53,13 @@ export default function Registrar({ nome, nasc, gestante = false }: { nome: stri
       <AnimatePresence mode="wait">
         {!tipo ? (
           <motion.div key="menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <h2 className="mb-1 text-2xl font-semibold">{gestante ? "Adicionar" : "Registrar"}</h2>
-            <p className="mb-4 text-sm text-ink-soft">{gestante ? "O que você quer guardar?" : `O que aconteceu com ${nome}?`}</p>
+            <h2 className="mb-1 text-2xl font-semibold">{comEmoji(gestante ? "Adicionar" : "Registrar")}</h2>
+            <p className="mb-4 text-sm text-ink-soft">{comEmoji(gestante ? "O que você quer guardar?" : `O que aconteceu com ${nome}?`)}</p>
             <div className="grid grid-cols-3 gap-3">
               {lista.map((o) => (
                 <motion.button key={o.id} whileTap={{ scale: 0.93 }} onClick={() => { if (o.ir) { fechar(); navigate(o.ir); } else setTipo(o.id); }}
                   className={cx("flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[26px] bg-gradient-to-br text-ameixa", o.cor)}>
-                  <span className="text-4xl">{o.emoji}</span><span className="text-sm font-extrabold">{o.nome}</span>
+                  <span className="text-4xl">{comEmoji(o.emoji)}</span><span className="text-sm font-extrabold">{comEmoji(o.nome)}</span>
                 </motion.button>
               ))}
             </div>
@@ -66,7 +67,7 @@ export default function Registrar({ nome, nasc, gestante = false }: { nome: stri
         ) : (
           <motion.div key={tipo} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
             <button onClick={() => setTipo(null)} className="mb-2 flex items-center gap-1 text-sm font-bold text-ink-soft"><ArrowLeft size={16} /> Voltar</button>
-            <h2 className="mb-4 flex items-center gap-2 text-2xl font-semibold"><span>{op?.emoji}</span>{op?.nome}</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-2xl font-semibold"><span>{comEmoji(op?.emoji)}</span>{comEmoji(op?.nome)}</h2>
             {tipo === "sono" && <FormSono nome={nome} pronto={fechar} />}
             {tipo === "mamada" && <FormMamada pronto={fechar} />}
             {tipo === "fralda" && <FormFralda pronto={fechar} />}
@@ -93,16 +94,16 @@ function FormSono({ nome, pronto }: { nome: string; pronto: () => void }) {
   return (
     <div className="space-y-4">
       <div className={cx("rounded-[26px] p-5 text-center text-ameixa", dorme ? "bg-gradient-to-br from-lilas-200 to-rosa-200" : "bg-gradient-to-br from-manteiga-200 to-rosa-100")}>
-        <p className="text-sm font-bold opacity-70">{dorme ? "Dormindo há" : "Acordado há"}</p>
-        <p className="font-serif text-4xl font-semibold">{ult ? dur((agora - ult.t) / 6e4) : "—"}</p>
-        {ult && <p className="text-sm font-bold opacity-70">desde {hhmm(ult.t)}</p>}
+        <p className="text-sm font-bold opacity-70">{comEmoji(dorme ? "Dormindo há" : "Acordado há")}</p>
+        <p className="font-serif text-4xl font-semibold">{comEmoji(ult ? dur((agora - ult.t) / 6e4) : "—")}</p>
+        {ult && <p className="text-sm font-bold opacity-70">desde {comEmoji(hhmm(ult.t))}</p>}
       </div>
       <Hora v={h} set={setH} />
       <Botao className="w-full text-lg" onClick={() => {
         const t = quando(h);
         if (ult && t <= ult.t) { toast("Esse horário é antes do último registro"); return; }
         registrar(t); toast(dorme ? `${nome} acordou ☀️` : `${nome} dormiu 🌙`); pronto();
-      }}>{dorme ? "☀️ Acordou" : "🌙 Dormiu"}</Botao>
+      }}>{comEmoji(dorme ? "☀️ Acordou" : "🌙 Dormiu")}</Botao>
     </div>
   );
 }
@@ -121,8 +122,8 @@ function FormMamada({ pronto }: { pronto: () => void }) {
     return (
       <div className="space-y-4 text-center">
         <div className="rounded-[26px] bg-gradient-to-br from-manteiga-200 to-rosa-100 p-6 text-ameixa">
-          <p className="font-bold opacity-70">Mamando no peito {atual.lado}</p>
-          <p className="font-serif text-6xl font-semibold tabular-nums">{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</p>
+          <p className="font-bold opacity-70">Mamando no peito {comEmoji(atual.lado)}</p>
+          <p className="font-serif text-6xl font-semibold tabular-nums">{comEmoji(Math.floor(s / 60))}:{comEmoji(String(s % 60).padStart(2, "0"))}</p>
         </div>
         <Botao className="w-full text-lg" onClick={() => {
           add({ t: atual.ini, tipo: "mamada", dados: { modo: "peito", lado: atual.lado, min: Math.max(1, Math.round(s / 60)) } });
@@ -137,7 +138,7 @@ function FormMamada({ pronto }: { pronto: () => void }) {
       <div className="grid grid-cols-3 gap-2">
         {(["peito", "mamadeira", "comida"] as const).map((m) => (
           <button key={m} onClick={() => setModo(m)} className={cx("rounded-2xl border-2 py-3 font-extrabold capitalize", modo === m ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
-            {{ peito: "🤱 Peito", mamadeira: "🍼 Mamadeira", comida: "🥣 Comida" }[m]}
+            {comEmoji({ peito: "🤱 Peito", mamadeira: "🍼 Mamadeira", comida: "🥣 Comida" }[m])}
           </button>
         ))}
       </div>
@@ -148,7 +149,7 @@ function FormMamada({ pronto }: { pronto: () => void }) {
             {["esquerdo", "direito"].map((l) => (
               <motion.button key={l} whileTap={{ scale: 0.95 }} onClick={() => setAtual({ lado: l, ini: Date.now() })}
                 className="rounded-[26px] bg-gradient-to-br from-manteiga-200 to-rosa-100 py-8 text-xl font-extrabold capitalize text-ameixa">
-                {l === "esquerdo" ? "◀ " : ""}{l}{l === "direito" ? " ▶" : ""}
+                {comEmoji(l === "esquerdo" ? "◀ " : "")}{comEmoji(l)}{comEmoji(l === "direito" ? " ▶" : "")}
               </motion.button>
             ))}
           </div>
@@ -159,7 +160,7 @@ function FormMamada({ pronto }: { pronto: () => void }) {
           <Campo rot="Quantidade">
             <div className="flex items-center gap-3">
               <button onClick={() => setMl(Math.max(10, ml - 10))} className="h-12 w-12 rounded-full bg-surface text-2xl font-bold shadow-macia">−</button>
-              <span className="flex-1 text-center font-serif text-4xl font-semibold">{ml} ml</span>
+              <span className="flex-1 text-center font-serif text-4xl font-semibold">{comEmoji(ml)} ml</span>
               <button onClick={() => setMl(ml + 10)} className="h-12 w-12 rounded-full bg-surface text-2xl font-bold shadow-macia">+</button>
             </div>
           </Campo>
@@ -189,7 +190,7 @@ function FormFralda({ pronto }: { pronto: () => void }) {
         {[["xixi", "💧", "Xixi"], ["coco", "💩", "Cocô"], ["ambos", "💧💩", "Os dois"]].map(([v, e, n]) => (
           <motion.button key={v} whileTap={{ scale: 0.93 }} onClick={() => { add({ t: quando(h), tipo: "fralda", dados: { tipo: v } }); toast("Fralda registrada 🧷"); pronto(); }}
             className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[26px] bg-gradient-to-br from-azul-200 to-salvia-100 text-ameixa">
-            <span className="text-3xl">{e}</span><span className="font-extrabold">{n}</span>
+            <span className="text-3xl">{comEmoji(e)}</span><span className="font-extrabold">{comEmoji(n)}</span>
           </motion.button>
         ))}
       </div>
@@ -210,7 +211,7 @@ function FormRemedio({ pronto }: { pronto: () => void }) {
       {ativos.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {ativos.map((r) => (
-            <button key={r.id} onClick={() => { setNomeR(r.nome); setDose(r.dose); }} className={cx("rounded-full border-2 px-4 py-2 text-sm font-bold", nomeR === r.nome ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>💊 {r.nome}</button>
+            <button key={r.id} onClick={() => { setNomeR(r.nome); setDose(r.dose); }} className={cx("rounded-full border-2 px-4 py-2 text-sm font-bold", nomeR === r.nome ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}><Emoji e="💊" /> {comEmoji(r.nome)}</button>
           ))}
         </div>
       )}
@@ -235,10 +236,10 @@ function FormTemp({ nasc, pronto }: { nasc: string; pronto: () => void }) {
       <div className={cx("rounded-[26px] p-6 text-center text-ameixa", febre ? "bg-gradient-to-br from-[#f9c6b8] to-rosa-100" : "bg-gradient-to-br from-salvia-200 to-azul-100")}>
         <div className="flex items-center justify-center gap-4">
           <button onClick={() => setC(+(c - 0.1).toFixed(1))} className="h-12 w-12 rounded-full bg-white/80 text-2xl font-bold">−</button>
-          <span className="font-serif text-5xl font-semibold tabular-nums">{c.toFixed(1).replace(".", ",")}°</span>
+          <span className="font-serif text-5xl font-semibold tabular-nums">{comEmoji(c.toFixed(1).replace(".", ","))}°</span>
           <button onClick={() => setC(+(c + 0.1).toFixed(1))} className="h-12 w-12 rounded-full bg-white/80 text-2xl font-bold">+</button>
         </div>
-        <p className="mt-2 text-sm font-bold">{febre ? "Febre" : c >= 37.3 ? "Temperatura um pouco alta" : "Temperatura normal"}</p>
+        <p className="mt-2 text-sm font-bold">{comEmoji(febre ? "Febre" : c >= 37.3 ? "Temperatura um pouco alta" : "Temperatura normal")}</p>
       </div>
       {febre && (
         <p className="rounded-2xl bg-manteiga-t p-4 text-sm">
@@ -260,8 +261,8 @@ function FormNota({ pronto, quem = "pediatra" }: { pronto: () => void; quem?: st
     <div className="space-y-4">
       <textarea autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} placeholder="Escreva aqui…" className={cx(inputCls, "resize-none")} />
       <button onClick={() => setPergunta(!pergunta)} className={cx("flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left", pergunta ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
-        <span className="text-2xl">🩺</span>
-        <span><span className="block font-bold">É uma dúvida para o {quem}</span><span className="text-sm text-ink-soft">Fica na lista para levar à próxima consulta.</span></span>
+        <span className="text-2xl"><Emoji e="🩺" /></span>
+        <span><span className="block font-bold">É uma dúvida para o {comEmoji(quem)}</span><span className="text-sm text-ink-soft">Fica na lista para levar à próxima consulta.</span></span>
       </button>
       <Botao className="w-full" disabled={!txt.trim()} onClick={() => { add({ texto: txt.trim(), pergunta }); ls.set("ac_ultima_nota", Date.now()); toast(pergunta ? "Dúvida guardada para a consulta 🩺" : "Anotação salva 📝"); pronto(); }}>Salvar</Botao>
     </div>

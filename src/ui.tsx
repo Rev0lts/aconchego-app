@@ -1,3 +1,4 @@
+import { comEmoji } from "./lib/emoji";
 import { createPortal } from "react-dom";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -50,23 +51,23 @@ export function Botao({
   if (href)
     return (
       <a href={href} target={alvo} rel={alvo ? "noopener" : undefined} className={cx(base, v, className)} onClick={onClick}>
-        {children}
+        {comEmoji(children)}
       </a>
     );
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={cx(base, v, className)}>
-      {children}
+      {comEmoji(children)}
     </button>
   );
 }
 
 export function Cartao({ children, className = "", tom }: { children: ReactNode; className?: string; tom?: "rosa" | "azul" | "salvia" | "manteiga" | "lilas" }) {
   const bg = tom ? { rosa: "bg-rosa-t", azul: "bg-azul-t", salvia: "bg-salvia-t", manteiga: "bg-manteiga-t", lilas: "bg-lilas-t" }[tom] : "bg-surface shadow-macia";
-  return <div className={cx("rounded-[28px] p-5", bg, className)}>{children}</div>;
+  return <div className={cx("rounded-[28px] p-5", bg, className)}>{comEmoji(children)}</div>;
 }
 
 export function Etiqueta({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={cx("inline-block text-[11px] font-extrabold uppercase tracking-[.08em] text-rosa-600 noite:text-rosa-300", className)}>{children}</span>;
+  return <span className={cx("inline-block text-[11px] font-extrabold uppercase tracking-[.08em] text-rosa-600 noite:text-rosa-300", className)}>{comEmoji(children)}</span>;
 }
 
 /** Anel de progresso. */
@@ -82,7 +83,7 @@ export function Anel({ valor, tamanho = 76, traco = 8, children, cor = "#e8909f"
           transition={{ duration: 1, ease: "easeOut" }}
         />
       </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+      <div className="absolute inset-0 grid place-items-center text-center">{comEmoji(children)}</div>
     </div>
   );
 }
@@ -94,7 +95,7 @@ export function Confete({ ativo }: { ativo: boolean }) {
     <AnimatePresence>
       {ativo && (
         <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
-          {Array.from({ length: 36 }, (_, i) => {
+          {comEmoji(Array.from({ length: 36 }, (_, i) => {
             const x = (i * 37) % 100, rot = (i * 53) % 360, delay = (i % 9) * 0.04;
             return (
               <motion.span
@@ -107,7 +108,7 @@ export function Confete({ ativo }: { ativo: boolean }) {
                 transition={{ duration: 2.2 + (i % 5) * 0.2, delay, ease: "easeIn" }}
               />
             );
-          })}
+          }))}
         </div>
       )}
     </AnimatePresence>
@@ -126,7 +127,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
   return (
     <ToastCtx.Provider value={mostrar}>
-      {children}
+      {comEmoji(children)}
       <AnimatePresence>
         {msg && (
           <motion.div
@@ -134,7 +135,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             initial={{ opacity: 0, y: 20, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: 10, x: "-50%" }}
             className="fixed bottom-[calc(108px+env(safe-area-inset-bottom))] left-1/2 z-50 whitespace-nowrap rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-fundo shadow-lg"
           >
-            {msg.t}
+            {comEmoji(msg.t)}
           </motion.div>
         )}
       </AnimatePresence>
@@ -148,13 +149,13 @@ export function Pergunta({ q, children }: { q: string; children: ReactNode }) {
   return (
     <div className="rounded-3xl border border-linha bg-surface">
       <button onClick={() => setAberto(!aberto)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-extrabold">
-        {q}
+        {comEmoji(q)}
         <motion.span animate={{ rotate: aberto ? 45 : 0 }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rosa-100 text-xl text-rosa-600">+</motion.span>
       </button>
       <AnimatePresence initial={false}>
         {aberto && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="px-6 pb-5 text-ink-soft">{children}</div>
+            <div className="px-6 pb-5 text-ink-soft">{comEmoji(children)}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -175,8 +176,8 @@ export function Folha({ aberta, fechar, titulo, children }: { aberta: boolean; f
             drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 120) fechar(); }}
           >
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-linha" />
-            {titulo && <h2 className="mb-4 text-2xl font-semibold">{titulo}</h2>}
-            {children}
+            {titulo && <h2 className="mb-4 text-2xl font-semibold">{comEmoji(titulo)}</h2>}
+            {comEmoji(children)}
           </motion.div>
         </>
       )}
@@ -188,8 +189,8 @@ export function Folha({ aberta, fechar, titulo, children }: { aberta: boolean; f
 export function Campo({ rot, children }: { rot: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-bold text-ink-soft">{rot}</span>
-      {children}
+      <span className="mb-1 block text-sm font-bold text-ink-soft">{comEmoji(rot)}</span>
+      {comEmoji(children)}
     </label>
   );
 }

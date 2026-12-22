@@ -1,3 +1,4 @@
+import { comEmoji } from "../lib/emoji";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, HeartPulse, Moon, Smile, Utensils } from "lucide-react";
@@ -42,26 +43,26 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
         {fases.map((x) => (
           <motion.button key={x.mes} data-on={x.mes === mes ? "1" : "0"} whileTap={{ scale: 0.93 }} onClick={() => setMes(x.mes)}
             className={cx("shrink-0 rounded-full border-2 px-4 py-2 text-sm font-extrabold", x.mes === mes ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
-            {x.mes === atual && "● "}{x.mes}º mês
+            {comEmoji(x.mes === atual && "● ")}{comEmoji(x.mes)}º mês
           </motion.button>
         ))}
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={mes} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="space-y-3 px-4">
           <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-lilas-200 via-rosa-100 to-azul-100 p-6 text-ameixa">
-            <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-lilas-400">{mes}º mês{mes === atual ? ` · fase atual de ${bebe.nome}` : ""}</span>
-            <h2 className="mt-1 text-[1.7rem] font-semibold leading-tight">{f.titulo}</h2>
+            <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-lilas-400">{comEmoji(mes)}º mês{comEmoji(mes === atual ? ` · fase atual de ${bebe.nome}` : "")}</span>
+            <h2 className="mt-1 text-[1.7rem] font-semibold leading-tight">{comEmoji(f.titulo)}</h2>
             <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/40" />
           </div>
           {blocos.map(({ t, v, Ic, bg, cor }) => (
             <div key={t} className={cx("flex gap-3 rounded-[24px] p-4", bg)}>
               <div className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-surface", cor)}><Ic size={20} /></div>
-              <div><p className="text-xs font-extrabold uppercase tracking-[.06em] text-ink-soft">{t}</p><p className="mt-0.5">{v}</p></div>
+              <div><p className="text-xs font-extrabold uppercase tracking-[.06em] text-ink-soft">{comEmoji(t)}</p><p className="mt-0.5">{comEmoji(v)}</p></div>
             </div>
           ))}
           <Cartao>
             <h3 className="text-lg font-semibold">Marcos esperados</h3>
-            <p className="text-sm text-ink-soft">Toque nos que você já viu {bebe.nome} fazer.</p>
+            <p className="text-sm text-ink-soft">Toque nos que você já viu {comEmoji(bebe.nome)} fazer.</p>
             <div className="mt-3 space-y-2">
               {f.marcos.map((m: string, i: number) => {
                 const k = `${mes}-${i}`, ok = !!vistos[k];
@@ -69,7 +70,7 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
                   <motion.button key={k} whileTap={{ scale: 0.98 }} onClick={() => setVistos({ ...vistos, [k]: !ok })}
                     className={cx("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left", ok ? "border-transparent bg-salvia-t" : "border-linha")}>
                     <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", ok ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{ok && <Check size={14} strokeWidth={3.5} />}</span>
-                    {m}
+                    {comEmoji(m)}
                   </motion.button>
                 );
               })}
@@ -77,9 +78,9 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
           </Cartao>
           <Cartao tom="manteiga" className="flex gap-3">
             <HeartPulse className="shrink-0 text-rosa-400" />
-            <div><p className="font-bold">Quando falar com o pediatra</p><p className="mt-1 text-sm">{f.alerta}</p></div>
+            <div><p className="font-bold">Quando falar com o pediatra</p><p className="mt-1 text-sm">{comEmoji(f.alerta)}</p></div>
           </Cartao>
-          <p className="px-2 pb-2 text-center text-xs text-ink-mute">{intro?.texto?.[1]}</p>
+          <p className="px-2 pb-2 text-center text-xs text-ink-mute">{comEmoji(intro?.texto?.[1])}</p>
         </motion.div>
       </AnimatePresence>
     </>

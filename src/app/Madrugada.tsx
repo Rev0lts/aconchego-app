@@ -1,3 +1,4 @@
+import { comEmoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
@@ -52,7 +53,7 @@ function Guia({ ctx, fechar }: { ctx: Ctx; fechar: () => void }) {
       extra: (
         <div className="mt-6 flex flex-col items-center">
           <Anel valor={1 - resta / (cfg.espera * 60)} tamanho={150} traco={10} cor="#f2b3be">
-            <span className="font-serif text-4xl font-semibold tabular-nums">{Math.floor(resta / 60)}:{String(resta % 60).padStart(2, "0")}</span>
+            <span className="font-serif text-4xl font-semibold tabular-nums">{comEmoji(Math.floor(resta / 60))}:{comEmoji(String(resta % 60).padStart(2, "0"))}</span>
           </Anel>
         </div>
       ),
@@ -84,15 +85,15 @@ function Guia({ ctx, fechar }: { ctx: Ctx; fechar: () => void }) {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={passo} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="flex flex-1 flex-col items-center justify-center text-center">
-          <div className="text-6xl">{p.emoji}</div>
-          <h2 className="mt-5 text-[1.9rem] font-semibold leading-tight">{p.titulo}</h2>
-          <p className="mt-3 max-w-sm text-lg opacity-75">{p.texto}</p>
-          {"extra" in p && p.extra}
+          <div className="text-6xl">{comEmoji(p.emoji)}</div>
+          <h2 className="mt-5 text-[1.9rem] font-semibold leading-tight">{comEmoji(p.titulo)}</h2>
+          <p className="mt-3 max-w-sm text-lg opacity-75">{comEmoji(p.texto)}</p>
+          {comEmoji("extra" in p && p.extra)}
         </motion.div>
       </AnimatePresence>
       <div className="space-y-2.5">
         {p.botoes.map((b, k) => (
-          <button key={b.t} onClick={b.f} className={cx("w-full rounded-full py-4 text-lg font-extrabold", k === 0 ? "bg-[#f2b3be] text-[#3a2531]" : "border-2 border-white/15 text-[#f6e9ec]")}>{b.t}</button>
+          <button key={b.t} onClick={b.f} className={cx("w-full rounded-full py-4 text-lg font-extrabold", k === 0 ? "bg-[#f2b3be] text-[#3a2531]" : "border-2 border-white/15 text-[#f6e9ec]")}>{comEmoji(b.t)}</button>
         ))}
       </div>
     </motion.div>

@@ -55,6 +55,9 @@ createRoot(document.getElementById("root")!).render(
           <Routes>
             <Route path="/app/*" element={<AppMae />} />
             <Route path="/obrigado" element={<Obrigado />} />
+            <Route path="/sono" element={<Landing angulo="sono" />} />
+            <Route path="/gestante" element={<Landing angulo="gestante" />} />
+            <Route path="/rotina" element={<Landing angulo="rotina" />} />
             <Route path="*" element={<Landing />} />
           </Routes>
         </Suspense>

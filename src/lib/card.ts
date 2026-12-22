@@ -1,5 +1,6 @@
 /** Cards bonitos (1080x1350, formato do feed do Instagram) para marcos e mesversários. */
 import { get } from "idb-keyval";
+import { urlEmoji } from "./emoji";
 
 export type DadosCard = {
   fotoId?: string;           // chave da foto no aparelho (sem o prefixo foto:)
@@ -56,7 +57,10 @@ export async function desenharCard(d: DadosCard): Promise<Blob> {
   if (!temFoto) {
     const gg = c.createLinearGradient(fx, fy, fx + fw, fy + fh); gg.addColorStop(0, "#fbe1e5"); gg.addColorStop(0.5, "#f1ecfc"); gg.addColorStop(1, "#e3f0f8");
     c.fillStyle = gg; c.fillRect(fx, fy, fw, fh);
-    c.font = `300px ${SANS}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(d.emoji, W / 2, fy + fh / 2);
+    const u = urlEmoji(d.emoji);
+    let ok = false;
+    if (u) { try { const im = await imagem(u); c.drawImage(im, W / 2 - 170, fy + fh / 2 - 170, 340, 340); ok = true; } catch { /* usa texto */ } }
+    if (!ok) { c.font = `300px ${SANS}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(d.emoji, W / 2, fy + fh / 2); }
   }
   if (d.grande) {
     const sombra = c.createLinearGradient(0, fy + fh - 380, 0, fy + fh); sombra.addColorStop(0, "rgba(40,20,35,0)"); sombra.addColorStop(1, "rgba(40,20,35,.6)");

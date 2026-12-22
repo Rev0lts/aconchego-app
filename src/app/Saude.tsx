@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
@@ -32,21 +33,21 @@ export default function Saude({ ctx }: { ctx: Ctx }) {
         {ctx.tem("fases") ? (
           <Link to="/app/fases" className="block">
             <Cartao tom="lilas" className="flex items-center gap-4">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface text-2xl">🌱</span>
-              <div className="flex-1"><p className="font-semibold">Desenvolvimento mês a mês</p><p className="text-sm text-ink-soft">O que esperar de {nome} agora</p></div>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface text-2xl"><Emoji e="🌱" /></span>
+              <div className="flex-1"><p className="font-semibold">Desenvolvimento mês a mês</p><p className="text-sm text-ink-soft">O que esperar de {comEmoji(nome)} agora</p></div>
               <ChevronRight className="text-ink-mute" />
             </Cartao>
           </Link>
         ) : ctx.checkout("fases") ? (
           <a href={ctx.checkout("fases")} target="_blank" rel="noopener" className="block">
             <Cartao tom="lilas" className="flex items-center gap-4">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface text-2xl">🌱</span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface text-2xl"><Emoji e="🌱" /></span>
               <div className="flex-1"><p className="font-semibold">Desenvolvimento mês a mês</p><p className="text-sm text-ink-soft">Liberar o Guia das Fases 0 a 12 meses</p></div>
               <ChevronRight className="text-ink-mute" />
             </Cartao>
           </a>
         ) : null}
-        <p className="pb-2 text-center text-xs text-ink-mute">🔒 Fotos e dados de saúde ficam guardados só neste celular.</p>
+        <p className="pb-2 text-center text-xs text-ink-mute"><Emoji e="🔒" /> Fotos e dados de saúde ficam guardados só neste celular.</p>
       </div>
     </>
   );
@@ -56,15 +57,15 @@ function Secao({ titulo, emoji, acao, children }: { titulo: string; emoji: strin
   return (
     <section>
       <div className="mb-2.5 flex items-center justify-between px-1">
-        <h2 className="flex items-center gap-2 text-xl font-semibold"><span>{emoji}</span>{titulo}</h2>
-        {acao}
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><span>{comEmoji(emoji)}</span>{comEmoji(titulo)}</h2>
+        {comEmoji(acao)}
       </div>
-      {children}
+      {comEmoji(children)}
     </section>
   );
 }
 const BotaoMais = ({ onClick, rot = "Adicionar" }: { onClick: () => void; rot?: string }) => (
-  <button onClick={onClick} className="flex items-center gap-1 rounded-full bg-rosa-t px-3 py-1.5 text-sm font-extrabold text-rosa-600 noite:text-rosa-200"><Plus size={15} /> {rot}</button>
+  <button onClick={onClick} className="flex items-center gap-1 rounded-full bg-rosa-t px-3 py-1.5 text-sm font-extrabold text-rosa-600 noite:text-rosa-200"><Plus size={15} /> {comEmoji(rot)}</button>
 );
 
 /* ---------------- Receitas e documentos ---------------- */
@@ -72,10 +73,10 @@ function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
   const url = useFoto(d.id);
   return (
     <motion.button whileTap={{ scale: 0.95 }} onClick={onClick} className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-surface-2 text-left shadow-macia">
-      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl">📄</div>}
+      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl"><Emoji e="📄" /></div>}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 pt-6 text-white">
-        <p className="truncate text-xs font-extrabold">{d.titulo}</p>
-        <p className="text-[10px] opacity-80">{new Date(d.data + "T12:00:00").toLocaleDateString("pt-BR")}</p>
+        <p className="truncate text-xs font-extrabold">{comEmoji(d.titulo)}</p>
+        <p className="text-[10px] opacity-80">{comEmoji(new Date(d.data + "T12:00:00").toLocaleDateString("pt-BR"))}</p>
       </div>
     </motion.button>
   );
@@ -100,7 +101,7 @@ export function Documentos() {
         <div className="sem-barra mb-3 flex gap-2 overflow-x-auto">
           {["todos", ...Object.keys(TIPOS_DOC)].map((t) => (
             <button key={t} onClick={() => setFiltro(t)} className={cx("shrink-0 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold", filtro === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
-              {t === "todos" ? "Todos" : TIPOS_DOC[t as Documento["tipo"]]}
+              {comEmoji(t === "todos" ? "Todos" : TIPOS_DOC[t as Documento["tipo"]])}
             </button>
           ))}
         </div>
@@ -121,7 +122,7 @@ export function Documentos() {
             <img src={novo.preview} alt="" className="max-h-64 w-full rounded-[22px] object-contain bg-surface-2" />
             <div className="flex flex-wrap gap-2">
               {(Object.keys(TIPOS_DOC) as Documento["tipo"][]).map((t) => (
-                <button key={t} onClick={() => setMeta({ ...meta, tipo: t })} className={cx("rounded-full border-2 px-3 py-1.5 text-sm font-bold", meta.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{TIPOS_DOC[t]}</button>
+                <button key={t} onClick={() => setMeta({ ...meta, tipo: t })} className={cx("rounded-full border-2 px-3 py-1.5 text-sm font-bold", meta.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(TIPOS_DOC[t])}</button>
               ))}
             </div>
             <Campo rot="Nome"><input value={meta.titulo} onChange={(e) => setMeta({ ...meta, titulo: e.target.value })} placeholder="Ex.: Receita amoxicilina" className={inputCls} /></Campo>
@@ -143,7 +144,7 @@ function VerDoc({ d, apagar }: { d: Documento; apagar: () => void }) {
   const url = useFoto(d.id);
   return (
     <div className="space-y-4">
-      <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{TIPOS_DOC[d.tipo]} · {dataBonita(d.data)}</p><h2 className="text-2xl font-semibold">{d.titulo}</h2></div>
+      <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{comEmoji(TIPOS_DOC[d.tipo])} · {comEmoji(dataBonita(d.data))}</p><h2 className="text-2xl font-semibold">{comEmoji(d.titulo)}</h2></div>
       {url && <a href={url} target="_blank" rel="noopener"><img src={url} alt={d.titulo} className="w-full rounded-[22px]" /></a>}
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Botao onClick={() => compartilharFoto(d.id, d.titulo)}><Share2 size={18} /> Enviar ou salvar</Botao>
@@ -174,12 +175,12 @@ export function Remedios({ nome }: { nome: string }) {
             return (
               <div key={r.id} className="rounded-[24px] bg-rosa-t p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div><p className="text-lg font-semibold">{r.nome}</p><p className="text-sm text-ink-soft">{r.dose} · a cada {r.intervaloH}h{r.ate ? ` · até ${new Date(r.ate + "T12:00:00").toLocaleDateString("pt-BR")}` : ""}</p></div>
+                  <div><p className="text-lg font-semibold">{comEmoji(r.nome)}</p><p className="text-sm text-ink-soft">{comEmoji(r.dose)} · a cada {comEmoji(r.intervaloH)}h{comEmoji(r.ate ? ` · até ${new Date(r.ate + "T12:00:00").toLocaleDateString("pt-BR")}` : "")}</p></div>
                   <button className="text-xs font-bold text-ink-mute underline" onClick={() => setForm(r)}>editar</button>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
                   <div className="flex-1 rounded-2xl bg-surface px-3 py-2 text-sm">
-                    {ult ? <>Última: <b>{hhmm(ult.t)}</b> · {atrasado ? <b className="text-rosa-600">próxima já passou</b> : <>próxima em <b>{dur((prox! - agora) / 6e4)}</b> ({hhmm(prox!)})</>}</> : "Nenhuma dose registrada"}
+                    {ult ? <>Última: <b>{comEmoji(hhmm(ult.t))}</b> · {atrasado ? <b className="text-rosa-600">próxima já passou</b> : <>próxima em <b>{comEmoji(dur((prox! - agora) / 6e4))}</b> ({comEmoji(hhmm(prox!))})</>}</> : "Nenhuma dose registrada"}
                   </div>
                   <Botao className="!px-4 !py-2.5 text-sm" onClick={() => { add({ t: Date.now(), tipo: "remedio", dados: { nome: r.nome, dose: r.dose } }); toast(`Dose de ${r.nome} registrada 💊`); }}>Dei agora</Botao>
                 </div>
@@ -192,7 +193,7 @@ export function Remedios({ nome }: { nome: string }) {
       <Folha aberta={!!lembrar} fechar={() => setLembrar(null)} titulo="Lembrete de todas as doses">
         {lembrar && (
           <div className="space-y-4">
-            <p className="text-ink-soft">O calendário do celular vai avisar a cada {lembrar.r.intervaloH}h{lembrar.r.ate ? `, até ${new Date(lembrar.r.ate + "T12:00:00").toLocaleDateString("pt-BR")}` : ", por 7 dias"}, mesmo com o app fechado.</p>
+            <p className="text-ink-soft">O calendário do celular vai avisar a cada {comEmoji(lembrar.r.intervaloH)}h{comEmoji(lembrar.r.ate ? `, até ${new Date(lembrar.r.ate + "T12:00:00").toLocaleDateString("pt-BR")}` : ", por 7 dias")}, mesmo com o app fechado.</p>
             <Campo rot="Primeira dose do lembrete">
               <input type="datetime-local" value={`${lembrar.primeira.getFullYear()}-${String(lembrar.primeira.getMonth() + 1).padStart(2, "0")}-${String(lembrar.primeira.getDate()).padStart(2, "0")}T${hhmm(lembrar.primeira.getTime())}`}
                 onChange={(e) => e.target.value && setLembrar({ ...lembrar, primeira: new Date(e.target.value) })} className={inputCls} />
@@ -255,13 +256,13 @@ function Crescimento() {
           <>
             <div className="grid grid-cols-3 gap-2 text-center">
               {[["Peso", ult.peso ? `${String(ult.peso).replace(".", ",")} kg` : "–"], ["Altura", ult.altura ? `${ult.altura} cm` : "–"], ["Cabeça", ult.cabeca ? `${ult.cabeca} cm` : "–"]].map(([r, v]) => (
-                <div key={r} className="rounded-2xl bg-surface p-3"><p className="font-serif text-lg font-semibold">{v}</p><p className="text-[11px] font-bold text-ink-soft">{r}</p></div>
+                <div key={r} className="rounded-2xl bg-surface p-3"><p className="font-serif text-lg font-semibold">{comEmoji(v)}</p><p className="text-[11px] font-bold text-ink-soft">{comEmoji(r)}</p></div>
               ))}
             </div>
-            {grafico}
-            <p className="mt-2 text-xs text-ink-soft">Última medida: {dataBonita(ult.data)}. A curva de crescimento oficial fica com o pediatra.</p>
+            {comEmoji(grafico)}
+            <p className="mt-2 text-xs text-ink-soft">Última medida: {comEmoji(dataBonita(ult.data))}. A curva de crescimento oficial fica com o pediatra.</p>
           </>
-        ) : <p className="text-sm text-ink-soft">Anote peso e altura de cada consulta e veja {""}a evolução num gráfico.</p>}
+        ) : <p className="text-sm text-ink-soft">Anote peso e altura de cada consulta e veja {comEmoji("")}a evolução num gráfico.</p>}
       </Cartao>
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Nova medida">
         <div className="space-y-4">
@@ -291,7 +292,7 @@ function Vacinas() {
           {lista.map((v) => (
             <div key={v.id} className="flex items-center gap-3 rounded-[20px] bg-salvia-t p-3.5">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-surface">✓</span>
-              <div className="min-w-0 flex-1"><p className="truncate font-bold">{v.nome}</p><p className="text-xs text-ink-soft">{new Date(v.data + "T12:00:00").toLocaleDateString("pt-BR")}{v.obs ? ` · ${v.obs}` : ""}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate font-bold">{comEmoji(v.nome)}</p><p className="text-xs text-ink-soft">{comEmoji(new Date(v.data + "T12:00:00").toLocaleDateString("pt-BR"))}{comEmoji(v.obs ? ` · ${v.obs}` : "")}</p></div>
               <button aria-label="Excluir" onClick={() => { if (confirm("Excluir esta vacina?")) setVs(vs.filter((x) => x.id !== v.id)); }} className="text-ink-mute"><Trash2 size={16} /></button>
             </div>
           ))}
@@ -320,8 +321,8 @@ export function BotaoResumo({ nome }: { nome: string }) {
     }} className="flex w-full items-center gap-4 rounded-[26px] bg-gradient-to-br from-azul-200 via-lilas-100 to-rosa-100 p-4 text-left text-ameixa shadow-macia">
       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/80"><FileText size={26} className="text-azul-400" /></span>
       <div className="flex-1">
-        <p className="font-serif text-lg font-semibold leading-tight">{gerando ? "Montando o resumo…" : "Resumo para o pediatra"}</p>
-        <p className="text-sm opacity-80">PDF com as últimas 2 semanas de {nome}: sono, mamadas, febres, remédios e suas dúvidas.</p>
+        <p className="font-serif text-lg font-semibold leading-tight">{comEmoji(gerando ? "Montando o resumo…" : "Resumo para o pediatra")}</p>
+        <p className="text-sm opacity-80">PDF com as últimas 2 semanas de {comEmoji(nome)}: sono, mamadas, febres, remédios e suas dúvidas.</p>
       </div>
       <ChevronRight className="opacity-50" />
     </motion.button>
@@ -350,11 +351,11 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
         <div className="flex items-center gap-3">
           <div className="relative h-14 w-14 shrink-0">
             <svg viewBox="0 0 36 36" className="h-14 w-14 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="4" /><circle cx="18" cy="18" r="15" fill="none" stroke="#8dbd9b" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(feitas / total) * 94.2} 94.2`} /></svg>
-            <span className="absolute inset-0 grid place-items-center text-sm font-extrabold">{feitas}/{total}</span>
+            <span className="absolute inset-0 grid place-items-center text-sm font-extrabold">{comEmoji(feitas)}/{comEmoji(total)}</span>
           </div>
           <div className="min-w-0 text-sm">
-            {proxima ? <><p className="font-bold">Próxima: {proxima.nome}</p><p className="text-ink-soft">{proxima.dose} · a partir de {dataSugerida(nasc, proxima.meses).toLocaleDateString("pt-BR")}</p></> : <p className="font-bold">Calendário até 4 anos completo 🎉</p>}
-            {passaram.length > 0 && <p className="mt-1 font-bold text-rosa-600 noite:text-rosa-200">{passaram.length} dose{passaram.length > 1 ? "s" : ""} com data sugerida já passada: confira a caderneta e marque aqui.</p>}
+            {proxima ? <><p className="font-bold">Próxima: {comEmoji(proxima.nome)}</p><p className="text-ink-soft">{comEmoji(proxima.dose)} · a partir de {comEmoji(dataSugerida(nasc, proxima.meses).toLocaleDateString("pt-BR"))}</p></> : <p className="font-bold">Calendário até 4 anos completo <Emoji e="🎉" /></p>}
+            {passaram.length > 0 && <p className="mt-1 font-bold text-rosa-600 noite:text-rosa-200">{comEmoji(passaram.length)} dose{comEmoji(passaram.length > 1 ? "s" : "")} com data sugerida já passada: confira a caderneta e marque aqui.</p>}
           </div>
         </div>
       </Cartao>
@@ -367,16 +368,16 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
           return (
             <div key={m} className="overflow-hidden rounded-[20px] bg-surface shadow-macia">
               <button onClick={() => setAbertos({ ...abertos, [m]: !aberto(m) })} className="flex w-full items-center gap-3 p-3.5 text-left">
-                <span className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-extrabold", ok === doses.length ? "bg-salvia-400 text-white" : "bg-surface-2")}>{ok === doses.length ? "✓" : `${ok}/${doses.length}`}</span>
-                <div className="flex-1"><p className="font-bold">{rotuloIdade(m)}</p><p className="text-xs text-ink-soft">{futuro ? "a partir de " : ""}{dia.toLocaleDateString("pt-BR")}</p></div>
+                <span className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-extrabold", ok === doses.length ? "bg-salvia-400 text-white" : "bg-surface-2")}>{comEmoji(ok === doses.length ? "✓" : `${ok}/${doses.length}`)}</span>
+                <div className="flex-1"><p className="font-bold">{comEmoji(rotuloIdade(m))}</p><p className="text-xs text-ink-soft">{comEmoji(futuro ? "a partir de " : "")}{comEmoji(dia.toLocaleDateString("pt-BR"))}</p></div>
                 <ChevronDown size={18} className={cx("text-ink-mute transition-transform", aberto(m) && "rotate-180")} />
               </button>
               {aberto(m) && (
                 <div className="space-y-1.5 px-3.5 pb-3.5">
                   {doses.map((v) => (
                     <button key={v.id} onClick={() => { setDose(v); setData(tomadas[v.id]?.data ?? (iso(dia) < hoje ? iso(dia) : hoje)); }} className="flex w-full items-center gap-3 rounded-2xl bg-surface-2 p-2.5 text-left">
-                      <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", tomadas[v.id] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{tomadas[v.id] && "✓"}</span>
-                      <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-tight">{v.nome}</p><p className="text-xs text-ink-soft">{v.dose}{tomadas[v.id] ? ` · tomada em ${new Date(tomadas[v.id].data + "T12:00:00").toLocaleDateString("pt-BR")}` : ""}</p></div>
+                      <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", tomadas[v.id] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{comEmoji(tomadas[v.id] && "✓")}</span>
+                      <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-tight">{comEmoji(v.nome)}</p><p className="text-xs text-ink-soft">{comEmoji(v.dose)}{comEmoji(tomadas[v.id] ? ` · tomada em ${new Date(tomadas[v.id].data + "T12:00:00").toLocaleDateString("pt-BR")}` : "")}</p></div>
                     </button>
                   ))}
                   {futuro && ok < doses.length && (
@@ -389,14 +390,14 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
           );
         })}
       </div>
-      <p className="mt-2 px-1 text-xs text-ink-mute">Baseado no {FONTE_VACINAS}. As datas são sugestões pela idade de {nome}: confirme sempre no posto e na caderneta. Vacinas da rede particular podem ter outro esquema.</p>
+      <p className="mt-2 px-1 text-xs text-ink-mute">Baseado no {comEmoji(FONTE_VACINAS)}. As datas são sugestões pela idade de {comEmoji(nome)}: confirme sempre no posto e na caderneta. Vacinas da rede particular podem ter outro esquema.</p>
       <Folha aberta={!!dose} fechar={() => setDose(null)} titulo={dose ? `${dose.nome}` : ""}>
         {dose && (
           <div className="space-y-4">
-            <p className="text-ink-soft">{dose.dose} · indicada com {rotuloIdade(dose.meses).toLowerCase()}</p>
-            {dose.nota && <Cartao tom="manteiga" className="text-sm">{dose.nota}</Cartao>}
+            <p className="text-ink-soft">{comEmoji(dose.dose)} · indicada com {comEmoji(rotuloIdade(dose.meses).toLowerCase())}</p>
+            {dose.nota && <Cartao tom="manteiga" className="text-sm">{comEmoji(dose.nota)}</Cartao>}
             <Campo rot="Data em que tomou"><input type="date" max={hoje} min={nasc} value={data} onChange={(e) => setData(e.target.value)} className={inputCls} /></Campo>
-            <Botao className="w-full" onClick={() => { setTomadas({ ...tomadas, [dose.id]: { data } }); setDose(null); toast("Vacina marcada 💉"); }}>{tomadas[dose.id] ? "Atualizar data" : "Marcar como tomada"}</Botao>
+            <Botao className="w-full" onClick={() => { setTomadas({ ...tomadas, [dose.id]: { data } }); setDose(null); toast("Vacina marcada 💉"); }}>{comEmoji(tomadas[dose.id] ? "Atualizar data" : "Marcar como tomada")}</Botao>
             {tomadas[dose.id] && <button className="w-full text-sm font-bold text-rosa-600" onClick={() => { const { [dose.id]: _, ...resto } = tomadas; setTomadas(resto); setDose(null); }}>Desmarcar</button>}
           </div>
         )}

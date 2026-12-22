@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { CalendarDays, ChevronRight, FileText, Lamp, Moon, Music } from "lucide-react";
@@ -126,9 +127,9 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         <div className="relative flex items-center gap-4">
           <Link to="/app/perfil"><FotoBebe tamanho={76} /></Link>
           <div className="min-w-0">
-            <p className="text-sm font-bold opacity-80">{s.txt}{mae ? `, ${mae}` : ""}</p>
-            <h1 className="truncate text-[1.7rem] font-semibold leading-tight">{bebe.nome}</h1>
-            <p className="text-sm font-bold opacity-75">{idadeTexto(bebe.nasc)}</p>
+            <p className="text-sm font-bold opacity-80">{comEmoji(s.txt)}{comEmoji(mae ? `, ${mae}` : "")}</p>
+            <h1 className="truncate text-[1.7rem] font-semibold leading-tight">{comEmoji(bebe.nome)}</h1>
+            <p className="text-sm font-bold opacity-75">{comEmoji(idadeTexto(bebe.nasc))}</p>
           </div>
         </div>
         {/* Agora */}
@@ -136,12 +137,12 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           className="relative mt-5 w-full rounded-[24px] bg-white/75 p-4 text-left text-ameixa backdrop-blur">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">{dorme ? "Dormindo agora" : ult ? "Acordado" : "Agora"}</p>
-              <p className="font-serif text-2xl font-semibold">{ult ? `há ${dur((agora - ult.t) / 6e4)}` : "Registre o primeiro sono"}</p>
-              {!dorme && proxIni && <p className="text-sm font-bold opacity-70">{agora < proxIni ? `Próxima soneca em ${dur((proxIni - agora) / 6e4)}` : agora <= proxFim! ? "Hora da soneca: comece o ritual" : "Passou da janela: hora de dormir"}</p>}
-              {dorme && <p className="text-sm font-bold opacity-70">desde {hhmm(ult!.t)} · toque quando acordar</p>}
+              <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">{comEmoji(dorme ? "Dormindo agora" : ult ? "Acordado" : "Agora")}</p>
+              <p className="font-serif text-2xl font-semibold">{comEmoji(ult ? `há ${dur((agora - ult.t) / 6e4)}` : "Registre o primeiro sono")}</p>
+              {!dorme && proxIni && <p className="text-sm font-bold opacity-70">{comEmoji(agora < proxIni ? `Próxima soneca em ${dur((proxIni - agora) / 6e4)}` : agora <= proxFim! ? "Hora da soneca: comece o ritual" : "Passou da janela: hora de dormir")}</p>}
+              {dorme && <p className="text-sm font-bold opacity-70">desde {comEmoji(hhmm(ult!.t))} · toque quando acordar</p>}
             </div>
-            <div className={cx("grid h-14 w-14 place-items-center rounded-full text-2xl", dorme ? "animate-respira bg-lilas-200" : "bg-manteiga-200")}>{dorme ? "☀️" : "🌙"}</div>
+            <div className={cx("grid h-14 w-14 place-items-center rounded-full text-2xl", dorme ? "animate-respira bg-lilas-200" : "bg-manteiga-200")}>{comEmoji(dorme ? "☀️" : "🌙")}</div>
           </div>
           {!dorme && proxIni && (
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10">
@@ -155,20 +156,20 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       <div className="grid grid-cols-5 gap-2">
         {ATALHOS.map((x) => (
           <motion.button key={x.id} whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro(x.id)} className="flex flex-col items-center gap-1 rounded-[22px] bg-surface py-3 shadow-macia">
-            <span className="text-2xl">{x.e}</span><span className="text-[11px] font-extrabold text-ink-soft">{x.n}</span>
+            <span className="text-2xl">{comEmoji(x.e)}</span><span className="text-[11px] font-extrabold text-ink-soft">{comEmoji(x.n)}</span>
           </motion.button>
         ))}
       </div>
 
       {ultMam && (
         <motion.button whileTap={{ scale: 0.98 }} onClick={() => abrirRegistro("mamada")} className="flex w-full items-center gap-3 rounded-[22px] bg-manteiga-t p-4 text-left">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">{ultMam.dados.modo === "peito" ? "🤱" : "🍼"}</span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">{comEmoji(ultMam.dados.modo === "peito" ? "🤱" : "🍼")}</span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">Última mamada</p>
-            <p className="font-bold leading-tight">{descMam}, há {dur((agora - ultMam.t) / 6e4)}</p>
-            {ultPeito && <p className="text-sm text-ink-soft">Próximo peito: <b>{ultPeito.dados.lado === "esquerdo" ? "direito ▶" : "◀ esquerdo"}</b></p>}
+            <p className="font-bold leading-tight">{comEmoji(descMam)}, há {comEmoji(dur((agora - ultMam.t) / 6e4))}</p>
+            {ultPeito && <p className="text-sm text-ink-soft">Próximo peito: <b>{comEmoji(ultPeito.dados.lado === "esquerdo" ? "direito ▶" : "◀ esquerdo")}</b></p>}
           </div>
-          <span className="text-xs font-extrabold text-ink-soft">{hhmm(ultMam.t)}</span>
+          <span className="text-xs font-extrabold text-ink-soft">{comEmoji(hhmm(ultMam.t))}</span>
         </motion.button>
       )}
 
@@ -178,8 +179,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       {nMes && (
         <Link to="/app/memorias" className="block">
           <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-4 rounded-[28px] bg-gradient-to-br from-rosa-200 via-rosa-100 to-manteiga-100 p-5 text-ameixa">
-            <span className="text-4xl">🎂</span>
-            <div className="flex-1"><p className="font-serif text-xl font-semibold leading-tight">{nMes.dif === 0 ? `Hoje ${bebe.nome} faz ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!` : nMes.dif > 0 ? `Faltam ${nMes.dif} dia${nMes.dif > 1 ? "s" : ""} para os ${nMes.n} meses` : `${bebe.nome} fez ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!`}</p><p className="text-sm opacity-80">Tire a foto e monte o card do mesversário.</p></div>
+            <span className="text-4xl"><Emoji e="🎂" /></span>
+            <div className="flex-1"><p className="font-serif text-xl font-semibold leading-tight">{comEmoji(nMes.dif === 0 ? `Hoje ${bebe.nome} faz ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!` : nMes.dif > 0 ? `Faltam ${nMes.dif} dia${nMes.dif > 1 ? "s" : ""} para os ${nMes.n} meses` : `${bebe.nome} fez ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!`)}</p><p className="text-sm opacity-80">Tire a foto e monte o card do mesversário.</p></div>
             <ChevronRight className="opacity-50" />
           </motion.div>
         </Link>
@@ -189,7 +190,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         <motion.button whileTap={{ scale: 0.98 }} onClick={async () => { try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF"); } }}
           className="flex w-full items-center gap-3 rounded-[24px] bg-azul-t p-4 text-left">
           <FileText className="shrink-0 text-azul-400" size={26} />
-          <div className="flex-1"><p className="font-bold leading-tight">{consulta.e.titulo} {consulta.k === 0 ? "hoje" : consulta.k === 1 ? "amanhã" : "depois de amanhã"}, {consulta.e.hora}</p><p className="text-sm text-ink-soft">Toque para gerar o resumo em PDF e mostrar na consulta.</p></div>
+          <div className="flex-1"><p className="font-bold leading-tight">{comEmoji(consulta.e.titulo)} {comEmoji(consulta.k === 0 ? "hoje" : consulta.k === 1 ? "amanhã" : "depois de amanhã")}, {comEmoji(consulta.e.hora)}</p><p className="text-sm text-ink-soft">Toque para gerar o resumo em PDF e mostrar na consulta.</p></div>
         </motion.button>
       )}
 
@@ -198,7 +199,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       {(h >= 19 || h < 7) && ctx.tem("sono") && (
         <motion.button whileTap={{ scale: 0.97 }} onClick={abrirMadrugada}
           className="flex w-full items-center justify-between rounded-[28px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-5 text-left text-[#fbeef1]">
-          <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Modo madrugada</p><p className="font-serif text-xl font-semibold">{bebe.nome} acordou?</p><p className="text-sm opacity-75">O app guia você, passo a passo.</p></div>
+          <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Modo madrugada</p><p className="font-serif text-xl font-semibold">{comEmoji(bebe.nome)} acordou?</p><p className="text-sm opacity-75">O app guia você, passo a passo.</p></div>
           <Moon size={30} />
         </motion.button>
       )}
@@ -213,14 +214,14 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       <div className="grid grid-cols-3 gap-2.5">
         {[["😴", sonoHoje ? dur(sonoHoje) : "–", "sono hoje", "bg-lilas-t"], ["🍼", String(mamadas), "mamadas", "bg-manteiga-t"], ["🧷", String(fraldas), "fraldas", "bg-azul-t"]].map(([e, v, r, bg]) => (
           <div key={r} className={cx("rounded-[22px] p-3 text-center", bg)}>
-            <div className="text-lg">{e}</div><div className="font-serif text-xl font-semibold leading-tight">{v}</div><div className="text-[11px] font-bold text-ink-soft">{r}</div>
+            <div className="text-lg">{comEmoji(e)}</div><div className="font-serif text-xl font-semibold leading-tight">{comEmoji(v)}</div><div className="text-[11px] font-bold text-ink-soft">{comEmoji(r)}</div>
           </div>
         ))}
       </div>
 
       {/* Linha do tempo */}
       <Cartao>
-        <h2 className="text-xl font-semibold">O dia de {bebe.nome}</h2>
+        <h2 className="text-xl font-semibold">O dia de {comEmoji(bebe.nome)}</h2>
         {itens.length ? (
           <div className="relative mt-4 space-y-2.5 pl-5">
             <div className="absolute bottom-2 left-[7px] top-2 w-0.5 rounded-full bg-linha" />
@@ -229,10 +230,10 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
               return (
                 <motion.div key={k} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: k * 0.03 }} className="relative flex items-center gap-3">
                   <span className={cx("absolute -left-5 h-3.5 w-3.5 rounded-full border-2 border-surface", it.previsto ? "bg-salvia-400" : passou ? "bg-rosa-400" : "bg-azul-400")} />
-                  <span className="w-11 shrink-0 text-sm font-extrabold tabular-nums text-ink-soft">{hhmm(it.t)}</span>
+                  <span className="w-11 shrink-0 text-sm font-extrabold tabular-nums text-ink-soft">{comEmoji(hhmm(it.t))}</span>
                   <div className={cx("flex flex-1 items-center gap-2.5 rounded-2xl px-3 py-2.5", it.cor, it.previsto && "border-2 border-dashed border-salvia-400/60", it.cor === "bg-surface" && "border border-linha")}>
-                    <span className="text-xl">{it.e}</span>
-                    <div className="min-w-0"><p className="truncate font-bold leading-tight">{it.titulo}</p>{it.sub && <p className="truncate text-xs text-ink-soft">{it.sub}</p>}</div>
+                    <span className="text-xl">{comEmoji(it.e)}</span>
+                    <div className="min-w-0"><p className="truncate font-bold leading-tight">{comEmoji(it.titulo)}</p>{it.sub && <p className="truncate text-xs text-ink-soft">{comEmoji(it.sub)}</p>}</div>
                   </div>
                 </motion.div>
               );
@@ -252,8 +253,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
             <div className="mt-3 space-y-2">
               {proximos.map(({ e, dia }, k) => (
                 <div key={k} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
-                  <span className="text-xl">{TIPOS_EVENTO[e.tipo].emoji}</span>
-                  <div className="min-w-0 flex-1"><p className="truncate font-bold">{e.titulo}</p><p className="text-xs text-ink-soft">{dataBonita(dia)} · {e.hora}</p></div>
+                  <span className="text-xl">{comEmoji(TIPOS_EVENTO[e.tipo].emoji)}</span>
+                  <div className="min-w-0 flex-1"><p className="truncate font-bold">{comEmoji(e.titulo)}</p><p className="text-xs text-ink-soft">{comEmoji(dataBonita(dia))} · {comEmoji(e.hora)}</p></div>
                 </div>
               ))}
             </div>
@@ -263,16 +264,16 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       {vacProx.length > 0 && (
         <Link to="/app/saude" className="block">
           <Cartao tom="salvia" className="flex items-center gap-3">
-            <span className="text-2xl">💉</span>
-            <div className="min-w-0 flex-1 text-sm"><p className="font-bold">Vacinas dos {vacProx[0].v.meses} meses chegando</p><p className="truncate text-ink-soft">{[...new Set(vacProx.map((x) => x.v.nome.split(" (")[0]))].join(", ")} · a partir de {vacProx[0].d.toLocaleDateString("pt-BR")}</p></div>
+            <span className="text-2xl"><Emoji e="💉" /></span>
+            <div className="min-w-0 flex-1 text-sm"><p className="font-bold">Vacinas dos {comEmoji(vacProx[0].v.meses)} meses chegando</p><p className="truncate text-ink-soft">{comEmoji([...new Set(vacProx.map((x) => x.v.nome.split(" (")[0]))].join(", "))} · a partir de {comEmoji(vacProx[0].d.toLocaleDateString("pt-BR"))}</p></div>
             <ChevronRight className="text-ink-mute" />
           </Cartao>
         </Link>
       )}
       <Link to="/app/memorias" className="block">
         <Cartao tom="rosa" className="flex items-center gap-3">
-          <span className="text-2xl">📸</span>
-          <div className="flex-1 text-sm"><p className="font-bold">Memórias de {bebe.nome}</p><p className="text-ink-soft">{marcoAgora ? `Já ${marcoAgora.frase}? Guarde o momento.` : qtdMem ? `${qtdMem} momento${qtdMem > 1 ? "s" : ""} guardado${qtdMem > 1 ? "s" : ""}` : "Mesversários, marcos e primeiras vezes"}</p></div>
+          <span className="text-2xl"><Emoji e="📸" /></span>
+          <div className="flex-1 text-sm"><p className="font-bold">Memórias de {comEmoji(bebe.nome)}</p><p className="text-ink-soft">{comEmoji(marcoAgora ? `Já ${marcoAgora.frase}? Guarde o momento.` : qtdMem ? `${qtdMem} momento${qtdMem > 1 ? "s" : ""} guardado${qtdMem > 1 ? "s" : ""}` : "Mesversários, marcos e primeiras vezes")}</p></div>
           <ChevronRight className="text-ink-mute" />
         </Cartao>
       </Link>

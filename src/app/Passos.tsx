@@ -1,3 +1,4 @@
+import { comEmoji } from "../lib/emoji";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
@@ -20,12 +21,12 @@ export function GuiaInstalar() {
   return (
     <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Colocar na tela inicial">
       <div className="space-y-4">
-        <p className="text-ink-soft">Assim o Aconchego abre como um app, funciona sem internet e{ios ? " o iPhone não apaga os seus registros e fotos." : " fica a um toque."}</p>
+        <p className="text-ink-soft">Assim o Aconchego abre como um app, funciona sem internet e{comEmoji(ios ? " o iPhone não apaga os seus registros e fotos." : " fica a um toque.")}</p>
         {instalado() ? <Cartao tom="salvia" className="font-bold">✓ Já está instalado neste celular.</Cartao> : ios ? (
           safari ? (
             <ol className="space-y-3">
               {["Toque no botão Compartilhar do Safari (o quadrado com a seta para cima), na barra de baixo.", "Role e toque em “Adicionar à Tela de Início”.", "Toque em “Adicionar”. Depois, abra o Aconchego pelo ícone novo."].map((t, i) => (
-                <li key={i} className="flex gap-3 rounded-2xl bg-surface-2 p-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rosa-400 font-extrabold text-white">{i + 1}</span><span>{t}</span></li>
+                <li key={i} className="flex gap-3 rounded-2xl bg-surface-2 p-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rosa-400 font-extrabold text-white">{comEmoji(i + 1)}</span><span>{comEmoji(t)}</span></li>
               ))}
             </ol>
           ) : <Cartao tom="manteiga">No iPhone, a instalação só funciona pelo <b>Safari</b>. Copie o link do app e abra no Safari.</Cartao>
@@ -34,7 +35,7 @@ export function GuiaInstalar() {
         ) : (
           <ol className="space-y-3">
             {["No Chrome, toque nos três pontinhos ⋮ no canto de cima.", "Toque em “Instalar app” ou “Adicionar à tela inicial”.", "Confirme. O ícone do Aconchego aparece junto dos seus apps."].map((t, i) => (
-              <li key={i} className="flex gap-3 rounded-2xl bg-surface-2 p-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rosa-400 font-extrabold text-white">{i + 1}</span><span>{t}</span></li>
+              <li key={i} className="flex gap-3 rounded-2xl bg-surface-2 p-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rosa-400 font-extrabold text-white">{comEmoji(i + 1)}</span><span>{comEmoji(t)}</span></li>
             ))}
           </ol>
         )}
@@ -56,11 +57,11 @@ export function CartaoBackup() {
         <div>
           <p className="font-bold">Cópia de segurança</p>
           <p className="text-sm text-ink-soft">Seus registros e fotos ficam só neste celular. Salve uma cópia no Google Drive, no e-mail ou no WhatsApp para não perder nada se trocar de aparelho.</p>
-          <p className="mt-1 text-xs font-bold text-ink-mute">{ult ? `Última cópia: ${new Date(ult).toLocaleDateString("pt-BR")}` : "Nenhuma cópia feita ainda"}</p>
+          <p className="mt-1 text-xs font-bold text-ink-mute">{comEmoji(ult ? `Última cópia: ${new Date(ult).toLocaleDateString("pt-BR")}` : "Nenhuma cópia feita ainda")}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Botao disabled={ocupado} onClick={async () => { setOcupado(true); try { const r = await salvarBackup(); if (r !== "cancelado") toast("Cópia pronta 💾"); } catch { toast("Não deu para gerar a cópia"); } finally { setOcupado(false); } }}>{ocupado ? "Gerando…" : "Fazer cópia"}</Botao>
+        <Botao disabled={ocupado} onClick={async () => { setOcupado(true); try { const r = await salvarBackup(); if (r !== "cancelado") toast("Cópia pronta 💾"); } catch { toast("Não deu para gerar a cópia"); } finally { setOcupado(false); } }}>{comEmoji(ocupado ? "Gerando…" : "Fazer cópia")}</Botao>
         <Botao variante="contorno" onClick={() => arq.current?.click()}><Download size={18} /> Restaurar</Botao>
       </div>
       <input ref={arq} type="file" accept="application/json,.json" className="hidden" onChange={async (e) => {
@@ -83,7 +84,7 @@ export function LembreteBackup() {
   return (
     <Cartao tom="azul" className="flex items-center gap-3">
       <CloudUpload className="shrink-0 text-azul-400" />
-      <p className="flex-1 text-sm"><b>{ult ? `Faz ${Math.floor(dias)} dias da última cópia.` : "Você ainda não fez uma cópia."}</b> Salve para não perder fotos e registros.</p>
+      <p className="flex-1 text-sm"><b>{comEmoji(ult ? `Faz ${Math.floor(dias)} dias da última cópia.` : "Você ainda não fez uma cópia.")}</b> Salve para não perder fotos e registros.</p>
       <div className="flex flex-col items-end gap-1">
         <button onClick={() => salvarBackup()} className="rounded-full bg-surface px-3 py-1.5 text-xs font-extrabold">Salvar</button>
         <button onClick={() => setAdiado(Date.now())} className="text-[11px] font-bold text-ink-mute">depois</button>
@@ -132,14 +133,14 @@ export function PrimeirosPassos({ ctx }: { ctx: Ctx }) {
   return (
     <motion.div layout className="relative rounded-[28px] bg-gradient-to-br from-lilas-100 to-rosa-100 p-5 text-ameixa">
       <button aria-label="Esconder" onClick={() => setOk(true)} className="absolute right-4 top-4 opacity-50"><X size={18} /></button>
-      <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Primeiros passos · {feitos} de {passos.length}</p>
+      <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Primeiros passos · {comEmoji(feitos)} de {comEmoji(passos.length)}</p>
       <h3 className="text-xl font-semibold">Deixe o Aconchego pronto</h3>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/70"><motion.div className="h-full rounded-full bg-rosa-400" animate={{ width: `${(feitos / passos.length) * 100}%` }} /></div>
       <div className="mt-3 space-y-1.5">
         {passos.map((p) => (
           <button key={p.t} disabled={p.f} onClick={p.acao} className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-bold", p.f ? "opacity-55" : "bg-white/80")}>
             <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", p.f ? "border-salvia-400 bg-salvia-400 text-white" : "border-rosa-300")}>{p.f && <Check size={13} strokeWidth={3.5} />}</span>
-            <span className={cx("flex-1", p.f && "line-through")}>{p.t}</span>
+            <span className={cx("flex-1", p.f && "line-through")}>{comEmoji(p.t)}</span>
             {!p.f && <ChevronRight size={16} className="opacity-50" />}
           </button>
         ))}

@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { BellRing, CalendarPlus, Check, ChevronLeft, ChevronRight, MapPin, Plus, Share2, Trash2 } from "lucide-react";
@@ -23,7 +24,7 @@ export default function Agenda({ ctx }: { ctx: Ctx }) {
           {ABAS.map((a) => (
             <button key={a} onClick={() => setAba(a)} className="relative flex-1 rounded-full py-2.5 text-sm font-extrabold">
               {aba === a && <motion.span layoutId="aba-agenda" className="absolute inset-0 rounded-full bg-surface shadow-macia" />}
-              <span className={cx("relative", aba === a ? "text-ink" : "text-ink-mute")}>{a}</span>
+              <span className={cx("relative", aba === a ? "text-ink" : "text-ink-mute")}>{comEmoji(a)}</span>
             </button>
           ))}
         </div>
@@ -61,17 +62,17 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
       <Cartao className="!p-4">
         <div className="mb-3 flex items-center justify-between">
           <button aria-label="Mês anterior" onClick={() => { const d = new Date(mes); d.setMonth(d.getMonth() - 1); setMes(d); }} className="grid h-9 w-9 place-items-center rounded-full bg-surface-2"><ChevronLeft size={18} /></button>
-          <p className="font-serif text-lg font-semibold capitalize">{MESES[mes.getMonth()]} {mes.getFullYear()}</p>
+          <p className="font-serif text-lg font-semibold capitalize">{comEmoji(MESES[mes.getMonth()])} {comEmoji(mes.getFullYear())}</p>
           <button aria-label="Próximo mês" onClick={() => { const d = new Date(mes); d.setMonth(d.getMonth() + 1); setMes(d); }} className="grid h-9 w-9 place-items-center rounded-full bg-surface-2"><ChevronRight size={18} /></button>
         </div>
-        <div className="grid grid-cols-7 text-center text-[11px] font-extrabold uppercase text-ink-mute">{DIAS_SEM.map((d) => <span key={d}>{d}</span>)}</div>
+        <div className="grid grid-cols-7 text-center text-[11px] font-extrabold uppercase text-ink-mute">{DIAS_SEM.map((d) => <span key={d}>{comEmoji(d)}</span>)}</div>
         <div className="mt-1 grid grid-cols-7 gap-y-1">
           {celulas.map((d) => {
             const iso = isoDe(d), fora = d.getMonth() !== mes.getMonth(), sel = iso === dia, hoje = iso === hojeISO();
             const tipos = [...new Set(eventos.filter((e) => e.repetir !== "diario" && ocorreEm(e, iso)).map((e) => e.tipo))].slice(0, 3);
             return (
               <button key={iso} onClick={() => setDia(iso)} className="flex flex-col items-center py-1">
-                <span className={cx("grid h-9 w-9 place-items-center rounded-full text-sm font-bold transition-colors", sel ? "bg-rosa-400 text-white" : hoje ? "bg-rosa-t text-ink" : fora ? "text-ink-mute/50" : "")}>{d.getDate()}</span>
+                <span className={cx("grid h-9 w-9 place-items-center rounded-full text-sm font-bold transition-colors", sel ? "bg-rosa-400 text-white" : hoje ? "bg-rosa-t text-ink" : fora ? "text-ink-mute/50" : "")}>{comEmoji(d.getDate())}</span>
                 <span className="mt-0.5 flex h-1.5 gap-0.5">
                   {tipos.map((t) => <span key={t} className={cx("h-1.5 w-1.5 rounded-full", { consulta: "bg-azul-400", vacina: "bg-salvia-400", exame: "bg-lilas-400", remedio: "bg-rosa-400", outro: "bg-manteiga-400" }[t])} />)}
                 </span>
@@ -82,17 +83,17 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
       </Cartao>
 
       <div className="flex items-center justify-between px-1">
-        <h3 className="text-lg font-semibold">{dataBonita(dia)}</h3>
+        <h3 className="text-lg font-semibold">{comEmoji(dataBonita(dia))}</h3>
         <Botao className="!px-4 !py-2 text-sm" onClick={() => setForm(novo())}><Plus size={16} /> Novo</Botao>
       </div>
       {doDia.length ? (
         <div className="space-y-2.5">
           {doDia.map((e) => (
             <motion.button key={e.id} layout whileTap={{ scale: 0.98 }} onClick={() => setDetalhe(e)} className={cx("flex w-full items-center gap-3 rounded-[22px] p-4 text-left", TIPOS_EVENTO[e.tipo].cor, e.feito && "opacity-60")}>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">{TIPOS_EVENTO[e.tipo].emoji}</span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-2xl">{comEmoji(TIPOS_EVENTO[e.tipo].emoji)}</span>
               <div className="min-w-0 flex-1">
-                <p className={cx("truncate font-bold", e.feito && "line-through")}>{e.titulo}</p>
-                <p className="truncate text-sm text-ink-soft">{e.hora}{e.local ? ` · ${e.local}` : ""}{e.repetir && e.repetir !== "nao" ? ` · ${{ diario: "todo dia", semanal: "toda semana", mensal: "todo mês" }[e.repetir]}` : ""}</p>
+                <p className={cx("truncate font-bold", e.feito && "line-through")}>{comEmoji(e.titulo)}</p>
+                <p className="truncate text-sm text-ink-soft">{comEmoji(e.hora)}{comEmoji(e.local ? ` · ${e.local}` : "")}{comEmoji(e.repetir && e.repetir !== "nao" ? ` · ${{ diario: "todo dia", semanal: "toda semana", mensal: "todo mês" }[e.repetir]}` : "")}</p>
               </div>
               {e.lembrete > 0 && <BellRing size={16} className="text-ink-mute" />}
             </motion.button>
@@ -100,7 +101,7 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
         </div>
       ) : (
         <div className="rounded-[26px] border-2 border-dashed border-linha p-6 text-center text-ink-soft">
-          <p className="text-3xl">🗓️</p>
+          <p className="text-3xl"><Emoji e="🗓️" /></p>
           <p className="mt-1">Nada marcado neste dia.</p>
           <button onClick={() => setForm(novo())} className="mt-2 font-bold text-rosa-600 underline">Adicionar consulta, vacina ou lembrete</button>
         </div>
@@ -111,24 +112,24 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
         {detalhe && (
           <div className="space-y-4">
             <div className={cx("flex items-center gap-4 rounded-[26px] p-5", TIPOS_EVENTO[detalhe.tipo].cor)}>
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-surface text-3xl">{TIPOS_EVENTO[detalhe.tipo].emoji}</span>
-              <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{TIPOS_EVENTO[detalhe.tipo].nome}</p><p className="text-xl font-semibold leading-tight">{detalhe.titulo}</p></div>
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-surface text-3xl">{comEmoji(TIPOS_EVENTO[detalhe.tipo].emoji)}</span>
+              <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{comEmoji(TIPOS_EVENTO[detalhe.tipo].nome)}</p><p className="text-xl font-semibold leading-tight">{comEmoji(detalhe.titulo)}</p></div>
             </div>
             <div className="space-y-1.5 px-1 text-sm">
-              <p>📅 {dataBonita(detalhe.data)} às {detalhe.hora}</p>
-              {detalhe.local && <p className="flex items-center gap-1.5"><MapPin size={14} /> {detalhe.local}</p>}
-              {detalhe.notas && <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3">{detalhe.notas}</p>}
+              <p><Emoji e="📅" /> {comEmoji(dataBonita(detalhe.data))} às {comEmoji(detalhe.hora)}</p>
+              {detalhe.local && <p className="flex items-center gap-1.5"><MapPin size={14} /> {comEmoji(detalhe.local)}</p>}
+              {detalhe.notas && <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3">{comEmoji(detalhe.notas)}</p>}
             </div>
             <div className="rounded-[24px] bg-lilas-t p-4">
-              <p className="font-bold">⏰ Receber o lembrete no celular</p>
-              <p className="mt-1 text-sm text-ink-soft">Adicione ao calendário do seu celular e ele avisa {detalhe.lembrete ? `${detalhe.lembrete >= 1440 ? `${detalhe.lembrete / 1440} dia antes` : `${detalhe.lembrete >= 60 ? `${detalhe.lembrete / 60}h` : `${detalhe.lembrete} min`} antes`}` : "na hora"}, mesmo com o app fechado.</p>
+              <p className="font-bold"><Emoji e="⏰" /> Receber o lembrete no celular</p>
+              <p className="mt-1 text-sm text-ink-soft">Adicione ao calendário do seu celular e ele avisa {comEmoji(detalhe.lembrete ? `${detalhe.lembrete >= 1440 ? `${detalhe.lembrete / 1440} dia antes` : `${detalhe.lembrete >= 60 ? `${detalhe.lembrete / 60}h` : `${detalhe.lembrete} min`} antes`}` : "na hora")}, mesmo com o app fechado.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Botao variante="claro" className="!py-3 text-sm" onClick={() => baixarICS(detalhe, nome)}><CalendarPlus size={16} /> iPhone / outros</Botao>
                 <Botao variante="claro" className="!py-3 text-sm" href={linkGoogle(detalhe, nome)} alvo="_blank">Google Agenda</Botao>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { const e = { ...detalhe, feito: !detalhe.feito }; salvar(e); setDetalhe(e); }}><Check size={16} /> {detalhe.feito ? "Desfazer" : "Feito"}</Botao>
+              <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { const e = { ...detalhe, feito: !detalhe.feito }; salvar(e); setDetalhe(e); }}><Check size={16} /> {comEmoji(detalhe.feito ? "Desfazer" : "Feito")}</Botao>
               <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { setForm(detalhe); setDetalhe(null); }}>Editar</Botao>
               <Botao variante="contorno" className="!px-2 !py-3 text-sm text-rosa-600" onClick={() => { if (confirm("Excluir este compromisso?")) { remover(detalhe.id); setDetalhe(null); } }}><Trash2 size={16} /></Botao>
             </div>
@@ -152,7 +153,7 @@ function FormEvento({ ev, fechar, salvar, gest = false }: { ev: Evento | null; f
             {(Object.keys(TIPOS_EVENTO) as TipoEvento[]).map((t) => (
               <button key={t} onClick={() => up({ tipo: t, repetir: t === "remedio" ? "diario" : e.repetir })}
                 className={cx("flex flex-col items-center gap-1 rounded-2xl border-2 py-2.5", e.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
-                <span className="text-2xl">{TIPOS_EVENTO[t].emoji}</span><span className="text-[10px] font-extrabold">{TIPOS_EVENTO[t].nome}</span>
+                <span className="text-2xl">{comEmoji(TIPOS_EVENTO[t].emoji)}</span><span className="text-[10px] font-extrabold">{comEmoji(TIPOS_EVENTO[t].nome)}</span>
               </button>
             ))}
           </div>
@@ -198,8 +199,8 @@ function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; n
     <div className="space-y-4">
       {pergunta && (
         <Cartao tom="rosa" className="text-sm">
-          <p className="font-bold">🩺 Anote as dúvidas assim que surgirem</p>
-          <p className="mt-1 text-ink-soft">Na consulta, a gente sempre esquece alguma. Aqui elas ficam guardadas, e você marca as que o {quem} já respondeu.</p>
+          <p className="font-bold"><Emoji e="🩺" /> Anote as dúvidas assim que surgirem</p>
+          <p className="mt-1 text-ink-soft">Na consulta, a gente sempre esquece alguma. Aqui elas ficam guardadas, e você marca as que o {comEmoji(quem)} já respondeu.</p>
         </Cartao>
       )}
       <div className="flex gap-2">
@@ -207,7 +208,7 @@ function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; n
           onKeyDown={(e) => { if (e.key === "Enter" && txt.trim()) { add({ texto: txt.trim(), pergunta }); setTxt(""); } }} className={inputCls} />
         <Botao className="!px-4" disabled={!txt.trim()} onClick={() => { add({ texto: txt.trim(), pergunta }); setTxt(""); toast(pergunta ? "Dúvida guardada 🩺" : "Anotação salva 📝"); }}><Plus size={20} /></Botao>
       </div>
-      {pergunta && abertas.length > 0 && <Botao variante="claro" className="w-full" onClick={levar}><Share2 size={18} /> Enviar a lista ({abertas.length})</Botao>}
+      {pergunta && abertas.length > 0 && <Botao variante="claro" className="w-full" onClick={levar}><Share2 size={18} /> Enviar a lista ({comEmoji(abertas.length)})</Botao>}
       {pergunta && quem === "pediatra" && <BotaoResumo nome={nomeBebe ?? "bebê"} />}
       <div className="space-y-2.5">
         <AnimatePresence initial={false}>
@@ -221,14 +222,14 @@ function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; n
                 </button>
               )}
               <div className="min-w-0 flex-1">
-                <p className={cx("whitespace-pre-wrap", n.resolvida && "text-ink-mute line-through")}>{n.texto}</p>
-                <p className="mt-1 text-xs text-ink-mute">{new Date(n.t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })} · {new Date(n.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+                <p className={cx("whitespace-pre-wrap", n.resolvida && "text-ink-mute line-through")}>{comEmoji(n.texto)}</p>
+                <p className="mt-1 text-xs text-ink-mute">{comEmoji(new Date(n.t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }))} · {comEmoji(new Date(n.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }))}</p>
               </div>
               <button aria-label="Excluir" onClick={() => { if (confirm("Excluir?")) remover(n.id); }} className="text-ink-mute"><Trash2 size={16} /></button>
             </motion.div>
           ))}
         </AnimatePresence>
-        {!lista.length && <p className="py-6 text-center text-ink-mute">{pergunta ? "Nenhuma dúvida anotada ainda." : "Nenhuma anotação ainda."}</p>}
+        {!lista.length && <p className="py-6 text-center text-ink-mute">{comEmoji(pergunta ? "Nenhuma dúvida anotada ainda." : "Nenhuma anotação ainda.")}</p>}
       </div>
     </div>
   );

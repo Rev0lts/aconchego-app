@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Mail } from "lucide-react";
@@ -56,7 +57,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
         </div>
         <CeuIlustrado />
         <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-[2rem] font-semibold leading-tight">
-          Bem-vinda, mamãe 💗
+          Bem-vinda, mamãe <Emoji e="💗" />
         </motion.h1>
         <p className="mb-6 mt-2 text-ink-soft">Digite o e-mail que você usou na compra para entrar no seu cantinho.</p>
         <form onSubmit={enviar} className="space-y-3">
@@ -67,8 +68,8 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
               placeholder="seuemail@exemplo.com" className="w-full bg-transparent py-4 text-lg outline-none placeholder:text-ink-mute"
             />
           </label>
-          <Botao type="submit" disabled={carregando} className="w-full text-lg">{carregando ? "Entrando…" : "Entrar"}</Botao>
-          {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-rosa-50 p-3 text-sm text-rosa-600">{erro}</motion.p>}
+          <Botao type="submit" disabled={carregando} className="w-full text-lg">{comEmoji(carregando ? "Entrando…" : "Entrar")}</Botao>
+          {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-rosa-50 p-3 text-sm text-rosa-600">{comEmoji(erro)}</motion.p>}
         </form>
         <p className="mt-8 text-sm text-ink-mute">Acabou de comprar? O acesso é liberado em até 2 minutos depois da aprovação do pagamento. No Pix, costuma ser na hora.</p>
       </div>

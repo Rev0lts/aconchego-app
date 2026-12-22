@@ -1,3 +1,4 @@
+import { comEmoji } from "../lib/emoji";
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
@@ -146,13 +147,13 @@ function Navegacao({ gestante }: { gestante: boolean }) {
           </div>
         ) : (
           <NavLink key={a.to} to={a.to} end={"end" in a ? a.end : false} className="relative flex-1">
-            {({ isActive }) => (
+            {comEmoji(({ isActive }) => (
               <div className={cx("relative z-10 flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold transition-colors", isActive ? "text-btn-ink noite:text-rosa-200" : "text-ink-mute")}>
                 {isActive && <motion.div layoutId="aba" className="absolute inset-0 -z-10 rounded-[22px] bg-rosa-t" transition={{ type: "spring", bounce: 0.25, duration: 0.5 }} />}
                 <a.Ic size={22} strokeWidth={isActive ? 2.4 : 2} />
-                {a.rot}
+                {comEmoji(a.rot)}
               </div>
-            )}
+            ))}
           </NavLink>
         ))}
       </div>
@@ -165,7 +166,7 @@ function Carregando({ erro }: { erro: boolean }) {
     <div className="grid min-h-dvh place-items-center bg-fundo p-8 text-center">
       <div>
         <motion.img src="/icon-192.png" className="mx-auto h-20 w-20 rounded-[30%]" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 2 }} />
-        <p className="mt-4 text-ink-soft">{erro ? "Sem conexão. Conecte-se à internet na primeira vez que abrir o app." : "Preparando seu cantinho…"}</p>
+        <p className="mt-4 text-ink-soft">{comEmoji(erro ? "Sem conexão. Conecte-se à internet na primeira vez que abrir o app." : "Preparando seu cantinho…")}</p>
       </div>
     </div>
   );

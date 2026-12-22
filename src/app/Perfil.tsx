@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useRef, useState } from "react";
 import { Camera, ChevronRight, LogOut, Moon, Smartphone, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -14,7 +15,7 @@ export function FotoBebe({ tamanho = 64, className = "" }: { tamanho?: number; c
   const url = useFoto("bebe");
   return (
     <div className={cx("grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/80 ring-4 ring-white/70", className)} style={{ width: tamanho, height: tamanho }}>
-      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <span style={{ fontSize: tamanho * 0.5 }}>👶</span>}
+      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <span style={{ fontSize: tamanho * 0.5 }}><Emoji e="👶" /></span>}
     </div>
   );
 }
@@ -39,7 +40,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
             const f = e.target.files?.[0]; if (!f) return;
             await salvarFoto("bebe", await comprimir(f, 800)); avisarFoto("bebe"); toast("Foto atualizada 💗");
           }} />
-          <p className="mt-3 text-sm text-ink-soft">{bebe ? (gest ? gestacao(bebe.nasc).texto : idadeTexto(bebe.nasc)) : ""}</p>
+          <p className="mt-3 text-sm text-ink-soft">{comEmoji(bebe ? (gest ? gestacao(bebe.nasc).texto : idadeTexto(bebe.nasc)) : "")}</p>
         </Cartao>
         <Cartao className="space-y-3">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder={gest ? "Ainda sem nome? Tudo bem" : ""} className={inputCls} /></Campo>
@@ -48,7 +49,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
         </Cartao>
         {!gest && (
           <Link to="/app/memorias" className="block">
-            <Cartao tom="rosa" className="flex items-center gap-3"><span className="text-2xl">📸</span><p className="flex-1 font-bold">Memórias, marcos e mesversários</p><ChevronRight className="text-ink-mute" /></Cartao>
+            <Cartao tom="rosa" className="flex items-center gap-3"><span className="text-2xl"><Emoji e="📸" /></span><p className="flex-1 font-bold">Memórias, marcos e mesversários</p><ChevronRight className="text-ink-mute" /></Cartao>
           </Link>
         )}
         <AvisoIphone />
@@ -56,7 +57,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
         <Cartao className="space-y-2">
           <button onClick={abrirInstalar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold"><Smartphone size={20} /> Colocar na tela inicial</button>
           <button onClick={tema.alternar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold">
-            {tema.noite ? <Sun size={20} /> : <Moon size={20} />} {tema.noite ? "Usar modo dia" : "Usar modo noite"}
+            {tema.noite ? <Sun size={20} /> : <Moon size={20} />} {comEmoji(tema.noite ? "Usar modo dia" : "Usar modo noite")}
             <span className="ml-auto text-xs font-semibold text-ink-mute">o app escurece sozinho das 20h às 6h</span>
           </button>
           <button onClick={() => { ["ac_token", "ac_cache"].forEach((k) => ls.del(k)); location.href = "/app"; }} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold text-rosa-600">
@@ -64,10 +65,10 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
           </button>
         </Cartao>
         <Cartao tom="salvia" className="text-sm">
-          <p className="font-bold">🔒 Seus dados ficam no seu celular</p>
+          <p className="font-bold"><Emoji e="🔒" /> Seus dados ficam no seu celular</p>
           <p className="mt-1 text-ink-soft">Registros, agenda, anotações e fotos de receitas ficam guardados só neste aparelho. Ninguém mais tem acesso, nem a gente.</p>
         </Cartao>
-        <p className="pb-4 text-center text-xs text-ink-mute">Conta: {ctx.sessao.nome}</p>
+        <p className="pb-4 text-center text-xs text-ink-mute">Conta: {comEmoji(ctx.sessao.nome)}</p>
       </div>
     </>
   );

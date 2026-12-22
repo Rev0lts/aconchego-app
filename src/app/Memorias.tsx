@@ -1,3 +1,4 @@
+import { comEmoji } from "../lib/emoji";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Camera, Check, Lock, Plus, Share2, Trash2 } from "lucide-react";
@@ -73,14 +74,14 @@ export default function Memorias({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <Cabecalho etiqueta="Memórias" titulo={`As memórias de ${bebe.nome}`}>
-        <p className="mt-1 text-sm text-ink-soft">{feitos} momento{feitos === 1 ? "" : "s"} guardado{feitos === 1 ? "" : "s"}. Cada um vira um card bonito para compartilhar.</p>
+        <p className="mt-1 text-sm text-ink-soft">{comEmoji(feitos)} momento{comEmoji(feitos === 1 ? "" : "s")} guardado{comEmoji(feitos === 1 ? "" : "s")}. Cada um vira um card bonito para compartilhar.</p>
       </Cabecalho>
       <div className="px-4">
         <div className="mb-4 flex rounded-full bg-surface-2 p-1">
           {ABAS.map((a) => (
             <button key={a} onClick={() => setAba(a)} className="relative flex-1 rounded-full py-2.5 text-sm font-extrabold">
               {aba === a && <motion.span layoutId="aba-mem" className="absolute inset-0 rounded-full bg-surface shadow-macia" />}
-              <span className={cx("relative", aba === a ? "text-ink" : "text-ink-mute")}>{a}</span>
+              <span className={cx("relative", aba === a ? "text-ink" : "text-ink-mute")}>{comEmoji(a)}</span>
             </button>
           ))}
         </div>
@@ -94,8 +95,8 @@ export default function Memorias({ ctx }: { ctx: Ctx }) {
                   className={cx("relative aspect-square overflow-hidden rounded-[22px] text-left", liberado ? "bg-gradient-to-br from-rosa-100 to-lilas-100 shadow-macia" : "bg-surface-2 opacity-60")}>
                   {reg?.foto && <MiniFoto id={`mes-${n}`} />}
                   <div className={cx("absolute inset-0 flex flex-col justify-end p-3", reg?.foto ? "bg-gradient-to-t from-black/60 to-transparent text-white" : "text-ameixa")}>
-                    <p className="font-serif text-3xl font-semibold leading-none">{n}</p>
-                    <p className="text-xs font-bold">{n === 1 ? "mês" : "meses"}</p>
+                    <p className="font-serif text-3xl font-semibold leading-none">{comEmoji(n)}</p>
+                    <p className="text-xs font-bold">{comEmoji(n === 1 ? "mês" : "meses")}</p>
                   </div>
                   {!liberado && <Lock size={14} className="absolute right-3 top-3 text-ink-mute" />}
                   {liberado && !reg?.foto && <Camera size={16} className="absolute right-3 top-3 text-rosa-600" />}
@@ -116,8 +117,8 @@ export default function Memorias({ ctx }: { ctx: Ctx }) {
                     {r?.foto ? <MiniFoto id={m.id} /> : m.emoji}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold leading-tight">{m.titulo}</p>
-                    <p className="text-xs text-ink-soft">{r ? `${dataLonga(r.data)} · ${idadeEm(bebe.nasc, r.data)}` : m.faixa ?? "Toque para guardar"}</p>
+                    <p className="font-bold leading-tight">{comEmoji(m.titulo)}</p>
+                    <p className="text-xs text-ink-soft">{comEmoji(r ? `${dataLonga(r.data)} · ${idadeEm(bebe.nasc, r.data)}` : m.faixa ?? "Toque para guardar")}</p>
                   </div>
                   {r ? <span className="grid h-7 w-7 place-items-center rounded-full bg-salvia-400 text-white"><Check size={15} strokeWidth={3} /></span> : <Plus size={18} className="text-ink-mute" />}
                 </motion.button>
@@ -199,13 +200,13 @@ function Detalhe({ ctx, alvo, fechar }: { ctx: Ctx; alvo: { tipo: "marco" | "mes
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-rosa-t text-2xl">{alvo.tipo === "mes" ? "🎂" : alvo.m!.emoji}</span>
-        <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{alvo.tipo === "mes" ? "Mesversário" : r ? "Guardado" : "Novo momento"}</p><h2 className="text-2xl font-semibold leading-tight">{titulo}</h2></div>
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-rosa-t text-2xl">{comEmoji(alvo.tipo === "mes" ? "🎂" : alvo.m!.emoji)}</span>
+        <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{comEmoji(alvo.tipo === "mes" ? "Mesversário" : r ? "Guardado" : "Novo momento")}</p><h2 className="text-2xl font-semibold leading-tight">{comEmoji(titulo)}</h2></div>
       </div>
 
       {r && (
         <div className="overflow-hidden rounded-[24px] bg-surface-2">
-          {preview ? <img src={preview} alt="Card" className="w-full" /> : <div className="grid aspect-[4/5] place-items-center text-sm text-ink-soft">{gerando ? "Montando o card…" : ""}</div>}
+          {preview ? <img src={preview} alt="Card" className="w-full" /> : <div className="grid aspect-[4/5] place-items-center text-sm text-ink-soft">{comEmoji(gerando ? "Montando o card…" : "")}</div>}
         </div>
       )}
 
@@ -217,8 +218,8 @@ function Detalhe({ ctx, alvo, fechar }: { ctx: Ctx; alvo: { tipo: "marco" | "mes
       <Campo rot="Uma frase para lembrar (opcional)"><input value={nota} onChange={(e) => setNota(e.target.value)} placeholder={alvo.tipo === "mes" ? "Ex.: Já dá risada com o cachorro" : "Ex.: Foi no colo da vovó"} className={inputCls} /></Campo>
 
       <div className="grid grid-cols-2 gap-2">
-        <Botao variante="claro" onClick={() => arq.current?.click()}><Camera size={18} /> {r?.foto ? "Trocar foto" : "Pôr foto"}</Botao>
-        <Botao variante={r ? "contorno" : "rosa"} onClick={() => { salvar(); toast(r ? "Atualizado 💗" : "Momento guardado 💗"); }}>{r ? "Atualizar" : "Guardar"}</Botao>
+        <Botao variante="claro" onClick={() => arq.current?.click()}><Camera size={18} /> {comEmoji(r?.foto ? "Trocar foto" : "Pôr foto")}</Botao>
+        <Botao variante={r ? "contorno" : "rosa"} onClick={() => { salvar(); toast(r ? "Atualizado 💗" : "Momento guardado 💗"); }}>{comEmoji(r ? "Atualizar" : "Guardar")}</Botao>
       </div>
       {r && blob && <Botao className="w-full text-lg" onClick={() => compartilharCard(blob, `${bebe.nome} ${titulo}`)}><Share2 size={20} /> Compartilhar card</Botao>}
       {r && (

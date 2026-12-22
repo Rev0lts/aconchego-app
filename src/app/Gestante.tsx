@@ -1,3 +1,4 @@
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
@@ -57,9 +58,9 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
       <section className="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 p-5 pb-6 text-ameixa">
         <Lua className="absolute right-5 top-4 h-11 w-11 opacity-80" />
         <Nuvem className="absolute -bottom-3 -left-4 w-40 opacity-80" />
-        <p className="relative text-sm font-bold opacity-80">Oi{mae ? `, ${mae}` : ""} 💗</p>
-        <h1 className="relative mt-1 font-serif text-[2.2rem] font-semibold leading-none">{g.texto}</h1>
-        <p className="relative mt-2 text-sm font-bold opacity-75">{g.tri}º trimestre · {g.faltam > 0 ? `faltam ${g.faltam} dias para a data prevista` : g.faltam === 0 ? "a data prevista é hoje!" : `${-g.faltam} dias depois da data prevista`}</p>
+        <p className="relative text-sm font-bold opacity-80">Oi{comEmoji(mae ? `, ${mae}` : "")} <Emoji e="💗" /></p>
+        <h1 className="relative mt-1 font-serif text-[2.2rem] font-semibold leading-none">{comEmoji(g.texto)}</h1>
+        <p className="relative mt-2 text-sm font-bold opacity-75">{comEmoji(g.tri)}º trimestre · {comEmoji(g.faltam > 0 ? `faltam ${g.faltam} dias para a data prevista` : g.faltam === 0 ? "a data prevista é hoje!" : `${-g.faltam} dias depois da data prevista`)}</p>
         <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-white/60">
           <motion.div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-lilas-400" initial={{ width: 0 }} animate={{ width: `${Math.min(100, (g.dias / 280) * 100)}%` }} transition={{ duration: 1 }} />
         </div>
@@ -68,8 +69,8 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
 
       <Cartao>
         <p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">Nesta fase</p>
-        <p className="mt-2"><b>👶 {bebe.nome || "O bebê"}:</b> {f.bebe}</p>
-        <p className="mt-2"><b>🤰 Você:</b> {f.voce}</p>
+        <p className="mt-2"><b><Emoji e="👶" /> {comEmoji(bebe.nome || "O bebê")}:</b> {comEmoji(f.bebe)}</p>
+        <p className="mt-2"><b><Emoji e="🤰" /> Você:</b> {comEmoji(f.voce)}</p>
         <p className="mt-2 text-xs text-ink-mute">Informação geral. Seu obstetra acompanha o seu caso.</p>
       </Cartao>
 
@@ -80,7 +81,7 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
           { to: "/app/saude", e: "🔬", t: "Exames", d: "Fotos e vacinas" },
           { to: "/app/agenda", e: "🩺", t: "Pré-natal", d: "Consultas e dúvidas" },
         ].map((x) => (
-          <Link key={x.to} to={x.to}><motion.div whileTap={{ scale: 0.96 }} className="rounded-[22px] bg-surface p-4 shadow-macia"><span className="text-2xl">{x.e}</span><p className="mt-1 font-bold">{x.t}</p><p className="text-xs text-ink-soft">{x.d}</p></motion.div></Link>
+          <Link key={x.to} to={x.to}><motion.div whileTap={{ scale: 0.96 }} className="rounded-[22px] bg-surface p-4 shadow-macia"><span className="text-2xl">{comEmoji(x.e)}</span><p className="mt-1 font-bold">{comEmoji(x.t)}</p><p className="text-xs text-ink-soft">{comEmoji(x.d)}</p></motion.div></Link>
         ))}
       </div>
 
@@ -89,8 +90,8 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
       {vacPend.length > 0 && (
         <Link to="/app/saude" className="block">
           <Cartao tom="salvia" className="flex items-center gap-3">
-            <span className="text-2xl">💉</span>
-            <div className="flex-1 text-sm"><p className="font-bold">Vacinas da gestação</p><p className="text-ink-soft">{vacPend.map((v) => v.nome.split(" (")[0]).join(", ")}</p></div>
+            <span className="text-2xl"><Emoji e="💉" /></span>
+            <div className="flex-1 text-sm"><p className="font-bold">Vacinas da gestação</p><p className="text-ink-soft">{comEmoji(vacPend.map((v) => v.nome.split(" (")[0]).join(", "))}</p></div>
             <ChevronRight className="text-ink-mute" />
           </Cartao>
         </Link>
@@ -101,7 +102,7 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
           <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-semibold"><CalendarDays size={20} /> Próximas consultas</h2><ChevronRight className="text-ink-mute" /></div>
           {proximos.length ? (
             <div className="mt-3 space-y-2">{proximos.map(({ e, dia }, k) => (
-              <div key={k} className="flex items-center gap-3 rounded-2xl bg-surface p-3"><span className="text-xl">{TIPOS_EVENTO[e.tipo].emoji}</span><div className="min-w-0 flex-1"><p className="truncate font-bold">{e.titulo}</p><p className="text-xs text-ink-soft">{dataBonita(dia)} · {e.hora}</p></div></div>
+              <div key={k} className="flex items-center gap-3 rounded-2xl bg-surface p-3"><span className="text-xl">{comEmoji(TIPOS_EVENTO[e.tipo].emoji)}</span><div className="min-w-0 flex-1"><p className="truncate font-bold">{comEmoji(e.titulo)}</p><p className="text-xs text-ink-soft">{comEmoji(dataBonita(dia))} · {comEmoji(e.hora)}</p></div></div>
             ))}</div>
           ) : <p className="mt-1 text-sm text-ink-soft">Marque as consultas do pré-natal e os ultrassons com lembrete no celular.</p>}
           <p className="mt-3 text-xs text-ink-soft">No pré-natal do SUS, o costume é: consultas mensais até a 28ª semana, a cada 15 dias até a 36ª, e semanais depois disso. Siga o que sua equipe combinar.</p>
@@ -110,7 +111,7 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
 
       <motion.button whileTap={{ scale: 0.97 }} onClick={() => setNasceu(true)} className="flex w-full items-center gap-4 rounded-[28px] bg-gradient-to-br from-rosa-300 to-rosa-400 p-5 text-left text-white shadow-macia">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/25"><Baby size={30} /></span>
-        <div><p className="font-serif text-xl font-semibold">{nome === "o bebê" ? "O bebê nasceu!" : `${bebe.nome} nasceu!`}</p><p className="text-sm opacity-90">Toque aqui no grande dia: o app vira o app do bebê.</p></div>
+        <div><p className="font-serif text-xl font-semibold">{comEmoji(nome === "o bebê" ? "O bebê nasceu!" : `${bebe.nome} nasceu!`)}</p><p className="text-sm opacity-90">Toque aqui no grande dia: o app vira o app do bebê.</p></div>
       </motion.button>
       <Nasceu aberta={nasceu} fechar={() => setNasceu(false)} nomeAtual={bebe.nome} dpp={bebe.nasc} />
       <p className="px-6 pb-2 text-center text-xs text-ink-mute">O Aconchego não substitui o acompanhamento pré-natal.</p>
@@ -126,8 +127,8 @@ function Nasceu({ aberta, fechar, nomeAtual, dpp }: { aberta: boolean; fechar: (
     <Folha aberta={aberta} fechar={fechar}>
       <div className="space-y-4 text-center">
         <Confete ativo={festa} />
-        <p className="text-5xl">🎉</p>
-        <h2 className="text-2xl font-semibold">Parabéns! Bem-vindo ao mundo{nome ? `, ${nome}` : ""}!</h2>
+        <p className="text-5xl"><Emoji e="🎉" /></p>
+        <h2 className="text-2xl font-semibold">Parabéns! Bem-vindo ao mundo{comEmoji(nome ? `, ${nome}` : "")}!</h2>
         <p className="text-ink-soft">Agora o Aconchego vira o app do bebê: registro de mamadas, sono, vacinas e memórias. Suas consultas, fotos e anotações continuam aqui.</p>
         <div className="space-y-3 text-left">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome ou apelido" className={inputCls} /></Campo>
@@ -163,7 +164,7 @@ export function Preparo({ ctx }: { ctx: Ctx }) {
   const Item = ({ t }: { t: string }) => (
     <button onClick={() => setMala({ ...mala, [t]: !mala[t] })} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left">
       <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors", mala[t] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{mala[t] && <Check size={14} strokeWidth={3.5} />}</span>
-      <span className={cx("text-sm", mala[t] && "text-ink-mute line-through")}>{t}</span>
+      <span className={cx("text-sm", mala[t] && "text-ink-mute line-through")}>{comEmoji(t)}</span>
     </button>
   );
   return (
@@ -171,18 +172,18 @@ export function Preparo({ ctx }: { ctx: Ctx }) {
       <Cabecalho etiqueta="Preparo" titulo="A mala da maternidade" />
       <div className="space-y-4 px-4">
         <Cartao tom="manteiga">
-          <div className="flex items-center justify-between"><p className="font-bold">{feitos} de {total} itens prontos</p><p className="text-sm font-bold text-ink-soft">{Math.round((feitos / total) * 100)}%</p></div>
+          <div className="flex items-center justify-between"><p className="font-bold">{comEmoji(feitos)} de {comEmoji(total)} itens prontos</p><p className="text-sm font-bold text-ink-soft">{comEmoji(Math.round((feitos / total) * 100))}%</p></div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface"><motion.div className="h-full rounded-full bg-salvia-400" animate={{ width: `${(feitos / total) * 100}%` }} /></div>
-          <p className="mt-2 text-sm text-ink-soft">{g.sem < 36 ? "Deixe tudo pronto até a 36ª semana. Confira com a maternidade o que eles pedem." : "Já está na reta final: deixe a mala perto da porta 💗"}</p>
+          <p className="mt-2 text-sm text-ink-soft">{comEmoji(g.sem < 36 ? "Deixe tudo pronto até a 36ª semana. Confira com a maternidade o que eles pedem." : "Já está na reta final: deixe a mala perto da porta 💗")}</p>
         </Cartao>
         {ITENS_MALA.map((s) => (
           <Cartao key={s.sec} className="!p-3">
-            <p className="px-2 pt-1 font-semibold">{s.e} {s.sec}</p>
+            <p className="px-2 pt-1 font-semibold">{comEmoji(s.e)} {comEmoji(s.sec)}</p>
             {s.itens.map((t) => <Item key={t} t={t} />)}
           </Cartao>
         ))}
         <Cartao className="!p-3">
-          <p className="px-2 pt-1 font-semibold">⭐ Meus itens</p>
+          <p className="px-2 pt-1 font-semibold"><Emoji e="⭐" /> Meus itens</p>
           {extras.map((t) => (
             <div key={t} className="flex items-center"><div className="flex-1"><Item t={t} /></div><button aria-label="Remover" onClick={() => setExtras(extras.filter((x) => x !== t))} className="p-2 text-ink-mute"><Trash2 size={15} /></button></div>
           ))}
@@ -191,7 +192,7 @@ export function Preparo({ ctx }: { ctx: Ctx }) {
             <Botao className="!px-4" disabled={!novo.trim()} onClick={() => { setExtras([...extras, novo.trim()]); setNovo(""); }}><Plus size={20} /></Botao>
           </div>
         </Cartao>
-        <Link to="/app/contracoes" className="block"><Cartao tom="lilas" className="flex items-center gap-3"><span className="text-2xl">⏱️</span><div className="flex-1"><p className="font-bold">Cronômetro de contrações</p><p className="text-sm text-ink-soft">Para saber a hora de ir à maternidade</p></div><ChevronRight className="text-ink-mute" /></Cartao></Link>
+        <Link to="/app/contracoes" className="block"><Cartao tom="lilas" className="flex items-center gap-3"><span className="text-2xl"><Emoji e="⏱️" /></span><div className="flex-1"><p className="font-bold">Cronômetro de contrações</p><p className="text-sm text-ink-soft">Para saber a hora de ir à maternidade</p></div><ChevronRight className="text-ink-mute" /></Cartao></Link>
       </div>
     </>
   );
@@ -221,13 +222,13 @@ export function Contracoes() {
         }} className={cx("mx-auto grid aspect-square w-64 place-items-center rounded-full text-center shadow-macia transition-colors", atual ? "bg-gradient-to-br from-rosa-300 to-rosa-400 text-white" : "bg-gradient-to-br from-lilas-100 to-rosa-100 text-ameixa")}>
           <div>
             {atual ? <Square size={36} className="mx-auto" fill="currentColor" /> : <Play size={40} className="mx-auto" fill="currentColor" />}
-            <p className="mt-2 font-serif text-4xl font-semibold tabular-nums">{atual ? seg((agora - atual.ini) / 1000) : "Começou"}</p>
-            <p className="text-sm font-bold opacity-80">{atual ? "toque quando passar" : "toque no início da contração"}</p>
+            <p className="mt-2 font-serif text-4xl font-semibold tabular-nums">{comEmoji(atual ? seg((agora - atual.ini) / 1000) : "Começou")}</p>
+            <p className="text-sm font-bold opacity-80">{comEmoji(atual ? "toque quando passar" : "toque no início da contração")}</p>
           </div>
         </motion.button>
         <div className="grid grid-cols-3 gap-2.5 text-center">
           {[[String(ultHora.length), "na última hora"], [durMedia ? seg(durMedia) : "–", "duração média"], [intMedio ? `${Math.round(intMedio)} min` : "–", "intervalo médio"]].map(([v, r]) => (
-            <div key={r} className="rounded-[20px] bg-surface p-3 shadow-macia"><p className="font-serif text-xl font-semibold">{v}</p><p className="text-[11px] font-bold text-ink-soft">{r}</p></div>
+            <div key={r} className="rounded-[20px] bg-surface p-3 shadow-macia"><p className="font-serif text-xl font-semibold">{comEmoji(v)}</p><p className="text-[11px] font-bold text-ink-soft">{comEmoji(r)}</p></div>
           ))}
         </div>
         <Cartao tom="manteiga" className="text-sm">
@@ -238,9 +239,9 @@ export function Contracoes() {
         <AnimatePresence initial={false}>
           {prontas.slice(0, 15).map((c, k) => (
             <motion.div key={c.id} layout initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between rounded-2xl bg-surface p-3 text-sm shadow-macia">
-              <span className="font-bold">{hhmm(c.ini)}</span>
-              <span>duração <b>{seg((c.fim! - c.ini) / 1000)}</b></span>
-              <span className="text-ink-soft">{prontas[k + 1] ? `intervalo ${dur((c.ini - prontas[k + 1].ini) / 6e4)}` : "primeira"}</span>
+              <span className="font-bold">{comEmoji(hhmm(c.ini))}</span>
+              <span>duração <b>{comEmoji(seg((c.fim! - c.ini) / 1000))}</b></span>
+              <span className="text-ink-soft">{comEmoji(prontas[k + 1] ? `intervalo ${dur((c.ini - prontas[k + 1].ini) / 6e4)}` : "primeira")}</span>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -267,7 +268,7 @@ export function SaudeGestante({ ctx }: { ctx: Ctx }) {
       <div className="space-y-5 px-4">
         <Documentos />
         <section>
-          <h2 className="mb-2.5 flex items-center gap-2 px-1 text-xl font-semibold"><span>💉</span>Vacinas da gestação</h2>
+          <h2 className="mb-2.5 flex items-center gap-2 px-1 text-xl font-semibold"><span><Emoji e="💉" /></span>Vacinas da gestação</h2>
           <div className="space-y-2">
             {VACINAS_GESTANTE.map((v) => {
               const ok = vac[v.id], cedo = v.semana !== null && g.sem < v.semana;
@@ -276,15 +277,15 @@ export function SaudeGestante({ ctx }: { ctx: Ctx }) {
                   if (ok) { const { [v.id]: _, ...r } = vac; setVac(r); } else { setVac({ ...vac, [v.id]: { data: hojeISO() } }); toast("Vacina marcada 💉"); }
                 }} className={cx("flex w-full items-center gap-3 rounded-[20px] p-3.5 text-left", ok ? "bg-salvia-t" : "bg-surface shadow-macia")}>
                   <span className={cx("grid h-7 w-7 shrink-0 place-items-center rounded-full border-2", ok ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{ok && <Check size={15} strokeWidth={3} />}</span>
-                  <div className="min-w-0 flex-1"><p className="font-bold leading-tight">{v.nome}</p><p className="text-xs text-ink-soft">{ok ? `Marcada em ${new Date(ok.data + "T12:00:00").toLocaleDateString("pt-BR")}` : cedo ? `${v.quando} (faltam ${v.semana! - g.sem} semanas)` : v.quando}</p></div>
+                  <div className="min-w-0 flex-1"><p className="font-bold leading-tight">{comEmoji(v.nome)}</p><p className="text-xs text-ink-soft">{comEmoji(ok ? `Marcada em ${new Date(ok.data + "T12:00:00").toLocaleDateString("pt-BR")}` : cedo ? `${v.quando} (faltam ${v.semana! - g.sem} semanas)` : v.quando)}</p></div>
                 </button>
               );
             })}
           </div>
-          <p className="mt-2 px-1 text-xs text-ink-mute">Baseado no {FONTE_VACINAS}. Confirme no posto e na caderneta da gestante.</p>
+          <p className="mt-2 px-1 text-xs text-ink-mute">Baseado no {comEmoji(FONTE_VACINAS)}. Confirme no posto e na caderneta da gestante.</p>
         </section>
         <Remedios nome="você" />
-        <p className="pb-2 text-center text-xs text-ink-mute">🔒 Fotos e dados de saúde ficam guardados só neste celular.</p>
+        <p className="pb-2 text-center text-xs text-ink-mute"><Emoji e="🔒" /> Fotos e dados de saúde ficam guardados só neste celular.</p>
       </div>
     </>
   );
