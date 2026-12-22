@@ -6,10 +6,10 @@ import { useDiario } from "./comum";
 import { dur, hojeISO, hhmm, ls, useLocal } from "../lib/store";
 import { idadeMeses, janelaPara, sonoEntre } from "../lib/sono";
 import {
-  DESP, LAT, PASSOS_RITUAL, PRINCIPAL, QUARTO, RITUAL_PADRAO, SINAIS, abrirMadrugada, checkinsOrdenados, horaDeDormirHoje, hm, min, prontaParaSubir,
+  DESP, LAT, PASSOS_RITUAL, PRINCIPAL, QUARTO, RITUAL_PADRAO, SINAIS, abrirMadrugada, checkinsOrdenados, horaDeDormirHoje, hm, min,
   type Assoc, type Diag, type Horarios,
 } from "./metodo";
-import { Anel, Botao, cx, useToast } from "../ui";
+import { Anel, Botao, Confete, cx, useToast } from "../ui";
 
 type P = { ctx: Ctx; concluir: () => void; feita: boolean };
 
@@ -300,60 +300,157 @@ export function useEscada(ctx: Ctx) {
   return { escada, assoc, degraus, diag };
 }
 
+const ICONES: Record<string, string[]> = {
+  peito: ["🤱", "🍼", "🫂", "✋", "🗣️", "🚪", "🌙"],
+  colo: ["🤗", "🫂", "😌", "✋", "🗣️", "🚪", "🌙"],
+  movimento: ["🚼", "😌", "🫂", "✋", "🗣️", "🚪", "🌙"],
+};
+
+/** Noites boas seguidas (dormiu em até 15 min) desde que entrou no degrau atual. */
+function noitesBoasSeguidas(desde: string) {
+  const cs = checkinsOrdenados().filter(([d]) => d > desde);
+  let n = 0;
+  for (let i = cs.length - 1; i >= 0 && cs[i][1].lat === 0; i--) n++;
+  return n;
+}
+
 export function Escada({ ctx, concluir, feita }: P) {
   const { escada, assoc, degraus, diag } = useEscada(ctx);
   const [degrau, setDegrau] = useLocal<number>("ac_degrau", 0);
+  const [desde, setDesde] = useLocal<string>("ac_degrau_desde", "");
+  const [verTodos, setVerTodos] = useState(false);
+  const [festa, setFesta] = useState(false);
   const toast = useToast();
-  const subir = prontaParaSubir();
-  const [aberto, setAberto] = useState<number | null>(null);
+  const nome = ctx.bebe?.nome ?? "o bebê";
+
   if (!degraus)
     return (
       <div className="space-y-3">
-        <div className="rounded-3xl bg-salvia-t p-4"><p className="font-bold">{escada?.sem_associacao}</p></div>
+        <div className="rounded-3xl bg-salvia-t p-5">
+          <p className="text-3xl">🌙</p>
+          <p className="mt-2 font-semibold">{escada?.sem_associacao}</p>
+        </div>
         {!diag && <p className="text-sm text-ink-soft">Faça o diagnóstico do Dia 1 para montar a escada certa.</p>}
         {!feita && <Botao className="w-full" onClick={concluir}>Entendi</Botao>}
       </div>
     );
-  const escolher = (k: number) => { setDegrau(k); ls.set("ac_degrau_desde", hojeISO()); };
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-ink-soft">Trilha montada pelo diagnóstico: <b>{ASSOC.find((a) => a.v === assoc)?.t.toLowerCase()}</b>. Toque num degrau para ver como fazer.</p>
-      {subir && degrau < degraus.length - 1 && (
-        <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-3xl bg-gradient-to-r from-salvia-200 to-azul-200 p-4 text-ameixa">
-          <p className="font-bold">🎉 2 noites dormindo em até 15 minutos!</p>
-          <p className="text-sm">Pronta para subir um degrau?</p>
-          <Botao variante="claro" className="mt-3 !py-2" onClick={() => { escolher(degrau + 1); toast("Subiu um degrau 🪜"); }}>Subir para o degrau {degrau + 2}</Botao>
-        </motion.div>
-      )}
-      <div className="relative space-y-2 pl-4">
-        <div className="absolute bottom-4 left-[27px] top-4 w-0.5 bg-linha" />
-        {degraus.map((d, k) => {
-          const atual = k === degrau, feito = k < degrau;
-          return (
-            <div key={k} className="relative">
-              <button onClick={() => setAberto(aberto === k ? null : k)} className={cx("flex w-full items-center gap-3 rounded-2xl p-3 text-left", atual ? "bg-rosa-t ring-2 ring-rosa-400" : feito ? "bg-salvia-t" : "bg-surface-2")}>
-                <span className={cx("z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold", atual ? "bg-rosa-400 text-white" : feito ? "bg-salvia-400 text-white" : "bg-linha text-ink-soft")}>
-                  {feito ? <Check size={13} strokeWidth={3.5} /> : k + 1}
-                </span>
-                <span className="flex-1 text-sm font-bold">{d.titulo}{atual && <span className="ml-2 rounded-full bg-rosa-400 px-2 py-0.5 text-[10px] text-white">ATUAL</span>}</span>
-                <ChevronDown size={16} className={cx("text-ink-mute transition-transform", aberto === k && "rotate-180")} />
-              </button>
-              <AnimatePresence>
-                {aberto === k && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                    <div className="ml-9 mt-2 space-y-2 rounded-2xl border border-linha bg-surface p-3 text-sm">
-                      <p><b>Na hora de dormir:</b> {d.como}</p>
-                      <p><b>Na madrugada:</b> {d.madrugada}</p>
-                      {k !== degrau && <button className="font-bold text-rosa-600 underline" onClick={() => escolher(k)}>Estou neste degrau</button>}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
+
+  const icones = ICONES[assoc] ?? ICONES.colo;
+  const total = degraus.length;
+  const ir = (k: number) => { setDegrau(k); setDesde(hojeISO()); };
+
+  // Primeira vez: pergunta como ele pega no sono hoje para definir o ponto de partida.
+  if (!desde)
+    return (
+      <div>
+        <h3 className="text-xl font-semibold leading-snug">Hoje, como {nome} pega no sono?</h3>
+        <p className="mt-1 text-sm text-ink-soft">Escolha o que mais parece com a noite de vocês. É daqui que a escada começa.</p>
+        <div className="mt-4 grid gap-2">
+          {degraus.slice(0, 4).map((d, k) => (
+            <motion.button key={k} whileTap={{ scale: 0.97 }} onClick={() => { ir(k); if (!feita) concluir(); }}
+              className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface p-4 text-left font-bold">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-rosa-t text-2xl">{icones[k]}</span>{d.titulo}
+            </motion.button>
+          ))}
+        </div>
       </div>
-      {!feita && <Botao className="w-full" onClick={concluir}>Começar no degrau {degrau + 1}</Botao>}
+    );
+
+  const d = degraus[Math.min(degrau, total - 1)];
+  const prox = degraus[degrau + 1];
+  const boas = Math.min(2, noitesBoasSeguidas(desde));
+  const pronta = boas >= 2 && !!prox;
+
+  return (
+    <div className="space-y-4">
+      <Confete ativo={festa} />
+      {/* Progresso na escada */}
+      <div>
+        <div className="flex items-end justify-between">
+          <p className="text-sm font-extrabold text-ink-soft">Degrau {degrau + 1} de {total}</p>
+          <button onClick={() => setVerTodos(!verTodos)} className="text-xs font-bold text-ink-mute underline">{verTodos ? "fechar" : "ver a escada"}</button>
+        </div>
+        <div className="mt-2 flex items-end gap-1.5">
+          {degraus.map((_, k) => (
+            <motion.div key={k} initial={false} animate={{ height: 10 + k * 5 }}
+              className={cx("flex-1 rounded-t-lg rounded-b-sm", k < degrau ? "bg-salvia-400" : k === degrau ? "bg-rosa-400" : "bg-linha")} />
+          ))}
+        </div>
+        <AnimatePresence>
+          {verTodos && (
+            <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-3 space-y-1.5 overflow-hidden">
+              {degraus.map((x, k) => (
+                <li key={k} className={cx("flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm", k === degrau ? "bg-rosa-t font-extrabold" : k < degrau ? "text-ink-mute line-through" : "text-ink-soft")}>
+                  <span>{icones[k]}</span>{x.titulo}
+                </li>
+              ))}
+            </motion.ol>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Degrau de hoje */}
+      <AnimatePresence mode="wait">
+        <motion.div key={degrau} initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20 }}
+          className="overflow-hidden rounded-[28px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 text-ameixa">
+          <div className="flex items-center gap-4 p-5 pb-4">
+            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-white/80 text-4xl shadow-sm">{icones[degrau]}</div>
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">Hoje à noite</p>
+              <p className="font-serif text-[1.35rem] font-semibold leading-tight">{d.titulo}</p>
+            </div>
+          </div>
+          <div className="space-y-2 px-4 pb-4">
+            <div className="rounded-2xl bg-white/75 p-4">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-rosa-600">🌙 Na hora de dormir</p>
+              <p className="mt-1">{d.como}</p>
+            </div>
+            <div className="rounded-2xl bg-white/75 p-4">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-lilas-400">⭐ Se acordar de madrugada</p>
+              <p className="mt-1">{d.madrugada}</p>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Conquista do degrau */}
+      {prox ? (
+        <div className={cx("rounded-[28px] p-5 transition-colors", pronta ? "bg-salvia-t" : "bg-surface-2")}>
+          <div className="flex items-center gap-4">
+            <div className="flex gap-2">
+              {[0, 1].map((k) => (
+                <motion.div key={k} initial={false} animate={{ scale: k < boas ? [1, 1.25, 1] : 1 }}
+                  className={cx("grid h-12 w-12 place-items-center rounded-full text-2xl", k < boas ? "bg-manteiga-200" : "border-2 border-dashed border-linha opacity-60")}>
+                  {k < boas ? "🌙" : ""}
+                </motion.div>
+              ))}
+            </div>
+            <div className="flex-1">
+              <p className="font-bold">{pronta ? `${nome} conquistou este degrau!` : `${boas} de 2 noites boas`}</p>
+              <p className="text-sm text-ink-soft">{pronta ? `Próximo: ${prox.titulo.toLowerCase()}.` : "Uma noite boa é dormir em até 15 minutos. O check-in da manhã conta sozinho."}</p>
+            </div>
+          </div>
+          {pronta ? (
+            <Botao className="mt-4 w-full" onClick={() => { ir(degrau + 1); setFesta(true); setTimeout(() => setFesta(false), 2400); toast("Novo degrau 🪜"); }}>
+              Subir para o degrau {degrau + 2} <ArrowRight size={18} />
+            </Botao>
+          ) : (
+            <p className="mt-3 rounded-2xl bg-surface px-4 py-3 text-sm"><span className="font-bold">Próximo degrau:</span> {icones[degrau + 1]} {prox.titulo}</p>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-[28px] bg-salvia-t p-5 text-center">
+          <p className="text-3xl">🏆</p>
+          <p className="mt-1 font-semibold">Último degrau! {nome} já adormece com muito pouca ajuda.</p>
+        </div>
+      )}
+
+      {degrau > 0 && (
+        <button className="w-full text-center text-sm font-bold text-ink-mute" onClick={() => { ir(degrau - 1); toast("Voltou um degrau. Tudo bem, faz parte."); }}>
+          Noites difíceis (dente, doença)? Voltar um degrau
+        </button>
+      )}
+      {!feita && <Botao variante="contorno" className="w-full" onClick={concluir}>Combinado, começo hoje</Botao>}
     </div>
   );
 }
