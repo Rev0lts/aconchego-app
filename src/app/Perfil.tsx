@@ -14,7 +14,7 @@ import { Botao, Cartao, Campo, cx, inputCls, useToast } from "../ui";
 export function FotoBebe({ tamanho = 64, className = "" }: { tamanho?: number; className?: string }) {
   const url = useFoto("bebe");
   return (
-    <div className={cx("grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface/80 ring-4 ring-white/70", className)} style={{ width: tamanho, height: tamanho }}>
+    <div className={cx("grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/80 ring-4 ring-white/70", className)} style={{ width: tamanho, height: tamanho }}>
       {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <span style={{ fontSize: tamanho * 0.5 }}><Emoji e="👶" /></span>}
     </div>
   );
@@ -33,7 +33,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
       <div className="space-y-4 px-4">
         <Cartao className="flex flex-col items-center text-center">
           <button onClick={() => arq.current?.click()} className="relative">
-            <FotoBebe tamanho={120} className="!ring-rosa-t" />
+            <FotoBebe tamanho={120} className="!ring-rosa-100" />
             <span className="absolute bottom-1 right-1 grid h-9 w-9 place-items-center rounded-full bg-rosa-400 text-white shadow"><Camera size={18} /></span>
           </button>
           <input ref={arq} type="file" accept="image/*" className="hidden" onChange={async (e) => {

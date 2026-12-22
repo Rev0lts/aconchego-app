@@ -35,7 +35,7 @@ function useTemaNoite() {
   const noite = pref === "noite" || (pref === "auto" && (hora >= 20 || hora < 6));
   useEffect(() => {
     document.documentElement.classList.toggle("noite", noite);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", noite ? "#0e0c11" : "#f7f4f5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", noite ? "#2b2230" : "#fff8f3");
     return () => document.documentElement.classList.remove("noite");
   }, [noite]);
   return { noite, alternar: () => setPref(noite ? "claro" : "noite") };
@@ -53,7 +53,6 @@ export default function AppMae() {
   const [erroRede, setErroRede] = useState(false);
   const tema = useTemaNoite();
   useEffect(() => { const t = setTimeout(() => sessionStorage.removeItem("ac_recarregou"), 5000); return () => clearTimeout(t); }, []);
-  useEffect(() => { document.documentElement.classList.add("tema-app"); return () => document.documentElement.classList.remove("tema-app"); }, []);
 
   useEffect(() => {
     if (!token) return;

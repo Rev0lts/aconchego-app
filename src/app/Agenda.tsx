@@ -152,7 +152,7 @@ function FormEvento({ ev, fechar, salvar, gest = false }: { ev: Evento | null; f
           <div className="grid grid-cols-5 gap-2">
             {(Object.keys(TIPOS_EVENTO) as TipoEvento[]).map((t) => (
               <button key={t} onClick={() => up({ tipo: t, repetir: t === "remedio" ? "diario" : e.repetir })}
-                className={cx("flex flex-col items-center gap-1 rounded-2xl border py-2.5", e.tipo === t ? "border-acento bg-rosa-t" : "border-linha bg-surface")}>
+                className={cx("flex flex-col items-center gap-1 rounded-2xl border-2 py-2.5", e.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
                 <span className="text-2xl">{comEmoji(TIPOS_EVENTO[t].emoji)}</span><span className="text-[10px] font-extrabold">{comEmoji(TIPOS_EVENTO[t].nome)}</span>
               </button>
             ))}

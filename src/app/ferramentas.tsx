@@ -19,7 +19,7 @@ function Opcoes({ ops, valor, onEscolher, colunas = 1 }: { ops: string[]; valor?
     <div className={cx("grid gap-2", colunas === 2 && "grid-cols-2")}>
       {ops.map((o, i) => (
         <motion.button key={o} whileTap={{ scale: 0.97 }} onClick={() => onEscolher(i)}
-          className={cx("rounded-2xl border px-4 py-3.5 text-left font-bold transition-colors", valor === i ? "border-acento bg-rosa-t" : "border-linha bg-surface")}>
+          className={cx("rounded-2xl border-2 px-4 py-3.5 text-left font-bold transition-colors", valor === i ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>
           {comEmoji(o)}
         </motion.button>
       ))}
@@ -51,7 +51,7 @@ export function Diagnostico({ ctx, concluir, feita }: P) {
     const foco = diag.assoc !== "nenhuma" ? "a escada da autonomia e o modo madrugada" : ["o modo madrugada e a hora de dormir", "a hora de dormir e o ritual", "o planejador de sonecas", "o quarto e a hora de acordar"][diag.principal];
     return (
       <div className="space-y-3">
-        <div className="rounded-3xl bg-gradient-to-br from-lilas-t to-rosa-t p-5 text-ink">
+        <div className="rounded-3xl bg-gradient-to-br from-lilas-200 to-rosa-100 p-5 text-ameixa">
           <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider"><Sparkles size={14} /> Diagnóstico de {comEmoji(nome)}</p>
           <p className="mt-2 text-lg font-semibold">
             {comEmoji(diag.assoc === "nenhuma" ? "Já adormece sem ajuda: o foco é horário e sonecas." : `Associação de sono: ${ASSOC.find((a) => a.v === diag.assoc)!.t.toLowerCase()}.`)}
@@ -107,7 +107,7 @@ export function Sinais({ ctx, concluir, feita }: P) {
           <div className="flex flex-wrap gap-2">
             {SINAIS[g].map((s) => (
               <motion.button key={s} whileTap={{ scale: 0.94 }} onClick={() => alternar(s)}
-                className={cx("rounded-full border px-3.5 py-2 text-sm font-bold", sel.includes(s) ? (g === "precoces" ? "border-salvia-400 bg-salvia-t" : "border-acento bg-rosa-t") : "border-linha bg-surface")}>
+                className={cx("rounded-full border-2 px-3.5 py-2 text-sm font-bold", sel.includes(s) ? (g === "precoces" ? "border-salvia-400 bg-salvia-t" : "border-rosa-400 bg-rosa-t") : "border-linha bg-surface")}>
                 {comEmoji(sel.includes(s) && "✓ ")}{comEmoji(s)}
               </motion.button>
             ))}
@@ -145,7 +145,7 @@ export function Quarto({ concluir, feita }: P) {
           <div className="space-y-2">
             {QUARTO.filter((q) => q.grupo === g).map((q) => (
               <motion.button key={q.id} whileTap={{ scale: 0.98 }} onClick={() => setOk({ ...ok, [q.id]: !ok[q.id] })}
-                className={cx("flex w-full items-center gap-3 rounded-2xl border p-3 text-left text-sm font-bold", ok[q.id] ? "border-transparent bg-salvia-t" : "border-linha bg-surface")}>
+                className={cx("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left text-sm font-bold", ok[q.id] ? "border-transparent bg-salvia-t" : "border-linha bg-surface")}>
                 <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", ok[q.id] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{ok[q.id] && <Check size={14} strokeWidth={3.5} />}</span>
                 {comEmoji(q.t)}
               </motion.button>
@@ -180,7 +180,7 @@ export function Ritual({ concluir, feita }: P) {
       </div>
       <div className="space-y-2">
         {ritual.map((id, i) => (
-          <motion.div layout key={id} className="flex items-center gap-3 rounded-2xl border border-linha bg-surface p-3">
+          <motion.div layout key={id} className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface p-3">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rosa-t text-sm font-extrabold">{comEmoji(i + 1)}</span>
             <span className="text-xl">{comEmoji(PASSOS_RITUAL[id].emoji)}</span>
             <span className="flex-1 text-sm font-bold">{comEmoji(PASSOS_RITUAL[id].nome)}<span className="block text-xs font-semibold text-ink-mute">{comEmoji(PASSOS_RITUAL[id].min)} min</span></span>
@@ -254,7 +254,7 @@ export function HoraDormir({ ctx, concluir, feita }: P) {
     const passos = Math.max(0, Math.round(((min(h.dormeReal) - min(h.alvo) + 1440) % 1440) / 15));
     return (
       <div className="space-y-4">
-        <div className="rounded-3xl bg-gradient-to-br from-lilas-t to-azul-t p-5 text-center text-ink">
+        <div className="rounded-3xl bg-gradient-to-br from-lilas-200 to-azul-200 p-5 text-center text-ameixa">
           <p className="text-sm font-bold opacity-80">Hora de dormir de hoje</p>
           <p className="font-serif text-5xl font-semibold">{comEmoji(hoje.hora)}</p>
           <p className="mt-1 text-sm font-bold opacity-80">Ritual começa às {comEmoji(hm(min(hoje.hora) - 25))} · acordar às {comEmoji(h.acordar)}</p>
@@ -278,7 +278,7 @@ export function HoraDormir({ ctx, concluir, feita }: P) {
   const campo = (rot: string, v: string, set: (s: string) => void, ajuda: string) => (
     <label className="block">
       <span className="text-sm font-bold">{comEmoji(rot)}</span>
-      <input type="time" value={v} onChange={(e) => set(e.target.value)} className="mt-1 w-full rounded-2xl border border-linha bg-surface px-4 text-lg font-bold" />
+      <input type="time" value={v} onChange={(e) => set(e.target.value)} className="mt-1 w-full rounded-2xl border-2 border-linha bg-surface px-4 text-lg font-bold" />
       <span className="mt-1 block text-xs text-ink-mute">{comEmoji(ajuda)}</span>
     </label>
   );
@@ -349,7 +349,7 @@ export function Escada({ ctx, concluir, feita }: P) {
         <div className="mt-4 grid gap-2">
           {degraus.slice(0, 4).map((d, k) => (
             <motion.button key={k} whileTap={{ scale: 0.97 }} onClick={() => { ir(k); if (!feita) concluir(); }}
-              className="flex items-center gap-3 rounded-2xl border border-linha bg-surface p-4 text-left font-bold">
+              className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface p-4 text-left font-bold">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-rosa-t text-2xl">{comEmoji(icones[k])}</span>{comEmoji(d.titulo)}
             </motion.button>
           ))}
@@ -393,20 +393,20 @@ export function Escada({ ctx, concluir, feita }: P) {
       {/* Degrau de hoje */}
       <AnimatePresence mode="wait">
         <motion.div key={degrau} initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20 }}
-          className="overflow-hidden rounded-[28px] bg-gradient-to-br from-rosa-t via-lilas-t to-azul-t text-ink">
+          className="overflow-hidden rounded-[28px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 text-ameixa">
           <div className="flex items-center gap-4 p-5 pb-4">
-            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-surface/80 text-4xl shadow-sm">{comEmoji(icones[degrau])}</div>
+            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-white/80 text-4xl shadow-sm">{comEmoji(icones[degrau])}</div>
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">Hoje à noite</p>
               <p className="font-serif text-[1.35rem] font-semibold leading-tight">{comEmoji(d.titulo)}</p>
             </div>
           </div>
           <div className="space-y-2 px-4 pb-4">
-            <div className="rounded-2xl bg-surface/75 p-4">
+            <div className="rounded-2xl bg-white/75 p-4">
               <p className="text-xs font-extrabold uppercase tracking-wider text-rosa-600"><Emoji e="🌙" /> Na hora de dormir</p>
               <p className="mt-1">{comEmoji(d.como)}</p>
             </div>
-            <div className="rounded-2xl bg-surface/75 p-4">
+            <div className="rounded-2xl bg-white/75 p-4">
               <p className="text-xs font-extrabold uppercase tracking-wider text-lilas-400"><Emoji e="⭐" /> Se acordar de madrugada</p>
               <p className="mt-1">{comEmoji(d.madrugada)}</p>
             </div>
@@ -421,7 +421,7 @@ export function Escada({ ctx, concluir, feita }: P) {
             <div className="flex gap-2">
               {[0, 1].map((k) => (
                 <motion.div key={k} initial={false} animate={{ scale: k < boas ? [1, 1.25, 1] : 1 }}
-                  className={cx("grid h-12 w-12 place-items-center rounded-full text-2xl", k < boas ? "bg-manteiga-t" : "border-2 border-dashed border-linha opacity-60")}>
+                  className={cx("grid h-12 w-12 place-items-center rounded-full text-2xl", k < boas ? "bg-manteiga-200" : "border-2 border-dashed border-linha opacity-60")}>
                   {comEmoji(k < boas ? "🌙" : "")}
                 </motion.div>
               ))}
@@ -465,7 +465,7 @@ export function Madrugada({ concluir, feita }: P) {
         <p className="mb-2 font-bold">Quanto tempo ouvir antes de entrar?</p>
         <div className="grid grid-cols-3 gap-2">
           {[2, 3, 5].map((m) => (
-            <button key={m} onClick={() => setCfg({ espera: m })} className={cx("rounded-2xl border py-3 font-extrabold", cfg.espera === m ? "border-acento bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(m)} min</button>
+            <button key={m} onClick={() => setCfg({ espera: m })} className={cx("rounded-2xl border-2 py-3 font-extrabold", cfg.espera === m ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(m)} min</button>
           ))}
         </div>
         <p className="mt-2 text-xs text-ink-mute">Choro forte, você entra na hora. A pausa é para resmungos.</p>
@@ -541,7 +541,7 @@ export function Sonecas({ ctx, concluir, feita }: P) {
   return (
     <div className="space-y-4">
       <label className="block text-sm font-bold">Acordou às
-        <input type="time" value={acordou} onChange={(e) => setAcordou(e.target.value)} className="mt-1 w-full rounded-2xl border border-linha bg-surface px-4 text-lg font-bold" />
+        <input type="time" value={acordou} onChange={(e) => setAcordou(e.target.value)} className="mt-1 w-full rounded-2xl border-2 border-linha bg-surface px-4 text-lg font-bold" />
       </label>
       <div className="relative space-y-2 pl-6">
         <div className="absolute bottom-3 left-[11px] top-3 w-0.5 bg-linha" />
@@ -584,7 +584,7 @@ export function Relatorio({ ctx, concluir, feita }: P) {
   );
   return (
     <div className="space-y-4">
-      <div className="space-y-2 rounded-3xl bg-gradient-to-br from-rosa-t to-lilas-t p-4 text-ink [--surface:#fff]">
+      <div className="space-y-2 rounded-3xl bg-gradient-to-br from-rosa-100 to-lilas-200 p-4 text-ameixa [--surface:#fff]">
         <p className="font-bold">Primeiros dias → agora</p>
         {latA !== null && latB !== null ? linha("Tempo para dormir", LAT[Math.round(latA)], LAT[Math.round(latB)], latB < latA ? true : latB > latA ? false : null) : <p className="text-sm">Faça check-ins para ver o tempo para dormir.</p>}
         {comEmoji(despA !== null && despB !== null && linha("Despertares por noite", despA.toFixed(1), despB.toFixed(1), despB < despA ? true : despB > despA ? false : null))}
@@ -648,30 +648,30 @@ export function CheckinManha({ nome, compacto = false }: { nome: string; compact
     <div className="rounded-3xl bg-salvia-t p-4 text-sm font-bold">✓ Check-in de hoje feito: {comEmoji(LAT[cs[hoje].lat].toLowerCase())} para dormir, {comEmoji(DESP[cs[hoje].desp].toLowerCase())} acordou.</div>
   );
   return (
-    <motion.div layout className="rounded-[28px] bg-gradient-to-br from-manteiga-t to-rosa-t p-5 text-ink">
+    <motion.div layout className="rounded-[28px] bg-gradient-to-br from-manteiga-200 to-rosa-100 p-5 text-ameixa">
       <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Check-in da manhã</p>
       <h3 className="text-xl font-semibold">Como foi a noite de {comEmoji(nome)}?</h3>
       {r.lat === undefined ? (
         <>
           <p className="mt-3 text-sm font-bold">Quanto tempo levou para pegar no sono?</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">{LAT.map((l, k) => <button key={l} onClick={() => setR({ lat: k })} className="rounded-2xl bg-surface/80 py-2.5 text-sm font-bold">{comEmoji(l)}</button>)}</div>
+          <div className="mt-2 grid grid-cols-2 gap-2">{LAT.map((l, k) => <button key={l} onClick={() => setR({ lat: k })} className="rounded-2xl bg-white/80 py-2.5 text-sm font-bold">{comEmoji(l)}</button>)}</div>
         </>
       ) : r.desp === undefined ? (
         <>
           <p className="mt-3 text-sm font-bold">Quantas vezes acordou à noite?</p>
-          <div className="mt-2 grid grid-cols-5 gap-1.5">{["0", "1", "2", "3", "4+"].map((l, k) => <button key={l} onClick={() => setR({ ...r, desp: k })} className="rounded-2xl bg-surface/80 py-2.5 font-extrabold">{comEmoji(l)}</button>)}</div>
+          <div className="mt-2 grid grid-cols-5 gap-1.5">{["0", "1", "2", "3", "4+"].map((l, k) => <button key={l} onClick={() => setR({ ...r, desp: k })} className="rounded-2xl bg-white/80 py-2.5 font-extrabold">{comEmoji(l)}</button>)}</div>
         </>
       ) : (
         <>
           <p className="mt-3 text-sm font-bold">E você, como acordou?</p>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {["😩", "😐", "🙂", "😊"].map((e, k) => (
-              <button key={e} onClick={() => { setCs({ ...cs, [hoje]: { lat: r.lat!, desp: r.desp!, mae: k } }); toast("Check-in guardado 💗"); }} className="rounded-2xl bg-surface/80 py-2 text-2xl">{comEmoji(e)}</button>
+              <button key={e} onClick={() => { setCs({ ...cs, [hoje]: { lat: r.lat!, desp: r.desp!, mae: k } }); toast("Check-in guardado 💗"); }} className="rounded-2xl bg-white/80 py-2 text-2xl">{comEmoji(e)}</button>
             ))}
           </div>
         </>
       )}
-      <div className="mt-3 flex gap-1">{[0, 1, 2].map((k) => <div key={k} className={cx("h-1 flex-1 rounded-full", k < (r.lat === undefined ? 0 : r.desp === undefined ? 1 : 2) ? "bg-rosa-400" : "bg-surface/70")} />)}</div>
+      <div className="mt-3 flex gap-1">{[0, 1, 2].map((k) => <div key={k} className={cx("h-1 flex-1 rounded-full", k < (r.lat === undefined ? 0 : r.desp === undefined ? 1 : 2) ? "bg-rosa-400" : "bg-white/70")} />)}</div>
       {r.lat !== undefined && <button className="mt-2 text-xs font-bold underline opacity-70" onClick={() => setR({})}><Minus size={10} className="inline" /> recomeçar</button>}
     </motion.div>
   );

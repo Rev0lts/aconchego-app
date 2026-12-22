@@ -8,7 +8,6 @@ import "@fontsource/nunito/400.css";
 import "@fontsource/nunito/600.css";
 import "@fontsource/nunito/700.css";
 import "@fontsource/nunito/800.css";
-import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
 import Landing from "./landing/Landing";
 import { ToastProvider } from "./ui";

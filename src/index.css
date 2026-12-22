@@ -37,50 +37,6 @@
   --sombra: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
 }
 
-/* ---------- Tema do app (a página de vendas fica com o tema acima) ---------- */
-.tema-app {
-  --surface: #ffffff;
-  --surface-2: #f5f0f2;
-  --bg: #f7f4f5;
-  --ink: #1e1a21;
-  --ink-soft: #625a66;
-  --ink-mute: #8a818e;
-  --line: #ebe4e8;
-  --rosa-t: #fce9ed;
-  --azul-t: #e8f1fb;
-  --salvia-t: #e5f5ec;
-  --manteiga-t: #fdf4dd;
-  --lilas-t: #f0ecfc;
-  --btn: #e4657e;
-  --btn-ink: #ffffff;
-  --acento: #e4657e;
-  --sombra: 0 1px 2px rgba(30, 20, 30, 0.04), 0 10px 28px -16px rgba(30, 20, 30, 0.16);
-}
-.tema-app.noite {
-  --surface: #17141b;
-  --surface-2: #201b25;
-  --bg: #0e0c11;
-  --ink: #f5f1f4;
-  --ink-soft: #b8aebb;
-  --ink-mute: #8c8290;
-  --line: #2a2530;
-  --rosa-t: #2f1b25;
-  --azul-t: #172331;
-  --salvia-t: #14261d;
-  --manteiga-t: #2a2316;
-  --lilas-t: #221c34;
-  --btn: #f07a92;
-  --btn-ink: #1b0d13;
-  --acento: #f07a92;
-  --sombra: none;
-}
-.tema-app body { font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif; }
-.tema-app h1, .tema-app h2, .tema-app h3, .tema-app .font-serif {
-  font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif; font-variation-settings: normal; letter-spacing: -0.02em; font-weight: 700;
-}
-.tema-app .font-extrabold { font-weight: 700; }
-.tema-app ::selection { background: var(--rosa-t); }
-
 @theme {
   --font-serif: "Fraunces Variable", Georgia, serif;
   --font-sans: "Nunito", system-ui, sans-serif;
@@ -122,7 +78,6 @@
   --color-lilas-t: var(--lilas-t);
   --color-btn: var(--btn);
   --color-btn-ink: var(--btn-ink);
-  --color-acento: var(--acento);
 
   --shadow-macia: var(--sombra);
   --animate-flutua: flutua 6s ease-in-out infinite;

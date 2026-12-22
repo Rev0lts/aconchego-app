@@ -42,17 +42,17 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
       <div ref={trilho} className="sem-barra flex gap-2 overflow-x-auto px-4 pb-4">
         {fases.map((x) => (
           <motion.button key={x.mes} data-on={x.mes === mes ? "1" : "0"} whileTap={{ scale: 0.93 }} onClick={() => setMes(x.mes)}
-            className={cx("shrink-0 rounded-full border px-4 py-2 text-sm font-extrabold", x.mes === mes ? "border-acento bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
+            className={cx("shrink-0 rounded-full border-2 px-4 py-2 text-sm font-extrabold", x.mes === mes ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
             {comEmoji(x.mes === atual && "● ")}{comEmoji(x.mes)}º mês
           </motion.button>
         ))}
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={mes} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="space-y-3 px-4">
-          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-lilas-t via-rosa-t to-azul-t p-6 text-ink">
+          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-lilas-200 via-rosa-100 to-azul-100 p-6 text-ameixa">
             <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-lilas-400">{comEmoji(mes)}º mês{comEmoji(mes === atual ? ` · fase atual de ${bebe.nome}` : "")}</span>
             <h2 className="mt-1 text-[1.7rem] font-semibold leading-tight">{comEmoji(f.titulo)}</h2>
-            <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-surface/40" />
+            <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/40" />
           </div>
           {blocos.map(({ t, v, Ic, bg, cor }) => (
             <div key={t} className={cx("flex gap-3 rounded-[24px] p-4", bg)}>
@@ -68,7 +68,7 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
                 const k = `${mes}-${i}`, ok = !!vistos[k];
                 return (
                   <motion.button key={k} whileTap={{ scale: 0.98 }} onClick={() => setVistos({ ...vistos, [k]: !ok })}
-                    className={cx("flex w-full items-center gap-3 rounded-2xl border p-3 text-left", ok ? "border-transparent bg-salvia-t" : "border-linha")}>
+                    className={cx("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left", ok ? "border-transparent bg-salvia-t" : "border-linha")}>
                     <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", ok ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{ok && <Check size={14} strokeWidth={3.5} />}</span>
                     {comEmoji(m)}
                   </motion.button>

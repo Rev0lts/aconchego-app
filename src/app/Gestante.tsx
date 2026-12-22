@@ -10,7 +10,7 @@ import { PrimeirosPassos } from "./Passos";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, uid, useAgenda } from "../lib/dados";
 import { VACINAS_GESTANTE, FONTE_VACINAS } from "../lib/vacinas";
 import { dur, hhmm, hojeISO, ls, useAgora, useLocal } from "../lib/store";
-import { Botao, Campo, Cartao, Confete, Folha, Lua, cx, inputCls, useToast } from "../ui";
+import { Botao, Campo, Cartao, Confete, Folha, Lua, Nuvem, cx, inputCls, useToast } from "../ui";
 
 /* ---------------- Contas da gestação ---------------- */
 export function gestacao(dpp: string) {
@@ -55,12 +55,13 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
   const nome = bebe.nome || "o bebê";
   return (
     <div className="space-y-4 px-4 pt-[calc(12px+env(safe-area-inset-top))]">
-      <section className="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-rosa-t via-lilas-t to-azul-t p-5 pb-6 text-ink">
+      <section className="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 p-5 pb-6 text-ameixa">
         <Lua className="absolute right-5 top-4 h-11 w-11 opacity-80" />
+        <Nuvem className="absolute -bottom-3 -left-4 w-40 opacity-80" />
         <p className="relative text-sm font-bold opacity-80">Oi{comEmoji(mae ? `, ${mae}` : "")} <Emoji e="💗" /></p>
         <h1 className="relative mt-1 font-serif text-[2.2rem] font-semibold leading-none">{comEmoji(g.texto)}</h1>
         <p className="relative mt-2 text-sm font-bold opacity-75">{comEmoji(g.tri)}º trimestre · {comEmoji(g.faltam > 0 ? `faltam ${g.faltam} dias para a data prevista` : g.faltam === 0 ? "a data prevista é hoje!" : `${-g.faltam} dias depois da data prevista`)}</p>
-        <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-surface/60">
+        <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-white/60">
           <motion.div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-lilas-400" initial={{ width: 0 }} animate={{ width: `${Math.min(100, (g.dias / 280) * 100)}%` }} transition={{ duration: 1 }} />
         </div>
         <div className="relative mt-1 flex justify-between text-[10px] font-extrabold opacity-60"><span>1º tri</span><span>2º tri</span><span>3º tri</span><span>40 sem</span></div>
@@ -162,7 +163,7 @@ export function Preparo({ ctx }: { ctx: Ctx }) {
   const g = gestacao(ctx.bebe!.nasc);
   const Item = ({ t }: { t: string }) => (
     <button onClick={() => setMala({ ...mala, [t]: !mala[t] })} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left">
-      <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors", mala[t] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{mala[t] && <Check size={14} strokeWidth={3.5} />}</span>
+      <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors", mala[t] ? "border-salvia-400 bg-salvia-400 text-white" : "border-linha")}>{mala[t] && <Check size={14} strokeWidth={3.5} />}</span>
       <span className={cx("text-sm", mala[t] && "text-ink-mute line-through")}>{comEmoji(t)}</span>
     </button>
   );
@@ -218,7 +219,7 @@ export function Contracoes() {
         <motion.button whileTap={{ scale: 0.96 }} onClick={() => {
           if (atual) setCs(cs.map((c) => (c.id === atual.id ? { ...c, fim: Date.now() } : c)));
           else { setCs([...cs, { id: uid(), ini: Date.now() }]); }
-        }} className={cx("mx-auto grid aspect-square w-64 place-items-center rounded-full text-center shadow-macia transition-colors", atual ? "bg-gradient-to-br from-rosa-300 to-rosa-400 text-white" : "bg-gradient-to-br from-lilas-t to-rosa-t text-ink")}>
+        }} className={cx("mx-auto grid aspect-square w-64 place-items-center rounded-full text-center shadow-macia transition-colors", atual ? "bg-gradient-to-br from-rosa-300 to-rosa-400 text-white" : "bg-gradient-to-br from-lilas-100 to-rosa-100 text-ameixa")}>
           <div>
             {atual ? <Square size={36} className="mx-auto" fill="currentColor" /> : <Play size={40} className="mx-auto" fill="currentColor" />}
             <p className="mt-2 font-serif text-4xl font-semibold tabular-nums">{comEmoji(atual ? seg((agora - atual.ini) / 1000) : "Começou")}</p>

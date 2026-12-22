@@ -61,7 +61,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
         </motion.h1>
         <p className="mb-6 mt-2 text-ink-soft">Digite o e-mail que você usou na compra para entrar no seu cantinho.</p>
         <form onSubmit={enviar} className="space-y-3">
-          <label className="flex items-center gap-3 rounded-2xl border border-linha bg-surface px-4 focus-within:border-rosa-400">
+          <label className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface px-4 focus-within:border-rosa-400">
             <Mail className="text-ink-mute" size={20} />
             <input
               type="email" required inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
@@ -69,7 +69,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
             />
           </label>
           <Botao type="submit" disabled={carregando} className="w-full text-lg">{comEmoji(carregando ? "Entrando…" : "Entrar")}</Botao>
-          {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-rosa-t p-3 text-sm text-rosa-600">{comEmoji(erro)}</motion.p>}
+          {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-rosa-50 p-3 text-sm text-rosa-600">{comEmoji(erro)}</motion.p>}
         </form>
         <p className="mt-8 text-sm text-ink-mute">Acabou de comprar? O acesso é liberado em até 2 minutos depois da aprovação do pagamento. No Pix, costuma ser na hora.</p>
       </div>
