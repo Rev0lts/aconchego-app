@@ -78,7 +78,7 @@ function Guia({ ctx, fechar }: { ctx: Ctx; fechar: () => void }) {
   const p = passos[passo];
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[60] flex flex-col bg-[#0d0f22] px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(18px+env(safe-area-inset-top))] text-[#eef0ff]">
+      className="fixed inset-0 z-[60] flex flex-col bg-[#12110f] px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(18px+env(safe-area-inset-top))] text-[#f1ede4]">
       <div className="flex items-center justify-between">
         <span className="text-sm font-bold opacity-60">Modo madrugada</span>
         <button onClick={fechar} aria-label="Fechar" className="opacity-70"><X /></button>
@@ -93,7 +93,7 @@ function Guia({ ctx, fechar }: { ctx: Ctx; fechar: () => void }) {
       </AnimatePresence>
       <div className="space-y-2.5">
         {p.botoes.map((b, k) => (
-          <button key={b.t} onClick={b.f} className={cx("w-full rounded-full py-4 text-lg font-extrabold", k === 0 ? "bg-[#ffa071] text-[#2b1306]" : "border border-white/15 text-[#eef0ff]")}>{comEmoji(b.t)}</button>
+          <button key={b.t} onClick={b.f} className={cx("w-full rounded-full py-4 text-lg font-extrabold", k === 0 ? "bg-[#c9b48a] text-[#181713]" : "border border-white/15 text-[#f1ede4]")}>{comEmoji(b.t)}</button>
         ))}
       </div>
     </motion.div>

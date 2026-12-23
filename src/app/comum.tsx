@@ -34,8 +34,8 @@ export function diaAtual() {
 export function Cabecalho({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children?: React.ReactNode }) {
   return (
     <header className="px-5 pb-3 pt-[calc(22px+env(safe-area-inset-top))]">
-      <span className="text-[14px] font-semibold text-ink-mute">{comEmoji(etiqueta)}</span>
-      <h1 className="mt-0.5 text-[2rem] font-semibold leading-[1.1]">{comEmoji(titulo)}</h1>
+      <span className="text-[13px] font-medium tracking-wide text-ink-mute">{comEmoji(etiqueta)}</span>
+      <h1 className="mt-1 text-[2.6rem] leading-[1.02]">{comEmoji(titulo)}</h1>
       {comEmoji(children)}
     </header>
   );

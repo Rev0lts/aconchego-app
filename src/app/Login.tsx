@@ -49,29 +49,30 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_80%_0%,#fbe1e5_0,transparent_55%),radial-gradient(ellipse_at_0%_100%,#e3f0f8_0,transparent_50%)] bg-fundo noite:bg-[radial-gradient(ellipse_at_80%_0%,#4e3a4a_0,transparent_55%),radial-gradient(ellipse_at_0%_100%,#36404f_0,transparent_50%)]">
-      <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-6 pb-10 pt-[calc(24px+env(safe-area-inset-top))]">
-        <div className="mb-4 flex items-center gap-3">
-          <Logo tamanho={44} />
-          <span className="font-serif text-2xl font-semibold">Aconchego</span>
+    <div className="min-h-dvh bg-fundo">
+      <div className="mx-auto flex min-h-dvh max-w-[460px] flex-col px-6 pb-10 pt-[calc(28px+env(safe-area-inset-top))]">
+        <div className="flex items-center justify-between border-b border-ink pb-3">
+          <span className="font-serif text-[1.7rem] leading-none">Aconchego</span>
+          <span className="text-[13px] text-ink-mute">o app do bebê</span>
         </div>
-        <CeuIlustrado />
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-[2rem] font-semibold leading-tight">
-          Bem-vinda, mamãe <Emoji e="💗" />
-        </motion.h1>
-        <p className="mb-6 mt-2 text-ink-soft">Digite o e-mail que você usou na compra para entrar no seu cantinho.</p>
-        <form onSubmit={enviar} className="space-y-3">
-          <label className="flex items-center gap-3 rounded-2xl border border-linha bg-surface px-4 focus-within:border-rosa-400">
-            <Mail className="text-ink-mute" size={20} />
-            <input
-              type="email" required inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="seuemail@exemplo.com" className="w-full bg-transparent py-4 text-lg outline-none placeholder:text-ink-mute"
-            />
-          </label>
-          <Botao type="submit" disabled={carregando} className="w-full text-lg">{comEmoji(carregando ? "Entrando…" : "Entrar")}</Botao>
-          {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-rosa-t p-3 text-sm text-rosa-600">{comEmoji(erro)}</motion.p>}
-        </form>
-        <p className="mt-8 text-sm text-ink-mute">Acabou de comprar? O acesso é liberado em até 2 minutos depois da aprovação do pagamento. No Pix, costuma ser na hora.</p>
+        <div className="flex flex-1 flex-col justify-center py-10">
+          <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-[3.4rem] leading-[0.95]">
+            A rotina do seu bebê, num lugar só.
+          </motion.h1>
+          <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">Entre com o e-mail que você usou na compra.</p>
+          <form onSubmit={enviar} className="mt-8 space-y-3">
+            <label className="flex items-center gap-3 border-b border-ink pb-1 focus-within:border-luz">
+              <Mail className="text-ink-mute" size={20} strokeWidth={1.7} />
+              <input
+                type="email" required inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                placeholder="seuemail@exemplo.com" className="w-full bg-transparent py-3 text-[19px] outline-none placeholder:text-ink-mute"
+              />
+            </label>
+            <Botao type="submit" disabled={carregando} className="!mt-6 w-full text-[17px]">{carregando ? "Entrando…" : "Entrar"}</Botao>
+            {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border-l-2 border-luz pl-3 text-[15px] text-ink-soft">{erro}</motion.p>}
+          </form>
+        </div>
+        <p className="border-t border-linha pt-4 text-[14px] leading-relaxed text-ink-mute">Acabou de comprar? O acesso é liberado em até 2 minutos depois da aprovação do pagamento. No Pix, costuma ser na hora.</p>
       </div>
     </div>
   );

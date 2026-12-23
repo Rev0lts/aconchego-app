@@ -57,7 +57,6 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
     <div className="space-y-4 px-4 pt-[calc(12px+env(safe-area-inset-top))]">
       <section className="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-rosa-t via-lilas-t to-azul-t p-5 pb-6 text-ink">
         <Lua className="absolute right-5 top-4 h-11 w-11 opacity-80" />
-        <Nuvem className="absolute -bottom-3 -left-4 w-40 opacity-80" />
         <p className="relative text-sm font-bold opacity-80">Oi{comEmoji(mae ? `, ${mae}` : "")} <Emoji e="💗" /></p>
         <h1 className="relative mt-1 font-serif text-[2.2rem] font-semibold leading-none">{comEmoji(g.texto)}</h1>
         <p className="relative mt-2 text-sm font-bold opacity-75">{comEmoji(g.tri)}º trimestre · {comEmoji(g.faltam > 0 ? `faltam ${g.faltam} dias para a data prevista` : g.faltam === 0 ? "a data prevista é hoje!" : `${-g.faltam} dias depois da data prevista`)}</p>
@@ -265,7 +264,7 @@ export function SaudeGestante({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <Cabecalho etiqueta="Saúde" titulo="Minha pasta do pré-natal" />
-      <div className="space-y-5 px-4">
+      <div className="space-y-8 px-4 pt-4">
         <Documentos />
         <section>
           <h2 className="mb-2.5 flex items-center gap-2 px-1 text-xl font-semibold"><span><Emoji e="💉" /></span>Vacinas da gestação</h2>

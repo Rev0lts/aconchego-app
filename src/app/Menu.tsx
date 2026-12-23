@@ -42,8 +42,8 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
           if (a === "mais") return (
             <div key="mais" className="flex flex-1 justify-center">
               <motion.button whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro()} aria-label="Registrar"
-                className="-mt-7 grid h-[58px] w-[58px] place-items-center rounded-full bg-luz text-btn-ink shadow-[0_0_0_6px_var(--bg),0_12px_30px_-6px_var(--luz)]">
-                <Plus size={30} strokeWidth={2.6} />
+                className="-mt-7 grid h-[58px] w-[58px] place-items-center rounded-full bg-btn text-btn-ink shadow-[0_0_0_6px_var(--bg)]">
+                <Plus size={26} strokeWidth={2} />
               </motion.button>
             </div>
           );
@@ -114,7 +114,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
   return (
     <Folha aberta={aberto} fechar={fechar}>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[1.6rem] font-semibold">Menu</h2>
+        <h2 className="text-[2.4rem] leading-none">Menu</h2>
         <button aria-label="Fechar menu" onClick={fechar} className="grid h-11 w-11 place-items-center rounded-2xl border border-linha text-ink-soft"><X size={20} /></button>
       </div>
       <div className="space-y-5 pb-2">
@@ -126,7 +126,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
                 const ativo = !!it.ir && (it.ir === "/app" ? loc.pathname === "/app" || loc.pathname === "/app/" : loc.pathname.startsWith(it.ir)) && it.rot !== "Cópia de segurança";
                 return (
                   <button key={it.rot} onClick={() => { fechar(); if (it.ir) navigate(it.ir); else setTimeout(() => it.acao?.(), 250); }}
-                    className={cx("flex w-full items-center gap-4 rounded-2xl border px-3 py-3.5 text-left text-[16px] font-bold transition-colors",
+                    className={cx("flex w-full items-center gap-4 rounded-2xl border px-3 py-3.5 text-left text-[16px] font-medium transition-colors",
                       ativo ? "border-linha bg-surface-2 text-ink" : "border-transparent text-ink-soft active:bg-surface-2")}>
                     <it.Ic size={21} className={ativo ? "text-luz" : "text-ink-mute"} strokeWidth={2} />
                     <span className="flex-1">{it.rot}</span>

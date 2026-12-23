@@ -39,7 +39,7 @@ export function Sons() {
             const ativo = som.tocando && som.tipo === s.id;
             return (
               <motion.button key={s.id} whileTap={{ scale: 0.96 }} onClick={() => (ativo ? parar() : iniciar(s.id, pref.min))}
-                className={cx("relative overflow-hidden rounded-[22px] p-4 text-left transition-colors", ativo ? "bg-gradient-to-br from-[#2b3170] to-[#3d3f8f] text-white" : "bg-surface-2")}>
+                className={cx("relative overflow-hidden rounded-[22px] p-4 text-left transition-colors", ativo ? "bg-gradient-to-br from-[#1f211a] to-[#2b2f21] text-white" : "bg-surface-2")}>
                 <span className="text-3xl">{comEmoji(s.emoji)}</span>
                 <p className="mt-1 font-bold">{comEmoji(s.nome)}</p>
                 <p className={cx("text-xs", ativo ? "opacity-80" : "text-ink-soft")}>{comEmoji(s.desc)}</p>
@@ -84,7 +84,7 @@ export function MiniPlayer() {
       {som.tocando && s && (
         <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
           className="fixed inset-x-0 bottom-[calc(92px+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
-          <div className="flex items-center gap-3 rounded-full bg-[#1a1d45] py-2 pl-4 pr-2 text-sm text-white shadow-lg">
+          <div className="flex items-center gap-3 rounded-full bg-[#141510] py-2 pl-4 pr-2 text-sm text-white shadow-lg">
             <button onClick={abrirSons} className="flex items-center gap-2 font-bold"><span className="text-lg">{comEmoji(s.emoji)}</span>{comEmoji(s.nome)}{som.fimEm ? <span className="opacity-70">· {comEmoji(dur(Math.max(1, (som.fimEm - agora) / 6e4)))}</span> : null}</button>
             <button aria-label="Parar som" onClick={parar} className="grid h-8 w-8 place-items-center rounded-full bg-white/15"><Square size={13} fill="currentColor" /></button>
           </div>

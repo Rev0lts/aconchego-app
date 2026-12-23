@@ -56,8 +56,8 @@ export default function Saude({ ctx }: { ctx: Ctx }) {
 function Secao({ titulo, emoji, acao, children }: { titulo: string; emoji: string; acao?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section>
-      <div className="mb-2.5 flex items-center justify-between px-1">
-        <h2 className="flex items-center gap-2 text-xl font-semibold"><span>{comEmoji(emoji)}</span>{comEmoji(titulo)}</h2>
+      <div className="mb-3 flex items-end justify-between border-b border-ink pb-2">
+        <h2 className="text-[1.9rem] leading-none" data-emoji={emoji}>{comEmoji(titulo)}</h2>
         {comEmoji(acao)}
       </div>
       {comEmoji(children)}
@@ -65,7 +65,7 @@ function Secao({ titulo, emoji, acao, children }: { titulo: string; emoji: strin
   );
 }
 const BotaoMais = ({ onClick, rot = "Adicionar" }: { onClick: () => void; rot?: string }) => (
-  <button onClick={onClick} className="flex items-center gap-1 rounded-full bg-rosa-t px-3 py-1.5 text-sm font-extrabold text-rosa-600 noite:text-rosa-200"><Plus size={15} /> {comEmoji(rot)}</button>
+  <button onClick={onClick} className="flex items-center gap-1 text-[14px] font-semibold text-ink"><Plus size={15} /> {comEmoji(rot)}</button>
 );
 
 /* ---------------- Receitas e documentos ---------------- */

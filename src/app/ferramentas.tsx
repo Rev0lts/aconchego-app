@@ -218,7 +218,7 @@ export function TocadorRitual({ passos, fechar }: { passos: string[]; fechar: ()
   const fim = i >= passos.length - 1;
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[#232748] to-[#11132a] px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(20px+env(safe-area-inset-top))] text-[#eef0ff]">
+      className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[#23211d] to-[#12110f] px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(20px+env(safe-area-inset-top))] text-[#f1ede4]">
       <div className="flex items-center justify-between">
         <span className="text-sm font-bold opacity-70">Ritual · passo {comEmoji(i + 1)} de {comEmoji(passos.length)}</span>
         <button onClick={fechar} aria-label="Fechar"><X /></button>
@@ -232,7 +232,7 @@ export function TocadorRitual({ passos, fechar }: { passos: string[]; fechar: ()
           <p className="mt-6 font-serif text-4xl font-semibold tabular-nums">{comEmoji(Math.floor(seg / 60))}:{comEmoji(String(seg % 60).padStart(2, "0"))}<span className="text-lg opacity-60"> / {comEmoji(p.min)} min</span></p>
         </motion.div>
       </AnimatePresence>
-      <button onClick={() => (fim ? fechar() : setI(i + 1))} className="rounded-full bg-rosa-300 py-4 text-lg font-extrabold text-[#2b1306]">
+      <button onClick={() => (fim ? fechar() : setI(i + 1))} className="rounded-full bg-rosa-300 py-4 text-lg font-extrabold text-[#181713]">
         {comEmoji(fim ? "Boa noite 💗" : "Próximo passo")}
       </button>
     </motion.div>
@@ -471,7 +471,7 @@ export function Madrugada({ concluir, feita }: P) {
         <p className="mt-2 text-xs text-ink-mute">Choro forte, você entra na hora. A pausa é para resmungos.</p>
       </div>
       <button onClick={() => { abrirMadrugada(); if (!feita) concluir(); }}
-        className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-br from-[#2b3170] to-[#3d3f8f] p-5 text-left text-[#eef0ff]">
+        className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-br from-[#1f211a] to-[#2b2f21] p-5 text-left text-[#f1ede4]">
         <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Testar agora</p><p className="font-serif text-2xl font-semibold">Abrir o modo madrugada</p></div>
         <Moon size={32} />
       </button>

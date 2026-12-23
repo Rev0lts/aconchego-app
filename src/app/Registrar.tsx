@@ -16,7 +16,7 @@ const OPCOES = [
   { id: "mamada", emoji: "🍼", nome: "Mamada", cor: "from-manteiga-t to-rosa-t" },
   { id: "fralda", emoji: "🧷", nome: "Fralda", cor: "from-azul-t to-salvia-t" },
   { id: "remedio", emoji: "💊", nome: "Remédio", cor: "from-rosa-t to-lilas-t" },
-  { id: "temp", emoji: "🌡️", nome: "Temperatura", cor: "from-[#ffd9c4] to-manteiga-t" },
+  { id: "temp", emoji: "🌡️", nome: "Temperatura", cor: "from-[#ece3d0] to-manteiga-t" },
   { id: "nota", emoji: "📝", nome: "Anotação", cor: "from-salvia-t to-azul-t" },
 ];
 
@@ -233,7 +233,7 @@ function FormTemp({ nasc, pronto }: { nasc: string; pronto: () => void }) {
   const febre = c >= 37.8;
   return (
     <div className="space-y-4">
-      <div className={cx("rounded-[26px] p-6 text-center text-ink", febre ? "bg-gradient-to-br from-[#ffd0b8] to-rosa-t" : "bg-gradient-to-br from-salvia-t to-azul-t")}>
+      <div className={cx("rounded-[26px] p-6 text-center text-ink", febre ? "bg-gradient-to-br from-[#e9e1d1] to-rosa-t" : "bg-gradient-to-br from-salvia-t to-azul-t")}>
         <div className="flex items-center justify-center gap-4">
           <button onClick={() => setC(+(c - 0.1).toFixed(1))} className="h-12 w-12 rounded-full bg-surface/80 text-2xl font-bold">−</button>
           <span className="font-serif text-5xl font-semibold tabular-nums">{comEmoji(c.toFixed(1).replace(".", ","))}°</span>
