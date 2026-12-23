@@ -125,10 +125,10 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
         <h2 className="text-[1.8rem] leading-none">Menu</h2>
         <button aria-label="Fechar menu" onClick={fechar} className="grid h-11 w-11 place-items-center rounded-2xl border border-linha text-ink-soft"><X size={20} /></button>
       </div>
-      <div className="space-y-5 pb-2">
+      <div className="space-y-6 pb-2">
         {grupos.map((g) => (
           <div key={g.titulo}>
-            <p className="mb-1.5 px-3 text-[13px] font-extrabold text-rosa-600">{g.titulo}</p>
+            <p className="mb-2 flex items-center gap-2 px-2 font-serif text-[1.2rem] leading-none text-ink"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-rosa-300 to-rosa-400" />{g.titulo}</p>
             <div className="space-y-0.5">
               {g.itens.map((it, k) => {
                 const ativo = !!it.ir && (it.ir === "/app" ? loc.pathname === "/app" || loc.pathname === "/app/" : loc.pathname.startsWith(it.ir)) && it.rot !== "Cópia de segurança";
