@@ -100,7 +100,7 @@ export function Documentos() {
       {docs.length > 0 && (
         <div className="sem-barra mb-3 flex gap-2 overflow-x-auto">
           {["todos", ...Object.keys(TIPOS_DOC)].map((t) => (
-            <button key={t} onClick={() => setFiltro(t)} className={cx("shrink-0 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold", filtro === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
+            <button key={t} onClick={() => setFiltro(t)} className={cx("shrink-0 rounded-full border px-3 py-1.5 text-xs font-extrabold", filtro === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
               {comEmoji(t === "todos" ? "Todos" : TIPOS_DOC[t as Documento["tipo"]])}
             </button>
           ))}
@@ -122,7 +122,7 @@ export function Documentos() {
             <img src={novo.preview} alt="" className="max-h-64 w-full rounded-[22px] object-contain bg-surface-2" />
             <div className="flex flex-wrap gap-2">
               {(Object.keys(TIPOS_DOC) as Documento["tipo"][]).map((t) => (
-                <button key={t} onClick={() => setMeta({ ...meta, tipo: t })} className={cx("rounded-full border-2 px-3 py-1.5 text-sm font-bold", meta.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(TIPOS_DOC[t])}</button>
+                <button key={t} onClick={() => setMeta({ ...meta, tipo: t })} className={cx("rounded-full border px-3 py-1.5 text-sm font-bold", meta.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(TIPOS_DOC[t])}</button>
               ))}
             </div>
             <Campo rot="Nome"><input value={meta.titulo} onChange={(e) => setMeta({ ...meta, titulo: e.target.value })} placeholder="Ex.: Receita amoxicilina" className={inputCls} /></Campo>
@@ -318,8 +318,8 @@ export function BotaoResumo({ nome }: { nome: string }) {
     <motion.button whileTap={{ scale: 0.98 }} disabled={gerando} onClick={async () => {
       setGerando(true);
       try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF. Tente de novo."); } finally { setGerando(false); }
-    }} className="flex w-full items-center gap-4 rounded-[26px] bg-gradient-to-br from-azul-200 via-lilas-100 to-rosa-100 p-4 text-left text-ameixa shadow-macia">
-      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/80"><FileText size={26} className="text-azul-400" /></span>
+    }} className="flex w-full items-center gap-4 rounded-[26px] bg-gradient-to-br from-azul-t via-lilas-t to-rosa-t p-4 text-left text-ink shadow-macia">
+      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-surface/80"><FileText size={26} className="text-azul-400" /></span>
       <div className="flex-1">
         <p className="font-serif text-lg font-semibold leading-tight">{comEmoji(gerando ? "Montando o resumo…" : "Resumo para o pediatra")}</p>
         <p className="text-sm opacity-80">PDF com as últimas 2 semanas de {comEmoji(nome)}: sono, mamadas, febres, remédios e suas dúvidas.</p>

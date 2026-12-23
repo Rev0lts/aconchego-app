@@ -8,6 +8,8 @@ import "@fontsource/nunito/400.css";
 import "@fontsource/nunito/600.css";
 import "@fontsource/nunito/700.css";
 import "@fontsource/nunito/800.css";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/figtree";
 import "./index.css";
 import Landing from "./landing/Landing";
 import { ToastProvider } from "./ui";

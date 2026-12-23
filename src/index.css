@@ -37,6 +37,39 @@
   --sombra: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
 }
 
+/* ================= Identidade do app: "luz de cabeceira" ================= */
+.tema-app {
+  --bg: #f3f5fa; --surface: #ffffff; --surface-2: #eaeef6;
+  --ink: #1c2140; --ink-soft: #4f5677; --ink-mute: #7f86a3; --line: #dfe3ee;
+  --rosa-t: #ffeadf; --azul-t: #e4eaff; --salvia-t: #dff2e6; --manteiga-t: #fff2d4; --lilas-t: #ebe7ff;
+  --btn: #f7905f; --btn-ink: #2b1306; --luz: #f7905f; --sono: #6c74d6;
+  --sombra: 0 1px 0 rgba(28, 33, 64, 0.04), 0 12px 30px -18px rgba(28, 33, 64, 0.22);
+  --color-creme: #f3f5fa;
+  --color-rosa-50: #fff5ef; --color-rosa-100: #ffe7da; --color-rosa-200: #ffd0b8; --color-rosa-300: #ffb18b; --color-rosa-400: #f7905f; --color-rosa-600: #c8582a;
+  --color-ameixa: #1c2140; --color-ameixa-soft: #4f5677;
+  --color-azul-100: #e4eaff; --color-azul-200: #cfd8ff; --color-azul-400: #6f86e8;
+  --color-lilas-100: #ebe7ff; --color-lilas-200: #dcd5ff; --color-lilas-400: #8a7fe0;
+  --color-salvia-100: #dff2e6; --color-salvia-200: #c8e8d3; --color-salvia-400: #4fae7a; --color-salvia-600: #2f7a52;
+  --color-manteiga-100: #fff2d4; --color-manteiga-200: #ffe6ab; --color-manteiga-400: #e8a93a;
+}
+.tema-app.noite {
+  --bg: #11132a; --surface: #1a1d3a; --surface-2: #232748;
+  --ink: #eef0ff; --ink-soft: #aeb4d8; --ink-mute: #7e85ad; --line: #2c3158;
+  --rosa-t: #3a2633; --azul-t: #222b57; --salvia-t: #1b3236; --manteiga-t: #352e2a; --lilas-t: #2a2756;
+  --btn: #ffa071; --btn-ink: #2b1306; --luz: #ffa071; --sono: #8f97ff;
+  --sombra: none;
+  --color-rosa-600: #ffb08a; --color-salvia-600: #7fd3a4;
+}
+.tema-app body { font-family: "Figtree Variable", system-ui, sans-serif; background: var(--bg); }
+.tema-app h1, .tema-app h2, .tema-app h3, .tema-app .font-serif {
+  font-family: "Bricolage Grotesque Variable", "Figtree Variable", sans-serif;
+  font-variation-settings: normal; font-optical-sizing: auto; letter-spacing: -0.025em; font-weight: 650;
+}
+.tema-app .font-extrabold { font-weight: 700; }
+.tema-app .uppercase { text-transform: none; letter-spacing: 0; }
+.tema-app :focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
+.tema-app ::selection { background: var(--rosa-t); }
+
 @theme {
   --font-serif: "Fraunces Variable", Georgia, serif;
   --font-sans: "Nunito", system-ui, sans-serif;
@@ -78,6 +111,8 @@
   --color-lilas-t: var(--lilas-t);
   --color-btn: var(--btn);
   --color-btn-ink: var(--btn-ink);
+  --color-luz: var(--luz);
+  --color-sono: var(--sono);
 
   --shadow-macia: var(--sombra);
   --animate-flutua: flutua 6s ease-in-out infinite;

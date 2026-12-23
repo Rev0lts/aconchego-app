@@ -122,7 +122,7 @@ function Painel({ ctx }: { ctx: Ctx }) {
     <div className="space-y-5">
       {/* Esta noite */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#5a4d72] via-[#7a5065] to-[#3b3040] p-6 text-white shadow-macia">
+        className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2b3170] via-[#3d3f8f] to-[#1a1d45] p-6 text-white shadow-macia">
         {[...Array(9)].map((_, i) => <span key={i} className="absolute h-1 w-1 animate-[brilha_3s_ease-in-out_infinite] rounded-full bg-white" style={{ left: `${(i * 37) % 95}%`, top: `${(i * 23) % 60}%`, animationDelay: `${i * 0.3}s` }} />)}
         <p className="relative text-xs font-extrabold uppercase tracking-wider opacity-80">Esta noite</p>
         {hd ? (
@@ -139,7 +139,7 @@ function Painel({ ctx }: { ctx: Ctx }) {
         {falta !== null && falta < 120 && <p className="relative mt-3 rounded-2xl bg-white/15 px-3 py-2 text-sm font-bold"><Emoji e="✨" /> Faltam {comEmoji(dur(falta))} para começar o ritual</p>}
         {hd && !hd.chegou && <p className="relative mt-2 text-xs opacity-80">A cada 2 noites boas o horário adianta 15 min. Faltam {comEmoji(hd.faltam)} ajuste{comEmoji(hd.faltam === 1 ? "" : "s")} até o horário ideal.</p>}
         <div className="relative mt-4 grid grid-cols-2 gap-2">
-          <button onClick={() => setTocando(true)} className="flex items-center justify-center gap-2 rounded-full bg-white py-3 font-extrabold text-ameixa"><Play size={18} fill="currentColor" /> Ritual guiado</button>
+          <button onClick={() => setTocando(true)} className="flex items-center justify-center gap-2 rounded-full bg-white py-3 font-extrabold text-[#1c2140]"><Play size={18} fill="currentColor" /> Ritual guiado</button>
           <button onClick={abrirMadrugada} className="flex items-center justify-center gap-2 rounded-full bg-white/20 py-3 font-extrabold"><Moon size={18} /> Acordou</button>
         </div>
       </motion.div>
@@ -211,7 +211,7 @@ function Painel({ ctx }: { ctx: Ctx }) {
           <p className="mb-2.5 px-1 text-sm text-ink-soft">Leituras de 1 minuto, quando quiser.</p>
           <div className="sem-barra -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
             {guia.map((g: any) => (
-              <motion.button key={g.dia} whileTap={{ scale: 0.97 }} onClick={() => setAberta(`guia-${g.dia}`)} className="w-44 shrink-0 rounded-[22px] bg-gradient-to-br from-manteiga-100 to-rosa-100 p-4 text-left text-ameixa">
+              <motion.button key={g.dia} whileTap={{ scale: 0.97 }} onClick={() => setAberta(`guia-${g.dia}`)} className="w-44 shrink-0 rounded-[22px] bg-gradient-to-br from-manteiga-t to-rosa-t p-4 text-left text-ink">
                 <span className="text-2xl">{comEmoji(g.cards?.[0]?.emoji)}</span><p className="mt-2 font-bold leading-tight">{comEmoji(g.titulo)}</p><p className="mt-1 text-xs opacity-80">{comEmoji(g.cards?.length)} cartões</p>
               </motion.button>
             ))}
@@ -275,7 +275,7 @@ function Semana({ ev }: { ev: ReturnType<typeof useDiario>["ev"] }) {
             {dias.map((x, i) => (
               <div key={x.iso} className="flex flex-1 flex-col items-center gap-1">
                 <span className="text-[10px] font-bold text-ink-mute">{comEmoji(x.total ? dur(x.total).replace(" min", "") : "")}</span>
-                <motion.div initial={{ height: 0 }} animate={{ height: `${Math.max(4, (x.total / max) * 88)}px` }} transition={{ delay: i * 0.05 }} className={cx("w-full rounded-t-xl", i === 6 ? "bg-rosa-400" : "bg-lilas-200")} />
+                <motion.div initial={{ height: 0 }} animate={{ height: `${Math.max(4, (x.total / max) * 88)}px` }} transition={{ delay: i * 0.05 }} className={cx("w-full rounded-t-xl", i === 6 ? "bg-rosa-400" : "bg-lilas-t")} />
               </div>
             ))}
           </div>

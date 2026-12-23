@@ -34,8 +34,8 @@ export function diaAtual() {
 export function Cabecalho({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children?: React.ReactNode }) {
   return (
     <header className="px-5 pb-3 pt-[calc(22px+env(safe-area-inset-top))]">
-      <span className="text-[11px] font-extrabold uppercase tracking-[.1em] text-rosa-600 noite:text-rosa-300">{comEmoji(etiqueta)}</span>
-      <h1 className="mt-0.5 text-[1.85rem] font-semibold leading-tight">{comEmoji(titulo)}</h1>
+      <span className="text-[14px] font-semibold text-ink-mute">{comEmoji(etiqueta)}</span>
+      <h1 className="mt-0.5 text-[2rem] font-semibold leading-[1.1]">{comEmoji(titulo)}</h1>
       {comEmoji(children)}
     </header>
   );
@@ -43,12 +43,12 @@ export function Cabecalho({ etiqueta, titulo, children }: { etiqueta: string; ti
 
 export function Bloqueado({ nome, desc, url, emoji }: { nome: string; desc: string; url: string; emoji: string }) {
   return (
-    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 p-6 text-center text-ameixa">
-      <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-white/80 text-2xl">{comEmoji(emoji)}</div>
-      <div className="mb-1 inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-1 text-xs font-extrabold"><Lock size={12} /> Conteúdo extra</div>
+    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-rosa-t via-lilas-t to-azul-t p-6 text-center text-ink">
+      <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-surface/80 text-2xl">{comEmoji(emoji)}</div>
+      <div className="mb-1 inline-flex items-center gap-1 rounded-full bg-surface/70 px-3 py-1 text-xs font-extrabold"><Lock size={12} /> Conteúdo extra</div>
       <h2 className="mt-2 text-xl font-semibold">{comEmoji(nome)}</h2>
-      <p className="mx-auto mt-1 max-w-[30ch] text-sm text-ameixa-soft">{comEmoji(desc)}</p>
-      {url ? <Botao href={url} alvo="_blank" className="mt-4 w-full">Liberar agora</Botao> : <p className="mt-3 text-sm font-bold text-ameixa-soft">Em breve</p>}
+      <p className="mx-auto mt-1 max-w-[30ch] text-sm text-ink-soft">{comEmoji(desc)}</p>
+      {url ? <Botao href={url} alvo="_blank" className="mt-4 w-full">Liberar agora</Botao> : <p className="mt-3 text-sm font-bold text-ink-soft">Em breve</p>}
     </div>
   );
 }
@@ -93,7 +93,7 @@ export function Pilula({ ativo, onClick, children, className = "" }: { ativo?: b
   return (
     <motion.button
       whileTap={{ scale: 0.94 }} onClick={onClick}
-      className={cx("shrink-0 rounded-full border-2 px-4 py-2 text-sm font-extrabold transition-colors", ativo ? "border-rosa-400 bg-rosa-t text-ink" : "border-linha bg-surface text-ink-soft", className)}
+      className={cx("shrink-0 rounded-full border px-4 py-2 text-sm font-extrabold transition-colors", ativo ? "border-rosa-400 bg-rosa-t text-ink" : "border-linha bg-surface text-ink-soft", className)}
     >
       {comEmoji(children)}
     </motion.button>
