@@ -58,7 +58,7 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
       <section className="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-rosa-t via-lilas-t to-azul-t p-5 pb-6 text-ink">
         <Lua className="absolute right-5 top-4 h-11 w-11 opacity-80" />
         <p className="relative text-sm font-bold opacity-80">Oi{comEmoji(mae ? `, ${mae}` : "")} <Emoji e="💗" /></p>
-        <h1 className="relative mt-1 font-serif text-[2.2rem] font-semibold leading-none">{comEmoji(g.texto)}</h1>
+        <h1 className="relative mt-1 font-serif text-[2rem] font-semibold leading-tight">{comEmoji(g.texto)}</h1>
         <p className="relative mt-2 text-sm font-bold opacity-75">{comEmoji(g.tri)}º trimestre · {comEmoji(g.faltam > 0 ? `faltam ${g.faltam} dias para a data prevista` : g.faltam === 0 ? "a data prevista é hoje!" : `${-g.faltam} dias depois da data prevista`)}</p>
         <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-surface/60">
           <motion.div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-lilas-400" initial={{ width: 0 }} animate={{ width: `${Math.min(100, (g.dias / 280) * 100)}%` }} transition={{ duration: 1 }} />

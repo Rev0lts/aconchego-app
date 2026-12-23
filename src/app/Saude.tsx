@@ -56,8 +56,8 @@ export default function Saude({ ctx }: { ctx: Ctx }) {
 function Secao({ titulo, emoji, acao, children }: { titulo: string; emoji: string; acao?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section>
-      <div className="mb-3 flex items-end justify-between border-b border-ink pb-2">
-        <h2 className="text-[1.9rem] leading-none" data-emoji={emoji}>{comEmoji(titulo)}</h2>
+      <div className="mb-3 flex items-center justify-between px-1">
+        <h2 className="flex items-center gap-2 text-[1.4rem] leading-tight"><Emoji e={emoji} className="!h-7 !w-7" />{comEmoji(titulo)}</h2>
         {comEmoji(acao)}
       </div>
       {comEmoji(children)}

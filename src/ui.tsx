@@ -44,8 +44,8 @@ export function Botao({
 }) {
   const base = "inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition-all active:scale-[.97] disabled:opacity-60";
   const v = {
-    rosa: "bg-btn text-btn-ink hover:opacity-90 px-6 py-4",
-    claro: "bg-surface-2 text-ink px-5 py-3",
+    rosa: "bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white shadow-[0_14px_28px_-14px_rgba(111,95,224,.8)] hover:-translate-y-0.5 px-6 py-4 noite:from-[#b9adff] noite:to-[#9688ff] noite:text-[#17142b]",
+    claro: "bg-surface text-ink shadow-macia px-5 py-3",
     contorno: "border border-linha text-ink bg-surface px-5 py-3",
   }[variante];
   if (href)
@@ -169,14 +169,14 @@ export function Folha({ aberta, fechar, titulo, children }: { aberta: boolean; f
     <AnimatePresence>
       {aberta && (
         <>
-          <motion.div className="fixed inset-0 z-[55] bg-[#12110f]/45 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fechar} />
+          <motion.div className="fixed inset-0 z-[55] bg-[#17142b]/45 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fechar} />
           <motion.div
             className="fixed inset-x-0 bottom-0 z-[56] mx-auto max-h-[92dvh] max-w-[560px] overflow-y-auto rounded-t-[30px] bg-fundo px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-2xl"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
             drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 120) fechar(); }}
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-mute/35" />
-            {titulo && <h2 className="mb-4 text-[2rem] leading-tight">{comEmoji(titulo)}</h2>}
+            {titulo && <h2 className="mb-4 text-[1.6rem] leading-tight">{comEmoji(titulo)}</h2>}
             {comEmoji(children)}
           </motion.div>
         </>
@@ -194,4 +194,4 @@ export function Campo({ rot, children }: { rot: string; children: ReactNode }) {
     </label>
   );
 }
-export const inputCls = "w-full rounded-2xl border border-linha bg-surface px-4 py-3.5 text-base text-ink outline-none transition-colors focus:border-luz";
+export const inputCls = "w-full rounded-2xl border-2 border-linha bg-surface px-4 py-3.5 text-base text-ink outline-none transition-colors focus:border-rosa-300";

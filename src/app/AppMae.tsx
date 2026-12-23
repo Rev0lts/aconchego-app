@@ -35,7 +35,7 @@ function useTemaNoite() {
   const noite = pref === "noite" || (pref === "auto" && (hora >= 20 || hora < 6));
   useEffect(() => {
     document.documentElement.classList.toggle("noite", noite);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", noite ? "#12110f" : "#ffffff");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", noite ? "#17142b" : "#e9f2ff");
     return () => document.documentElement.classList.remove("noite");
   }, [noite]);
   return { noite, alternar: () => setPref(noite ? "claro" : "noite") };

@@ -14,7 +14,8 @@ import { montarDia, noites, type Bloco } from "../lib/rotina";
 import { abrirLuz, abrirSons } from "../lib/sons";
 import { dur, hhmm, hojeISO, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses, type Evento } from "../lib/sono";
-import { Botao, Folha, Pergunta, cx, useToast } from "../ui";
+import { Botao, Estrela, Folha, Pergunta, cx, useToast } from "../ui";
+import { Emoji } from "../lib/emoji";
 
 const SERIF = "font-serif";
 
@@ -26,7 +27,7 @@ export default function Sono({ ctx }: { ctx: Ctx }) {
   if (ctx.bebe?.gestante) {
     return (
       <Pagina>
-        <p className="text-[13px] text-ink-mute">Sono</p>
+        <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">Sono</p>
         <h1 className="mt-1 text-[2.6rem] leading-[1.02]">O programa de sono começa quando o bebê nascer.</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">Até lá, os sons e a luz noturna já ajudam você a descansar melhor.</p>
         <div className="mt-6 flex gap-2"><Botao variante="contorno" onClick={abrirSons}><Music size={18} /> Sons</Botao><Botao variante="contorno" onClick={abrirLuz}><Lamp size={18} /> Luz noturna</Botao></div>
@@ -80,16 +81,16 @@ function Configurar({ ctx }: { ctx: Ctx }) {
     <div className="mt-8 grid grid-cols-3 gap-2">
       {itens.map((x) => (
         <button key={x} onClick={() => { set(x); setTimeout(() => setPasso((p) => p + 1), 180); }}
-          className={cx("rounded-xl border py-4 text-[19px] tabular-nums transition-colors", valor === x ? "border-ink bg-ink text-fundo" : "border-linha bg-surface")}>{x}</button>
+          className={cx("rounded-[20px] py-4 text-[19px] font-extrabold tabular-nums shadow-macia transition-colors", valor === x ? "bg-rosa-400 text-white noite:text-[#17142b]" : "bg-surface")}>{x}</button>
       ))}
     </div>
   );
   const lista = <T,>(itens: { id: T; t: string; d?: string }[], valor: T | null, set: (v: T) => void) => (
-    <div className="mt-8 divide-y divide-linha border-y border-linha">
+    <div className="mt-6 space-y-2.5">
       {itens.map((a) => (
-        <button key={String(a.id)} onClick={() => { set(a.id); setTimeout(() => setPasso((p) => p + 1), 180); }} className="flex w-full items-center gap-4 py-4 text-left">
-          <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border", valor === a.id ? "border-ink bg-ink text-fundo" : "border-ink-mute/50")}>{valor === a.id && <Check size={14} />}</span>
-          <span><span className="block text-[18px] font-medium">{a.t}</span>{a.d && <span className="text-[15px] text-ink-mute">{a.d}</span>}</span>
+        <button key={String(a.id)} onClick={() => { set(a.id); setTimeout(() => setPasso((p) => p + 1), 180); }} className={cx("flex w-full items-center gap-4 rounded-[22px] bg-surface p-4 text-left shadow-macia", valor === a.id && "ring-2 ring-rosa-300")}>
+          <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full border", valor === a.id ? "border-rosa-400 bg-rosa-400 text-white" : "border-linha")}>{valor === a.id && <Check size={14} />}</span>
+          <span><span className="block text-[17px] font-bold">{a.t}</span>{a.d && <span className="text-[15px] text-ink-mute">{a.d}</span>}</span>
         </button>
       ))}
     </div>
@@ -98,20 +99,21 @@ function Configurar({ ctx }: { ctx: Ctx }) {
   return (
     <Pagina>
       <div className="flex items-center gap-3">
-        {passo > 0 && <button onClick={voltar} className="text-[14px] font-medium text-ink-soft">Voltar</button>}
-        <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-linha"><motion.div className="h-full bg-luz" animate={{ width: `${(passo / total) * 100}%` }} /></div>
+        {passo > 0 && <button onClick={voltar} className="rounded-full bg-surface px-3 py-1.5 text-[14px] font-bold text-ink-soft shadow-macia">Voltar</button>}
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><motion.div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-azul-400" animate={{ width: `${(passo / total) * 100}%` }} /></div>
         <span className="text-[13px] tabular-nums text-ink-mute">{Math.min(passo, total)}/{total}</span>
       </div>
       <AnimatePresence mode="wait">
         <motion.section key={passo} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }} className="pt-10">
           {passo === 0 && (
             <>
-              <p className="text-[13px] text-ink-mute">Programa de sono</p>
-              <h1 className="mt-2 text-[3.1rem] leading-[0.98]">Vamos montar a rotina de {nome}.</h1>
+              <Emoji e="🌙" className="!block !h-16 !w-16" />
+              <p className="mt-3 inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">Programa de sono</p>
+              <h1 className="mt-2 text-[2.3rem] leading-[1.08]">Vamos montar a rotina de {nome}.</h1>
               <p className="mt-5 max-w-[34ch] text-[17px] leading-relaxed text-ink-soft">Quatro perguntas, um minuto. Depois o app calcula o dia inteiro de {nome}: hora de acordar, sonecas, ritual e uma hora de dormir mais cedo, ajustada noite após noite.</p>
-              <ul className="mt-8 divide-y divide-linha border-y border-linha">
-                {["A rotina de hoje, que se refaz a cada sono registrado", "Nove capítulos curtos para entender o método", "Uma escada para ele dormir sem depender de você, sem choro sozinho"].map((t) => (
-                  <li key={t} className="flex items-start gap-3 py-3.5 text-[16px]"><Check size={18} className="mt-0.5 shrink-0 text-luz" />{t}</li>
+              <ul className="mt-6 space-y-2.5">
+                {([["🗓️", "A rotina de hoje, que se refaz a cada sono registrado"], ["📖", "Nove capítulos curtos para entender o método"], ["🪜", "Uma escada para ele dormir sem depender de você, sem choro sozinho"]] as const).map(([e, t]) => (
+                  <li key={t} className="flex items-center gap-3 rounded-[20px] bg-surface p-4 text-[16px] font-semibold shadow-macia"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lilas-t"><Emoji e={e} className="!h-6 !w-6" /></span>{t}</li>
                 ))}
               </ul>
               <Botao className="mt-8 w-full text-[17px]" onClick={() => setPasso(1)}>Começar <ArrowRight size={18} /></Botao>
@@ -123,8 +125,8 @@ function Configurar({ ctx }: { ctx: Ctx }) {
           {passo === 4 && (<><Titulo k="Pergunta 4" t="O que mais cansa vocês hoje?" d="Vamos começar por aí." />{lista(PRINCIPAL.map((t, i) => ({ id: i, t })), principal, setPrincipal)}</>)}
           {passo === 5 && (
             <>
-              <p className="text-[13px] text-ink-mute">O plano de {nome}</p>
-              <h1 className="mt-2 text-[3rem] leading-[0.98]">{alvoIdade ? `${nome} vai dormir às ${alvo}.` : `${nome} dorme às ${dorme}, e tudo bem.`}</h1>
+              <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">O plano de {nome}</p>
+              <h1 className="mt-2 text-[2.2rem] leading-[1.1]">{alvoIdade ? `${nome} vai dormir às ${alvo}.` : `${nome} dorme às ${dorme}, e tudo bem.`}</h1>
               <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">
                 {!alvoIdade ? "Antes dos 4 meses o relógio do bebê ainda está se formando. O plano foca em janelas de sono, ritual e sono seguro, sem forçar horário."
                   : ajustes === 0 ? `${nome} já dorme num ótimo horário. O plano vai manter esse ritmo e organizar as sonecas.`
@@ -141,19 +143,20 @@ function Configurar({ ctx }: { ctx: Ctx }) {
 }
 
 function Titulo({ k, t, d }: { k: string; t: string; d: string }) {
-  return (<><p className="text-[13px] text-ink-mute">{k}</p><h1 className="mt-2 text-[2.5rem] leading-[1.02]">{t}</h1><p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{d}</p></>);
+  return (<><p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">{k}</p><h1 className="mt-3 text-[2rem] leading-[1.12]">{t}</h1><p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{d}</p></>);
 }
 
 function PrevisaoDia({ meses, acordar, dormir }: { meses: number; acordar: string; dormir: string }) {
   const amanha = new Date(); amanha.setHours(0, 0, 0, 0); amanha.setDate(amanha.getDate() + 1);
   const { blocos } = montarDia({ agora: amanha.getTime() + 60000, meses, ev: [], acordarPlanejado: acordar, dormirPlanejado: dormir, ritualMin: 25 });
   return (
-    <div className="mt-8 border-t border-ink pt-4">
-      <p className="text-[13px] text-ink-mute">O primeiro dia do plano</p>
+    <div className="mt-6 rounded-[26px] bg-surface p-5 shadow-macia">
+      <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">O primeiro dia do plano</p>
       <div className="mt-2 divide-y divide-linha">
         {blocos.map((b) => (
-          <div key={b.id} className="flex items-baseline gap-4 py-2.5">
-            <span className={`${SERIF} w-16 text-[1.5rem] tabular-nums`}>{hhmm(b.ini)}</span>
+          <div key={b.id} className="flex items-center gap-3 py-2.5">
+            <Emoji e={EMO[b.tipo]} className="!h-6 !w-6" />
+            <span className={`${SERIF} w-14 text-[1.25rem] tabular-nums`}>{hhmm(b.ini)}</span>
             <span className="text-[16px]">{b.titulo}{b.tipo === "soneca" && b.fim ? <span className="text-ink-mute">, até {hhmm(b.fim)}</span> : null}</span>
           </div>
         ))}
@@ -163,6 +166,7 @@ function PrevisaoDia({ meses, acordar, dormir }: { meses: number; acordar: strin
 }
 
 /* =============================== Programa =============================== */
+const EMO: Record<Bloco["tipo"], string> = { acordar: "☀️", soneca: "😴", ritual: "🛁", berco: "🌙" };
 const ABAS = ["Rotina", "Aprender", "Progresso", "Ferramentas"] as const;
 
 function Programa({ ctx }: { ctx: Ctx }) {
@@ -194,27 +198,32 @@ function Programa({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="pb-8">
-      <header className="px-5 pt-[calc(22px+env(safe-area-inset-top))]">
-        <p className="text-[13px] text-ink-mute">Programa de sono</p>
-        <h1 className="mt-1 text-[2.9rem] leading-[0.98]">{nome} dorme às {hhmm(dia.berco)} hoje.</h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{dek}</p>
+      <header className="px-4 pt-[calc(16px+env(safe-area-inset-top))]">
+        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3b3480] via-[#4a4aa8] to-[#6f8fe0] p-6 text-[#f2efff] shadow-[0_20px_40px_-20px_rgba(60,50,160,.7)]">
+          {([["right-24 top-6", 0], ["right-10 top-24", 1], ["left-[45%] top-4", 1.8], ["right-36 bottom-8", 0.6]] as const).map(([p, d], i) => <Estrela key={i} className={`absolute h-3 w-3 animate-brilha ${p}`} cor="#fff3c4" style={{ animationDelay: `${d}s` }} />)}
+          <Emoji e="🌙" className="absolute right-5 top-5 !h-14 !w-14" />
+          <p className="relative text-[13px] font-extrabold opacity-80">Programa de sono</p>
+          <p className="relative mt-1 text-[15px] font-bold">{nome} dorme hoje às</p>
+          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{hhmm(dia.berco)}</p>
+          <p className="relative mt-3 text-[14px] leading-snug opacity-85">{dek}</p>
+        </div>
       </header>
 
-      <nav className="sticky top-0 z-20 mt-5 border-b border-linha bg-fundo/95 px-5 backdrop-blur">
-        <div className="sem-barra flex justify-between gap-4 overflow-x-auto">
+      <nav className="sticky top-0 z-20 mt-1 px-4 pb-2 pt-[calc(8px+env(safe-area-inset-top))] backdrop-blur-md">
+        <div className="flex gap-1 rounded-full bg-surface p-1 shadow-macia">
           {ABAS.map((a) => (
-            <button key={a} onClick={() => setAba(a)} className={cx("relative shrink-0 py-3.5 text-[15px] transition-colors", abaAtual === a ? "font-semibold text-ink" : "text-ink-mute")}>
-              {a}
-              {abaAtual === a && <motion.span layoutId="aba-sono" className="absolute inset-x-0 -bottom-px h-[2px] bg-ink" />}
+            <button key={a} onClick={() => setAba(a)} className={cx("relative flex-auto whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-extrabold transition-colors", abaAtual === a ? "text-white noite:text-[#17142b]" : "text-ink-mute")}>
+              {abaAtual === a && <motion.span layoutId="aba-sono" className="absolute inset-0 rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] noite:from-[#b9adff] noite:to-[#9688ff]" />}
+              <span className="relative">{a}</span>
             </button>
           ))}
         </div>
       </nav>
 
       <AnimatePresence mode="wait">
-        <motion.div key={abaAtual} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="px-5 pt-6">
+        <motion.div key={abaAtual} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="px-4 pt-3">
           {abaAtual === "Rotina" && (
-            <div className="space-y-10">
+            <div className="space-y-5">
               <Rotina dia={dia} agora={agora} nome={nome} ritual={ritual} desfazer={desfazer} onAcao={(b) => {
                 if (b.tipo === "acordar") add("acorda", `Bom dia! A rotina de ${nome} foi recalculada.`);
                 else if (b.tipo === "soneca") b.emCurso ? add("acorda", "Acordou da soneca. A próxima já foi calculada.") : add("dorme", "Soneca registrada. Bom descanso!");
@@ -223,13 +232,13 @@ function Programa({ ctx }: { ctx: Ctx }) {
               }} />
 
               {(h >= 18 || h < 6) && (
-                <section className="rounded-[14px] border border-transparent bg-[#181713] p-6 text-[#f1ede4] noite:border-linha">
-                  <p className="text-[13px] opacity-60">Esta noite</p>
-                  <p className={`${SERIF} mt-1 text-[2rem] leading-tight`}>Se {nome} acordar, toque aqui primeiro.</p>
-                  <button onClick={abrirMadrugada} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f1ede4] py-4 text-[16px] font-semibold text-[#181713]"><MoonStar size={19} /> {nome} acordou</button>
+                <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2d2660] via-[#3b3480] to-[#1c1a3d] p-6 text-[#f2efff]">
+                  <p className="text-[13px] font-extrabold opacity-70">Esta noite</p>
+                  <p className={`${SERIF} mt-1 text-[1.6rem] leading-tight`}>Se {nome} acordar, toque aqui primeiro.</p>
+                  <button onClick={abrirMadrugada} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> {nome} acordou</button>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button onClick={abrirSons} className="flex items-center justify-center gap-2 rounded-full border border-white/20 py-3 text-[15px]"><Music size={17} /> Sons</button>
-                    <button onClick={abrirLuz} className="flex items-center justify-center gap-2 rounded-full border border-white/20 py-3 text-[15px]"><Lamp size={17} /> Luz noturna</button>
+                    <button onClick={abrirSons} className="flex items-center justify-center gap-2 rounded-full bg-white/10 py-3 text-[15px] font-bold"><Music size={17} /> Sons</button>
+                    <button onClick={abrirLuz} className="flex items-center justify-center gap-2 rounded-full bg-white/10 py-3 text-[15px] font-bold"><Lamp size={17} /> Luz noturna</button>
                   </div>
                 </section>
               )}
@@ -237,12 +246,13 @@ function Programa({ ctx }: { ctx: Ctx }) {
               {h >= 5 && h < 12 && <CheckinManha nome={nome} />}
 
               {proxAula && (
-                <section className="border-t border-ink pt-4">
-                  <p className="text-[13px] text-ink-mute">Leitura de hoje, {proxAula.min} minutos</p>
-                  <button onClick={() => setAberta(`aula:${proxAula.id}`)} className="mt-2 block w-full text-left">
-                    <h2 className="text-[2rem] leading-[1.05]">{proxAula.titulo}</h2>
-                    <p className={`${SERIF} mt-2 text-[1.2rem] italic leading-snug text-ink-soft`}>{proxAula.linha}</p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold">Ler o capítulo <ArrowRight size={16} /></span>
+                <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-manteiga-t to-rosa-t p-5">
+                  <Emoji e="📖" className="absolute right-4 top-4 !h-12 !w-12" />
+                  <p className="text-[13px] font-extrabold text-ink-soft">Leitura de hoje · {proxAula.min} min</p>
+                  <button onClick={() => setAberta(`aula:${proxAula.id}`)} className="mt-1 block w-full pr-14 text-left">
+                    <h2 className="text-[1.45rem] leading-[1.15]">{proxAula.titulo}</h2>
+                    <p className="mt-1.5 text-[15px] leading-snug text-ink-soft">{proxAula.linha}</p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-[14px] font-extrabold text-rosa-600 shadow-macia">Ler o capítulo <ArrowRight size={16} /></span>
                   </button>
                 </section>
               )}
@@ -285,36 +295,38 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer }: { dia: ReturnTyp
   const icone = (b: Bloco): LucideIcon => b.tipo === "acordar" ? Sun : b.tipo === "soneca" ? Moon : b.tipo === "ritual" ? Sparkles : MoonStar;
   return (
     <section>
-      <div className="flex items-end justify-between border-b border-ink pb-2">
-        <h2 className="text-[1.9rem] leading-none">A rotina de hoje</h2>
-        <button onClick={desfazer} className="flex items-center gap-1 text-[13px] text-ink-mute"><Undo2 size={14} /> desfazer</button>
+      <div className="flex items-center justify-between px-1">
+        <h2 className="text-[1.4rem]">A rotina de hoje</h2>
+        <button onClick={desfazer} className="flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[13px] font-bold text-ink-mute shadow-macia"><Undo2 size={14} /> desfazer</button>
       </div>
-      <ol>
+      <ol className="relative mt-3 space-y-2.5">
         {dia.blocos.map((b) => {
-          const I = icone(b);
           const ativo = b.estado === "agora";
+          const feito = b.estado === "feito" || b.estado === "passou";
           return (
-            <li key={b.id} className={cx("grid grid-cols-[64px_1fr] gap-4 border-b border-linha py-4", (b.estado === "feito" || b.estado === "passou") && "opacity-55")}>
-              <span className={`${SERIF} pt-0.5 text-[1.6rem] leading-none tabular-nums`}>{hhmm(b.ini)}</span>
-              <div className={cx(ativo && "-my-1 rounded-[12px] bg-salvia-t px-4 py-3")}>
-                <p className="flex items-center gap-2 text-[17px] font-semibold">
-                  <I size={17} className={ativo ? "text-luz" : "text-ink-mute"} />{b.titulo}
-                  {b.estado === "feito" && <Check size={16} className="text-luz" />}
-                  {ativo && <span className="ml-auto rounded-full bg-luz px-2.5 py-0.5 text-[12px] font-semibold text-fundo">agora</span>}
-                </p>
-                <p className="mt-0.5 text-[15px] text-ink-soft">{detalhe(b)}</p>
-                {ativo && (
-                  <button onClick={() => onAcao(b)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-btn py-3.5 text-[16px] font-semibold text-btn-ink">
-                    {b.tipo === "ritual" ? <Play size={17} fill="currentColor" /> : null}{acao(b)}
-                  </button>
-                )}
+            <li key={b.id} className={cx("rounded-[24px] bg-surface p-4 transition-colors", ativo ? "shadow-[0_16px_34px_-16px_rgba(111,95,224,.55)] ring-2 ring-rosa-300" : "shadow-macia", feito && "opacity-60")}>
+              <div className="flex items-center gap-3.5">
+                <span className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", b.tipo === "acordar" ? "bg-manteiga-t" : b.tipo === "soneca" ? "bg-azul-t" : b.tipo === "ritual" ? "bg-rosa-t" : "bg-lilas-t")}><Emoji e={EMO[b.tipo]} className="!h-7 !w-7" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 text-[17px] font-extrabold leading-tight">{b.titulo}{b.estado === "feito" && <Check size={16} className="text-salvia-600" strokeWidth={3} />}</p>
+                  <p className="mt-0.5 text-[14px] leading-snug text-ink-soft">{detalhe(b)}</p>
+                </div>
+                <div className="text-right">
+                  <p className={`${SERIF} text-[1.35rem] leading-none tabular-nums`}>{hhmm(b.ini)}</p>
+                  {ativo && <span className="mt-1 inline-block rounded-full bg-rosa-400 px-2 py-0.5 text-[11px] font-extrabold text-white noite:text-[#17142b]">agora</span>}
+                </div>
               </div>
+              {ativo && (
+                <motion.button whileTap={{ scale: 0.97 }} onClick={() => onAcao(b)} className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3.5 text-[16px] font-extrabold text-white shadow-[0_12px_24px_-12px_rgba(111,95,224,.8)] noite:text-[#17142b]">
+                  {b.tipo === "ritual" ? <Play size={17} fill="currentColor" /> : null}{acao(b)}
+                </motion.button>
+              )}
             </li>
           );
         })}
       </ol>
-      {dia.nota && <p className={`${SERIF} mt-5 border-l-2 border-luz pl-4 text-[1.2rem] italic leading-snug text-ink-soft`}>{dia.nota}</p>}
-      <p className="mt-4 text-[14px] leading-relaxed text-ink-mute">A rotina usa as janelas de sono da idade e se refaz sozinha a cada sono que você registra aqui ou no botão +.</p>
+      {dia.nota && <p className="mt-3 flex gap-3 rounded-[22px] bg-manteiga-t p-4 text-[15px] leading-snug text-ink"><Emoji e="💡" className="!h-6 !w-6 shrink-0" />{dia.nota}</p>}
+      <p className="mt-3 px-1 text-[13px] leading-relaxed text-ink-mute">A rotina usa as janelas de sono da idade e se refaz sozinha a cada sono que você registra aqui ou no botão +.</p>
     </section>
   );
 }
@@ -323,31 +335,32 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer }: { dia: ReturnTyp
 function Aprender({ lidas, abrir, abrirExtra }: { lidas: string[]; abrir: (id: string) => void; abrirExtra: (id: string) => void }) {
   return (
     <section>
-      <div className="border-b border-ink pb-2">
-        <h2 className="text-[1.9rem] leading-none">O método, em nove capítulos</h2>
-        <p className="mt-2 text-[15px] text-ink-mute">{lidas.length} de {AULAS.length} lidos. Cada um leva poucos minutos e termina com algo para fazer hoje.</p>
+      <div className="px-1">
+        <h2 className="text-[1.4rem]">O método, em nove capítulos</h2>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-azul-400" style={{ width: `${(lidas.length / AULAS.length) * 100}%` }} /></div>
+        <p className="mt-2 text-[14px] text-ink-mute">{lidas.length} de {AULAS.length} lidos. Cada um leva poucos minutos e termina com algo para fazer hoje.</p>
       </div>
-      <ol>
+      <ol className="mt-4 space-y-2.5">
         {AULAS.map((a, i) => {
           const lida = lidas.includes(a.id);
           return (
-            <li key={a.id} className="border-b border-linha">
-              <button onClick={() => abrir(a.id)} className="grid w-full grid-cols-[44px_1fr_auto] items-start gap-3 py-5 text-left">
-                <span className={`${SERIF} text-[2.2rem] leading-none text-ink-mute`}>{i + 1}</span>
+            <li key={a.id}>
+              <button onClick={() => abrir(a.id)} className="grid w-full grid-cols-[44px_1fr_auto] items-start gap-3 rounded-[24px] bg-surface p-4 text-left shadow-macia">
+                <span className={cx("grid h-11 w-11 place-items-center rounded-2xl font-serif text-[1.3rem]", lida ? "bg-salvia-t text-salvia-600" : "bg-lilas-t text-rosa-600")}>{lida ? <Check size={20} strokeWidth={3} /> : i + 1}</span>
                 <span>
-                  <span className={`${SERIF} block text-[1.45rem] leading-tight`}>{a.titulo}</span>
+                  <span className="block text-[1.12rem] font-extrabold leading-tight">{a.titulo}</span>
                   <span className="mt-1 block text-[15px] leading-snug text-ink-soft">{a.linha}</span>
                   <span className="mt-2 block text-[13px] text-ink-mute">{a.min} minutos{lida ? ", lido" : ""}</span>
                 </span>
-                {lida ? <Check size={18} className="mt-1 text-luz" /> : <ChevronRight size={18} className="mt-1 text-ink-mute" />}
+                <ChevronRight size={18} className="mt-3 text-ink-mute" />
               </button>
             </li>
           );
         })}
       </ol>
-      <div className="mt-8 grid grid-cols-2 gap-3">
-        <button onClick={() => abrirExtra("problemas")} className="rounded-[14px] bg-surface-2 p-4 text-left"><Stethoscope size={20} className="text-luz" /><p className="mt-3 font-semibold">E se acontecer…</p><p className="text-[14px] text-ink-mute">dentes, doença, viagem, regressões</p></button>
-        <button onClick={() => abrirExtra("aula:seguro")} className="rounded-[14px] bg-surface-2 p-4 text-left"><ShieldCheck size={20} className="text-luz" /><p className="mt-3 font-semibold">Sono seguro</p><p className="text-[14px] text-ink-mute">o que a pediatria orienta</p></button>
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <button onClick={() => abrirExtra("problemas")} className="rounded-[24px] bg-azul-t p-4 text-left"><Emoji e="🩺" className="!h-8 !w-8" /><p className="mt-2 font-extrabold">E se acontecer…</p><p className="text-[14px] text-ink-mute">dentes, doença, viagem, regressões</p></button>
+        <button onClick={() => abrirExtra("aula:seguro")} className="rounded-[24px] bg-salvia-t p-4 text-left"><Emoji e="🛏️" className="!h-8 !w-8" /><p className="mt-2 font-extrabold">Sono seguro</p><p className="text-[14px] text-ink-mute">o que a pediatria orienta</p></button>
       </div>
     </section>
   );
@@ -356,21 +369,21 @@ function Aprender({ lidas, abrir, abrirExtra }: { lidas: string[]; abrir: (id: s
 function Leitor({ aula, n, lida, marcar, ferramenta }: { aula: Aula; n: number; lida: boolean; marcar: () => void; ferramenta: (id: string) => void }) {
   return (
     <article className="pb-2">
-      <p className="text-[13px] text-ink-mute">Capítulo {n} de {AULAS.length}, {aula.min} minutos</p>
-      <h2 className="mt-2 text-[2.5rem] leading-[1.02]">{aula.titulo}</h2>
-      <p className={`${SERIF} mt-3 text-[1.35rem] italic leading-snug text-ink-soft`}>{aula.linha}</p>
+      <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">Capítulo {n} de {AULAS.length}, {aula.min} minutos</p>
+      <h2 className="mt-3 text-[1.9rem] leading-[1.1]">{aula.titulo}</h2>
+      <p className="mt-2 text-[17px] font-semibold leading-snug text-ink-soft">{aula.linha}</p>
       <div className="mt-6 space-y-6 border-t border-linha pt-6">
         {aula.secoes.map((s) => (
           <section key={s.t}>
-            <h3 className="text-[1.45rem] leading-tight">{s.t}</h3>
+            <h3 className="text-[1.25rem] leading-tight">{s.t}</h3>
             {s.p.map((p, i) => <p key={i} className="mt-2.5 text-[17px] leading-[1.6] text-ink-soft">{p}</p>)}
           </section>
         ))}
       </div>
-      <div className="mt-7 rounded-[14px] border-l-2 border-luz bg-salvia-t p-5">
-        <p className="text-[13px] font-semibold text-luz">Para fazer hoje</p>
+      <div className="mt-7 rounded-[24px] bg-salvia-t p-5">
+        <p className="flex items-center gap-2 text-[14px] font-extrabold text-salvia-600"><Emoji e="✅" className="!h-5 !w-5" /> Para fazer hoje</p>
         <p className="mt-1.5 text-[17px] leading-relaxed">{aula.hoje}</p>
-        {aula.ferramenta && <button onClick={() => ferramenta(aula.ferramenta!.id)} className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold">{aula.ferramenta.rot} <ArrowRight size={15} /></button>}
+        {aula.ferramenta && <button onClick={() => ferramenta(aula.ferramenta!.id)} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-[14px] font-extrabold text-salvia-600 shadow-macia">{aula.ferramenta.rot} <ArrowRight size={15} /></button>}
       </div>
       <Botao className="mt-6 w-full" onClick={marcar}>{lida ? "Próximo capítulo" : "Li, próximo capítulo"}</Botao>
     </article>
@@ -394,82 +407,82 @@ function Progresso({ ctx, ev, horarios, plano, abrir }: { ctx: Ctx; ev: Evento[]
   const alvoM = min(horarios.alvo);
   const comDados = pts.filter((p) => p.m !== null);
   return (
-    <section className="space-y-10">
-      <div>
-        <div className="border-b border-ink pb-2"><h2 className="text-[1.9rem] leading-none">Rumo às {horarios.alvo}</h2></div>
-        <p className="mt-3 text-[15px] text-ink-soft">A hora em que {nome} pegou no sono em cada noite das últimas duas semanas.</p>
+    <section className="space-y-4">
+      <div className="rounded-[28px] bg-surface p-5 shadow-macia">
+        <h2 className="text-[1.35rem]">Rumo às {horarios.alvo} <Emoji e="🌙" /></h2>
+        <p className="mt-1 text-[14px] text-ink-soft">A hora em que {nome} pegou no sono em cada noite das últimas duas semanas.</p>
         {comDados.length ? (
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="img" aria-label="Gráfico da hora de dormir nas últimas duas semanas">
             {[18, 19, 20, 21, 22, 23].map((hh) => <g key={hh}><line x1={16} x2={W - 16} y1={y(hh * 60)} y2={y(hh * 60)} stroke="var(--line)" /><text x={W - 14} y={y(hh * 60) - 3} textAnchor="end" fontSize="10" fill="var(--ink-mute)">{hh}h</text></g>)}
-            <line x1={16} x2={W - 16} y1={y(alvoM)} y2={y(alvoM)} stroke="var(--luz)" strokeWidth={1.5} strokeDasharray="4 4" />
-            <text x={16} y={y(alvoM) - 5} fontSize="10" fill="var(--luz)" fontWeight="600">meta {horarios.alvo}</text>
-            <polyline fill="none" stroke="var(--ink)" strokeWidth={1.5} points={comDados.map((p) => `${p.x},${y(p.m!)}`).join(" ")} />
-            {comDados.map((p, i) => <circle key={i} cx={p.x} cy={y(p.m!)} r={3.5} fill="var(--bg)" stroke="var(--ink)" strokeWidth={1.5} />)}
+            <line x1={16} x2={W - 16} y1={y(alvoM)} y2={y(alvoM)} stroke="var(--color-rosa-400)" strokeWidth={2} strokeDasharray="5 5" />
+            <text x={16} y={y(alvoM) - 5} fontSize="10" fill="var(--color-rosa-400)" fontWeight="800">meta {horarios.alvo}</text>
+            <polyline fill="none" stroke="var(--color-azul-400)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" points={comDados.map((p) => `${p.x},${y(p.m!)}`).join(" ")} />
+            {comDados.map((p, i) => <circle key={i} cx={p.x} cy={y(p.m!)} r={4.5} fill="var(--surface)" stroke="var(--color-azul-400)" strokeWidth={2.5} />)}
             <text x={16} y={H - 4} fontSize="10" fill="var(--ink-mute)">há 14 dias</text>
             <text x={W - 16} y={H - 4} fontSize="10" fill="var(--ink-mute)" textAnchor="end">hoje</text>
           </svg>
-        ) : <p className="mt-4 rounded-[14px] bg-surface-2 p-5 text-[15px] text-ink-soft">Registre quando {nome} dormir à noite. Em poucos dias o gráfico mostra a hora de dormir chegando mais cedo.</p>}
+        ) : <p className="mt-4 rounded-[20px] bg-surface-2 p-5 text-[15px] text-ink-soft">Registre quando {nome} dormir à noite. Em poucos dias o gráfico mostra a hora de dormir chegando mais cedo.</p>}
       </div>
 
       <div>
-        <div className="grid grid-cols-3 border-y border-ink">
-          {[[String(seguidas), "noites boas seguidas"], [plano.chegou ? "0" : String(plano.faltam), "ajustes até a meta"], [desp === null ? "–" : desp.toFixed(1).replace(".", ","), "despertares por noite"]].map(([v, r], i) => (
-            <div key={r} className={cx("py-4 pr-2", i > 0 && "border-l border-linha pl-3")}>
-              <p className={`${SERIF} text-[2.4rem] leading-none`}>{v}</p>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[["🌟", String(seguidas), "noites boas seguidas", "bg-manteiga-t"], ["🪜", plano.chegou ? "0" : String(plano.faltam), "ajustes até a meta", "bg-lilas-t"], ["🌙", desp === null ? "–" : desp.toFixed(1).replace(".", ","), "despertares por noite", "bg-azul-t"]].map(([e, v, r, tom]) => (
+            <div key={r} className={cx("rounded-[24px] p-3.5", tom)}>
+              <Emoji e={e} className="!h-6 !w-6" />
+              <p className={`${SERIF} mt-1 text-[2rem] leading-none`}>{v}</p>
               <p className="mt-1.5 text-[13px] leading-tight text-ink-mute">{r}</p>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[14px] text-ink-mute">Hoje a hora de dormir é {hm(min(plano.hora))}. Noite boa é quando ele pega no sono em até 15 minutos, marcado no check-in da manhã.</p>
+        <p className="mt-3 px-1 text-[13px] text-ink-mute">Hoje a hora de dormir é {hm(min(plano.hora))}. Noite boa é quando ele pega no sono em até 15 minutos, marcado no check-in da manhã.</p>
       </div>
 
       {degraus && (
-        <div>
-          <div className="flex items-end justify-between border-b border-ink pb-2"><h2 className="text-[1.9rem] leading-none">A escada</h2><button onClick={() => abrir("escada")} className="text-[14px] font-semibold">Abrir</button></div>
-          <div className="mt-4 flex items-end gap-1.5">{degraus.map((_, i) => <div key={i} className={cx("flex-1 rounded-sm", i <= degrau ? "bg-luz" : "bg-linha")} style={{ height: 10 + i * 7 }} />)}</div>
-          <p className={`${SERIF} mt-4 text-[1.5rem] leading-tight`}>Degrau {degrau + 1}: {degraus[degrau]?.titulo}</p>
-          <p className="mt-1.5 text-[16px] leading-relaxed text-ink-soft">{degraus[degrau]?.como}</p>
+        <div className="rounded-[28px] bg-surface p-5 shadow-macia">
+          <div className="flex items-center justify-between"><h2 className="text-[1.35rem]">A escada <Emoji e="🪜" /></h2><button onClick={() => abrir("escada")} className="rounded-full bg-lilas-t px-3.5 py-1.5 text-[14px] font-extrabold text-rosa-600">Abrir</button></div>
+          <div className="mt-4 flex items-end gap-1.5">{degraus.map((_, i) => <div key={i} className={cx("flex-1 rounded-lg", i <= degrau ? "bg-gradient-to-t from-rosa-400 to-rosa-300" : "bg-surface-2")} style={{ height: 10 + i * 7 }} />)}</div>
+          <p className="mt-4 text-[1.1rem] font-extrabold leading-tight">Degrau {degrau + 1}: {degraus[degrau]?.titulo}</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{degraus[degrau]?.como}</p>
         </div>
       )}
 
-      <button onClick={() => abrir("relatorio")} className="flex w-full items-center justify-between border-y border-linha py-4 text-left">
-        <span className="flex items-center gap-3"><BarChart3 size={19} className="text-luz" /><span className="text-[17px] font-medium">Relatório completo da semana</span></span><ChevronRight size={18} className="text-ink-mute" />
+      <button onClick={() => abrir("relatorio")} className="flex w-full items-center justify-between rounded-[24px] bg-surface p-4 text-left shadow-macia">
+        <span className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-salvia-t"><Emoji e="📋" className="!h-6 !w-6" /></span><span className="text-[16px] font-extrabold">Relatório completo da semana</span></span><ChevronRight size={18} className="text-ink-mute" />
       </button>
-      {desp !== null && <p className="text-[13px] text-ink-mute">Despertares contados no check-in: {DESP.join(", ").toLowerCase()}.</p>}
+      {desp !== null && <p className="px-1 text-[13px] text-ink-mute">Despertares contados no check-in: {DESP.join(", ").toLowerCase()}.</p>}
     </section>
   );
 }
 
 /* ---------- Ferramentas ---------- */
-const FERRS: { id: string; Ic: LucideIcon; t: string; d: string }[] = [
-  { id: "escada", Ic: Footprints, t: "A escada", d: "o degrau de hoje e o que fazer de madrugada" },
-  { id: "ritual", Ic: Sparkles, t: "Ritual da noite", d: "escolha os passos e a ordem" },
-  { id: "sonecas", Ic: Clock, t: "Planejador de sonecas", d: "horários pela idade" },
-  { id: "fome", Ic: Milk, t: "Fome ou hábito?", d: "decida na hora, de madrugada" },
-  { id: "sinais", Ic: Eye, t: "Sinais de sono", d: "quando começar a soneca" },
-  { id: "quarto", Ic: Casa, t: "Quarto ideal", d: "escuro, temperatura, segurança" },
-  { id: "madru", Ic: MoonStar, t: "Ajustes da madrugada", d: "quanto esperar antes de entrar" },
-  { id: "sons", Ic: Music, t: "Sons para dormir", d: "ruído branco, shhh, útero" },
-  { id: "luz", Ic: Lamp, t: "Luz noturna", d: "tela quente e fraca" },
-  { id: "diag", Ic: BookOpen, t: "Refazer o diagnóstico", d: "quando algo mudar" },
+const FERRS: { id: string; e: string; tom: string; t: string; d: string }[] = [
+  { id: "escada", e: "🪜", tom: "bg-lilas-t", t: "A escada", d: "o degrau de hoje e o que fazer de madrugada" },
+  { id: "ritual", e: "🛁", tom: "bg-rosa-t", t: "Ritual da noite", d: "escolha os passos e a ordem" },
+  { id: "sonecas", e: "⏰", tom: "bg-azul-t", t: "Planejador de sonecas", d: "horários pela idade" },
+  { id: "fome", e: "🍼", tom: "bg-manteiga-t", t: "Fome ou hábito?", d: "decida na hora, de madrugada" },
+  { id: "sinais", e: "👀", tom: "bg-salvia-t", t: "Sinais de sono", d: "quando começar a soneca" },
+  { id: "quarto", e: "🛏️", tom: "bg-azul-t", t: "Quarto ideal", d: "escuro, temperatura, segurança" },
+  { id: "madru", e: "🌙", tom: "bg-lilas-t", t: "Ajustes da madrugada", d: "quanto esperar antes de entrar" },
+  { id: "sons", e: "🎶", tom: "bg-rosa-t", t: "Sons para dormir", d: "ruído branco, shhh, útero" },
+  { id: "luz", e: "💡", tom: "bg-manteiga-t", t: "Luz noturna", d: "tela quente e fraca" },
+  { id: "diag", e: "📋", tom: "bg-salvia-t", t: "Refazer o diagnóstico", d: "quando algo mudar" },
 ];
 
 function Ferramentas({ abrir, refazer }: { abrir: (id: string) => void; refazer: () => void }) {
   return (
     <section>
-      <div className="border-b border-ink pb-2"><h2 className="text-[1.9rem] leading-none">Ferramentas</h2></div>
-      <ul>
+      <h2 className="px-1 text-[1.4rem]">Ferramentas</h2>
+      <ul className="mt-3 grid grid-cols-2 gap-2.5">
         {FERRS.map((f) => (
-          <li key={f.id} className="border-b border-linha">
-            <button onClick={() => (f.id === "sons" ? abrirSons() : f.id === "luz" ? abrirLuz() : abrir(f.id))} className="flex w-full items-center gap-4 py-4 text-left">
-              <f.Ic size={20} className="shrink-0 text-luz" strokeWidth={1.8} />
-              <span className="flex-1"><span className="block text-[17px] font-medium">{f.t}</span><span className="text-[14px] text-ink-mute">{f.d}</span></span>
-              <ChevronRight size={18} className="text-ink-mute" />
+          <li key={f.id}>
+            <button onClick={() => (f.id === "sons" ? abrirSons() : f.id === "luz" ? abrirLuz() : abrir(f.id))} className="flex h-full w-full flex-col items-start gap-2 rounded-[24px] bg-surface p-4 text-left shadow-macia">
+              <span className={cx("grid h-12 w-12 place-items-center rounded-2xl", f.tom)}><Emoji e={f.e} className="!h-7 !w-7" /></span>
+              <span><span className="block text-[15px] font-extrabold leading-tight">{f.t}</span><span className="mt-0.5 block text-[13px] leading-snug text-ink-mute">{f.d}</span></span>
             </button>
           </li>
         ))}
       </ul>
-      <button onClick={() => { if (confirm("Refazer o plano de sono? Os registros continuam guardados.")) refazer(); }} className="mt-6 flex items-center gap-2 text-[15px] font-medium text-ink-soft"><RotateCcw size={16} /> Refazer o plano e os horários</button>
+      <button onClick={() => { if (confirm("Refazer o plano de sono? Os registros continuam guardados.")) refazer(); }} className="mx-auto mt-5 flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-[14px] font-bold text-ink-soft shadow-macia"><RotateCcw size={16} /> Refazer o plano e os horários</button>
     </section>
   );
 }
@@ -489,7 +502,7 @@ function FerramentaAberta({ id, ctx, fechar }: { id: string; ctx: Ctx; fechar: (
     const lista = ((ctx.itens("sono") as { tipo?: string; lista?: { titulo: string; texto: string }[] }[]).find((x) => x.tipo === "problemas")?.lista ?? []);
     return (
       <div>
-        <h2 className="text-[2.4rem] leading-[1.02]">E se acontecer…</h2>
+        <h2 className="text-[1.8rem] leading-[1.1]">E se acontecer… <Emoji e="🩺" /></h2>
         <p className="mt-2 text-[16px] text-ink-soft">As situações que mais tiram a rotina do lugar, e o que fazer.</p>
         <div className="mt-5 space-y-2">{lista.map((x) => <Pergunta key={x.titulo} q={x.titulo}><p>{x.texto}</p></Pergunta>)}</div>
       </div>

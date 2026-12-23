@@ -1,3 +1,4 @@
+import { Emoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
@@ -36,26 +37,26 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
   const [menu, setMenu] = useState(false);
   useEffect(() => { const h = () => setMenu(true); window.addEventListener("ac-menu", h); return () => window.removeEventListener("ac-menu", h); }, []);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[560px] items-end justify-around px-2 pt-1.5">
+    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex max-w-[540px] items-end justify-around rounded-[28px] border border-linha bg-surface/95 px-2 pt-1 shadow-[0_12px_30px_-12px_rgba(108,92,231,.4)] backdrop-blur-xl">
         {(gestante ? ABAS_GEST : ABAS_BEBE).map((a) => {
           if (a === "mais") return (
             <div key="mais" className="flex flex-1 justify-center">
               <motion.button whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro()} aria-label="Registrar"
-                className="-mt-7 grid h-[58px] w-[58px] place-items-center rounded-full bg-btn text-btn-ink shadow-[0_0_0_6px_var(--bg)]">
-                <Plus size={26} strokeWidth={2} />
+                className="-mt-7 grid h-[58px] w-[58px] place-items-center rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white shadow-[0_0_0_6px_var(--bg),0_12px_26px_-8px_rgba(111,95,224,.8)]">
+                <Plus size={28} strokeWidth={2.6} />
               </motion.button>
             </div>
           );
           if (a === "menu") return (
-            <button key="menu" onClick={() => setMenu(true)} className={cx("flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold", menu ? "text-ink [&>svg]:text-luz" : "text-ink-mute")}>
+            <button key="menu" onClick={() => setMenu(true)} className={cx("flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold", menu ? "text-rosa-600 [&>svg]:text-rosa-400" : "text-ink-mute")}>
               <IcMenu size={23} strokeWidth={menu ? 2.4 : 2} />Menu
             </button>
           );
           return (
             <NavLink key={a.to} to={a.to} end={a.end} className="flex-1">
               {({ isActive }) => (
-                <div className={cx("flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold transition-colors", isActive && !menu ? "text-ink [&>svg]:text-luz" : "text-ink-mute")}>
+                <div className={cx("flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold transition-colors", isActive && !menu ? "text-rosa-600 [&>svg]:text-rosa-400" : "text-ink-mute")}>
                   <a.Ic size={23} strokeWidth={isActive && !menu ? 2.4 : 2} />
                   {a.rot}
                 </div>
@@ -69,6 +70,13 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
   );
 }
 
+const TOM = ["bg-lilas-t", "bg-azul-t", "bg-rosa-t", "bg-salvia-t", "bg-manteiga-t"];
+const EMO_MENU: Record<string, string> = {
+  "Visão geral": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Saúde, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
+  "Mala da maternidade": "🧳", "Cronômetro de contrações": "⏱️", "Assistente de sono": "💤", "Memórias e mesversários": "📸",
+  "Fases do desenvolvimento": "🌱", "Resumo para o pediatra": "📋", "Sons para dormir": "🎶", "Luz noturna": "💡", "Modo madrugada": "🌙",
+  "Perfil e ajustes": "🧸", "Cópia de segurança": "💾", "Colocar na tela inicial": "📱", "Sair": "👋",
+};
 type Item = { rot: string; Ic: LucideIcon; ir?: string; acao?: () => unknown; trava?: boolean; sub?: string };
 
 function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () => void; gestante: boolean }) {
@@ -114,21 +122,21 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
   return (
     <Folha aberta={aberto} fechar={fechar}>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[2.4rem] leading-none">Menu</h2>
+        <h2 className="text-[1.8rem] leading-none">Menu</h2>
         <button aria-label="Fechar menu" onClick={fechar} className="grid h-11 w-11 place-items-center rounded-2xl border border-linha text-ink-soft"><X size={20} /></button>
       </div>
       <div className="space-y-5 pb-2">
         {grupos.map((g) => (
           <div key={g.titulo}>
-            <p className="mb-1 px-3 text-[13px] font-semibold text-ink-mute">{g.titulo}</p>
+            <p className="mb-1.5 px-3 text-[13px] font-extrabold text-rosa-600">{g.titulo}</p>
             <div className="space-y-0.5">
-              {g.itens.map((it) => {
+              {g.itens.map((it, k) => {
                 const ativo = !!it.ir && (it.ir === "/app" ? loc.pathname === "/app" || loc.pathname === "/app/" : loc.pathname.startsWith(it.ir)) && it.rot !== "Cópia de segurança";
                 return (
                   <button key={it.rot} onClick={() => { fechar(); if (it.ir) navigate(it.ir); else setTimeout(() => it.acao?.(), 250); }}
-                    className={cx("flex w-full items-center gap-4 rounded-2xl border px-3 py-3.5 text-left text-[16px] font-medium transition-colors",
+                    className={cx("flex w-full items-center gap-3.5 rounded-[20px] border px-2.5 py-2 text-left text-[16px] font-bold transition-colors",
                       ativo ? "border-linha bg-surface-2 text-ink" : "border-transparent text-ink-soft active:bg-surface-2")}>
-                    <it.Ic size={21} className={ativo ? "text-luz" : "text-ink-mute"} strokeWidth={2} />
+                    <span className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-[14px]", TOM[k % TOM.length])}><Emoji e={EMO_MENU[it.rot] ?? "💗"} className="!h-6 !w-6" /></span>
                     <span className="flex-1">{it.rot}</span>
                     {it.sub && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-mute">{it.sub}</span>}
                     {it.trava && <Lock size={15} className="text-ink-mute" />}

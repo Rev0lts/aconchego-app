@@ -49,30 +49,30 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
   }
 
   return (
-    <div className="min-h-dvh bg-fundo">
-      <div className="mx-auto flex min-h-dvh max-w-[460px] flex-col px-6 pb-10 pt-[calc(28px+env(safe-area-inset-top))]">
-        <div className="flex items-center justify-between border-b border-ink pb-3">
-          <span className="font-serif text-[1.7rem] leading-none">Aconchego</span>
-          <span className="text-[13px] text-ink-mute">o app do bebê</span>
+    <div className="relative min-h-dvh overflow-hidden bg-fundo">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-[#b4a8ff] via-[#a9c4ff] to-transparent noite:from-[#3b3480] noite:via-[#2b3a7a]" />
+      <div className="relative mx-auto flex min-h-dvh max-w-[460px] flex-col px-5 pb-8 pt-[calc(28px+env(safe-area-inset-top))]">
+        <div className="flex items-center gap-2.5 text-white">
+          <Logo tamanho={40} />
+          <span className="font-serif text-[1.5rem] leading-none">Aconchego</span>
         </div>
-        <div className="flex flex-1 flex-col justify-center py-10">
-          <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-[3.4rem] leading-[0.95]">
-            A rotina do seu bebê, num lugar só.
-          </motion.h1>
-          <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">Entre com o e-mail que você usou na compra.</p>
-          <form onSubmit={enviar} className="mt-8 space-y-3">
-            <label className="flex items-center gap-3 border-b border-ink pb-1 focus-within:border-luz">
-              <Mail className="text-ink-mute" size={20} strokeWidth={1.7} />
+        <CeuIlustrado className="mx-auto mt-6 w-full max-w-[340px]" />
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative -mt-4 rounded-[32px] bg-surface p-6 shadow-[0_24px_50px_-24px_rgba(108,92,231,.55)]">
+          <h1 className="text-[2rem] leading-[1.1]">A rotina do seu bebê, num lugar só <Emoji e="💗" /></h1>
+          <p className="mt-2 text-[16px] leading-relaxed text-ink-soft">Entre com o e-mail que você usou na compra.</p>
+          <form onSubmit={enviar} className="mt-5 space-y-3">
+            <label className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface-2 px-4 focus-within:border-rosa-300">
+              <Mail className="text-ink-mute" size={20} strokeWidth={2} />
               <input
                 type="email" required inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="seuemail@exemplo.com" className="w-full bg-transparent py-3 text-[19px] outline-none placeholder:text-ink-mute"
+                placeholder="seuemail@exemplo.com" className="w-full bg-transparent py-3.5 text-[17px] outline-none placeholder:text-ink-mute"
               />
             </label>
-            <Botao type="submit" disabled={carregando} className="!mt-6 w-full text-[17px]">{carregando ? "Entrando…" : "Entrar"}</Botao>
-            {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border-l-2 border-luz pl-3 text-[15px] text-ink-soft">{erro}</motion.p>}
+            <Botao type="submit" disabled={carregando} className="w-full text-[17px]">{carregando ? "Entrando…" : "Entrar"}</Botao>
+            {erro && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-rosa-t px-4 py-3 text-[15px] text-ink-soft">{erro}</motion.p>}
           </form>
-        </div>
-        <p className="border-t border-linha pt-4 text-[14px] leading-relaxed text-ink-mute">Acabou de comprar? O acesso é liberado em até 2 minutos depois da aprovação do pagamento. No Pix, costuma ser na hora.</p>
+        </motion.div>
+        <p className="mt-auto flex gap-2 px-2 pt-6 text-[14px] leading-relaxed text-ink-mute"><Emoji e="⏱️" className="shrink-0" />Acabou de comprar? O acesso é liberado em até 2 minutos depois da aprovação do pagamento. No Pix, costuma ser na hora.</p>
       </div>
     </div>
   );

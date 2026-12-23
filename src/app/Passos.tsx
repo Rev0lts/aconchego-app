@@ -1,4 +1,4 @@
-import { comEmoji } from "../lib/emoji";
+import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
@@ -131,10 +131,10 @@ export function PrimeirosPassos({ ctx }: { ctx: Ctx }) {
   const feitos = passos.filter((p) => p.f).length;
   if (feitos === passos.length) return null;
   return (
-    <motion.div layout className="relative rounded-[14px] bg-surface-2 p-5 text-ink">
+    <motion.div layout className="relative rounded-[28px] bg-gradient-to-br from-lilas-t to-azul-t p-5 text-ink">
       <button aria-label="Esconder" onClick={() => setOk(true)} className="absolute right-4 top-4 opacity-50"><X size={18} /></button>
       <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Primeiros passos · {comEmoji(feitos)} de {comEmoji(passos.length)}</p>
-      <h3 className="mt-1 text-[1.9rem] leading-none">Deixe o Aconchego pronto</h3>
+      <h3 className="mt-1 text-[1.4rem] leading-tight">Deixe o Aconchego pronto <Emoji e="✨" /></h3>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface/70"><motion.div className="h-full rounded-full bg-rosa-400" animate={{ width: `${(feitos / passos.length) * 100}%` }} /></div>
       <div className="mt-3 space-y-1.5">
         {passos.map((p) => (

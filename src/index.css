@@ -37,42 +37,43 @@
   --sombra: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
 }
 
-/* ================= Identidade do app: revista de maternidade ================= */
+/* ================= Identidade do app: nuvenzinha ================= */
 .tema-app {
-  --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f0e8;
-  --ink: #181713; --ink-soft: #55514a; --ink-mute: #8b8679; --line: #e7e1d5;
-  --rosa-t: #f4f0e8; --azul-t: #eceee4; --salvia-t: #e8ecdc; --manteiga-t: #f6efdf; --lilas-t: #efece6;
-  --btn: #181713; --btn-ink: #ffffff; --luz: #5c6b3a; --sono: #5c6b3a; --areia: #c9b48a;
-  --sombra: 0 0 0 1px var(--line);
-  --color-creme: #ffffff;
-  --color-rosa-50: #faf7f1; --color-rosa-100: #f4f0e8; --color-rosa-200: #e9e1d1; --color-rosa-300: #a3ad83; --color-rosa-400: #5c6b3a; --color-rosa-600: #4a5730;
-  --color-ameixa: #181713; --color-ameixa-soft: #55514a;
-  --color-azul-100: #eceee4; --color-azul-200: #dfe3d2; --color-azul-400: #6f7f8a;
-  --color-lilas-100: #efece6; --color-lilas-200: #e3ded4; --color-lilas-400: #8a7f70;
-  --color-salvia-100: #e8ecdc; --color-salvia-200: #d7dfc2; --color-salvia-400: #6f8048; --color-salvia-600: #4a5730;
-  --color-manteiga-100: #f6efdf; --color-manteiga-200: #ecdfc0; --color-manteiga-400: #b99247;
+  --bg: #f5f2ff; --surface: #ffffff; --surface-2: #f2eefc;
+  --ink: #3a3256; --ink-soft: #6c6489; --ink-mute: #9a93b3; --line: #ebe6f7;
+  --rosa-t: #ffeaf3; --azul-t: #e5f2ff; --salvia-t: #e2f6ee; --manteiga-t: #fff4d8; --lilas-t: #eeeaff;
+  --btn: #8b7cf6; --btn-ink: #ffffff; --luz: #ffab8f; --sono: #9b8cff; --areia: #c9bdf5;
+  --sombra: 0 14px 34px -18px rgba(108, 92, 231, 0.35);
+  --color-creme: #f5f2ff;
+  --color-rosa-50: #f7f5ff; --color-rosa-100: #eeeaff; --color-rosa-200: #ddd6ff; --color-rosa-300: #b9adff; --color-rosa-400: #9b8cff; --color-rosa-600: #6f5fe0;
+  --color-ameixa: #3a3256; --color-ameixa-soft: #6c6489;
+  --color-azul-100: #e5f2ff; --color-azul-200: #c9e5ff; --color-azul-400: #63b3f5;
+  --color-lilas-100: #eeeaff; --color-lilas-200: #ddd6ff; --color-lilas-400: #9b8cff;
+  --color-salvia-100: #e2f6ee; --color-salvia-200: #c5ecdb; --color-salvia-400: #5fc79e; --color-salvia-600: #2f9a70;
+  --color-manteiga-100: #fff4d8; --color-manteiga-200: #ffe7a6; --color-manteiga-400: #f5b93d;
 }
 .tema-app.noite {
-  --bg: #12110f; --surface: #1a1917; --surface-2: #23211d;
-  --ink: #f1ede4; --ink-soft: #bcb5a7; --ink-mute: #878174; --line: #2e2b26;
-  --rosa-t: #26231e; --azul-t: #20231b; --salvia-t: #222719; --manteiga-t: #29241b; --lilas-t: #24221e;
-  --btn: #f1ede4; --btn-ink: #12110f; --luz: #b6c48c; --sono: #b6c48c; --areia: #a8936a;
-  --color-rosa-300: #8d9870; --color-rosa-400: #b6c48c; --color-rosa-600: #c9d4a2; --color-salvia-600: #c9d4a2;
+  --bg: #17142b; --surface: #221e3c; --surface-2: #2b264b; 
+  --ink: #f2efff; --ink-soft: #bdb6dd; --ink-mute: #8e87b2; --line: #342e58;
+  --rosa-t: #3a2a48; --azul-t: #1f2f4f; --salvia-t: #1c3640; --manteiga-t: #3a3330; --lilas-t: #2f2a58;
+  --btn: #a99cff; --btn-ink: #17142b; --luz: #ffb59c; --sono: #b3a8ff; --areia: #4b4380;
+  --sombra: 0 16px 34px -20px rgba(0, 0, 0, 0.6);
+  --color-rosa-300: #8f83e6; --color-rosa-400: #b3a8ff; --color-rosa-600: #cdc5ff; --color-salvia-600: #8fe0bf;
 }
-.tema-app body { font-family: "Instrument Sans Variable", system-ui, sans-serif; background: var(--bg); font-feature-settings: "ss01"; }
+.tema-app body {
+  font-family: "Nunito", system-ui, sans-serif; background: var(--bg);
+}
+.tema-app #root, .tema-app body > div:first-child { background:
+  radial-gradient(120% 50% at 50% -8%, color-mix(in srgb, var(--azul-t) 90%, transparent) 0%, transparent 60%),
+  radial-gradient(60% 30% at 100% 0%, color-mix(in srgb, var(--rosa-t) 80%, transparent) 0%, transparent 70%);
+  background-repeat: no-repeat; }
 .tema-app h1, .tema-app h2, .tema-app h3, .tema-app .font-serif {
-  font-family: "Instrument Serif", Georgia, serif; font-weight: 400 !important; letter-spacing: -0.01em; font-variation-settings: normal;
+  font-family: "Fredoka Variable", "Nunito", sans-serif; font-weight: 600; letter-spacing: -0.01em; font-variation-settings: "wdth" 100;
 }
-.tema-app .font-extrabold { font-weight: 650; }
+.tema-app .font-extrabold { font-weight: 800; }
 .tema-app .uppercase { text-transform: none; letter-spacing: 0; }
-.tema-app :focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
-.tema-app ::selection { background: var(--salvia-t); }
-/* raios mais retos, de revista */
-.tema-app .rounded-\[20px\], .tema-app .rounded-\[22px\], .tema-app .rounded-\[24px\], .tema-app .rounded-\[26px\],
-.tema-app .rounded-\[28px\], .tema-app .rounded-\[30px\], .tema-app .rounded-\[32px\], .tema-app .rounded-\[34px\], .tema-app .rounded-3xl { border-radius: 14px; }
-.tema-app .rounded-t-\[30px\], .tema-app .rounded-t-\[32px\] { border-top-left-radius: 22px; border-top-right-radius: 22px; }
-/* emojis em tom mais sóbrio */
-.tema-app img[src^="/emoji/"] { filter: saturate(0.72); }
+.tema-app :focus-visible { outline: 3px solid var(--color-rosa-300); outline-offset: 2px; }
+.tema-app ::selection { background: var(--lilas-t); }
 
 /* barras de rolagem finas e discretas */
 .tema-app * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
