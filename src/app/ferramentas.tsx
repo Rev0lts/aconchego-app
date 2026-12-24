@@ -643,8 +643,21 @@ export const FERRAMENTAS: Record<string, { nome: string; C: (p: P) => JSX.Elemen
 export function CheckinManha({ nome, compacto = false }: { nome: string; compacto?: boolean }) {
   const [cs, setCs] = useLocal<Record<string, { lat: number; desp: number; mae: number }>>("ac_checkins", {});
   const [r, setR] = useState<{ lat?: number; desp?: number }>({});
+  const [corrigir, setCorrigir] = useState(false);
   const toast = useToast();
   const hoje = hojeISO();
+  // Despertares que a mãe já registrou nesta noite: não pergunta de novo o que o app já sabe
+  const registrados = (() => {
+    const ev = [...ls.get<{ t: number; e: "dorme" | "acorda" }[]>("ac_diario", [])].sort((a, b) => a.t - b.t);
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const ini = d0.getTime() - 6 * 36e5, fimManha = d0.getTime() + 11 * 36e5;
+    const noite = ev.find((x) => x.e === "dorme" && x.t >= ini && x.t < d0.getTime() + 4 * 36e5);
+    if (!noite) return null;
+    const acordou = ev.filter((x) => x.e === "acorda" && x.t > noite.t && x.t <= fimManha);
+    // o último "acorda" seguido de dia acordado é o despertar da manhã, não conta
+    const manha = acordou.find((x) => { const volta = ev.find((y) => y.t > x.t && y.e === "dorme"); return x.t >= d0.getTime() + 4 * 36e5 && (!volta || volta.t - x.t >= 45 * 6e4); });
+    return acordou.filter((x) => !manha || x.t < manha.t).length;
+  })();
   if (cs[hoje]) return compacto ? null : (
     <div className="rounded-3xl bg-salvia-t p-4 text-sm font-bold">✓ Check-in de hoje feito: {comEmoji(LAT[cs[hoje].lat].toLowerCase())} para dormir, {comEmoji(DESP[cs[hoje].desp].toLowerCase())} acordou.</div>
   );
@@ -659,8 +672,20 @@ export function CheckinManha({ nome, compacto = false }: { nome: string; compact
         </>
       ) : r.desp === undefined ? (
         <>
-          <p className="mt-3 text-sm font-bold">Quantas vezes acordou à noite?</p>
-          <div className="mt-2 grid grid-cols-5 gap-1.5">{["0", "1", "2", "3", "4+"].map((l, k) => <button key={l} onClick={() => setR({ ...r, desp: k })} className="rounded-2xl bg-surface/80 py-2.5 font-extrabold">{comEmoji(l)}</button>)}</div>
+          {registrados !== null && !corrigir ? (
+            <>
+              <p className="mt-3 text-sm font-bold">Pelos seus registros, {comEmoji(nome)} acordou {registrados === 0 ? "nenhuma vez" : registrados === 1 ? "1 vez" : `${registrados} vezes`} à noite.</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button onClick={() => setR({ ...r, desp: Math.min(4, registrados) })} className="rounded-2xl bg-surface py-2.5 text-sm font-extrabold shadow-macia">Isso mesmo</button>
+                <button onClick={() => setCorrigir(true)} className="rounded-2xl bg-surface/60 py-2.5 text-sm font-bold">Foram mais vezes</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 text-sm font-bold">Quantas vezes acordou à noite?</p>
+              <div className="mt-2 grid grid-cols-5 gap-1.5">{["0", "1", "2", "3", "4+"].map((l, k) => <button key={l} onClick={() => setR({ ...r, desp: k })} className="rounded-2xl bg-surface/80 py-2.5 font-extrabold">{comEmoji(l)}</button>)}</div>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -673,7 +698,7 @@ export function CheckinManha({ nome, compacto = false }: { nome: string; compact
         </>
       )}
       <div className="mt-3 flex gap-1">{[0, 1, 2].map((k) => <div key={k} className={cx("h-1 flex-1 rounded-full", k < (r.lat === undefined ? 0 : r.desp === undefined ? 1 : 2) ? "bg-rosa-400" : "bg-surface/70")} />)}</div>
-      {r.lat !== undefined && <button className="mt-2 text-xs font-bold underline opacity-70" onClick={() => setR({})}><Minus size={10} className="inline" /> recomeçar</button>}
+      {r.lat !== undefined && <button className="mt-2 text-xs font-bold underline opacity-70" onClick={() => { setR({}); setCorrigir(false); }}><Minus size={10} className="inline" /> recomeçar</button>}
     </motion.div>
   );
 }

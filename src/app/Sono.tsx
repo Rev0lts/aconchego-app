@@ -135,7 +135,7 @@ function Configurar({ ctx }: { ctx: Ctx }) {
               <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">
                 {!alvoIdade ? `Antes dos 4 meses o relógio do bebê ainda está se formando, então não forçamos horário. O app segue as janelas de sono: o tempo acordado entre um sono e outro é de no máximo ${dur(previa.janelaMax)}, e a rotina se ajusta a cada soneca registrada.`
                   : ajustes === 0 ? `${nome} já dorme num ótimo horário. O plano vai manter esse ritmo e organizar as sonecas.`
-                  : `Hoje começamos às ${dorme}. A cada 2 noites em que ${nome} pegar no sono em até 15 minutos, o app antecipa 15 minutos. São ${ajustes} ajustes até ${alvo}.`}
+                  : `Hoje começamos às ${dorme}. A cada 2 noites em que ${nome} pegar no sono em até 15 minutos, o app antecipa 15 minutos. São ${ajustes} ajustes até ${alvo}, ${prazo(ajustes)} se as noites forem boas.`}
               </p>
               <PrevisaoDia meses={meses} acordar={acordar} dormir={dorme} blocos={previa.blocos.filter((b) => b.estado !== "passou" && !(b.tipo === "acordar" && b.estimado))} titulo={usarHoje ? "O resto de hoje" : "O plano de amanhã"} />
               <Botao className="mt-8 w-full text-[17px]" onClick={comecar}>Começar o plano hoje</Botao>
@@ -175,6 +175,14 @@ function PrevisaoDia({ meses, acordar, dormir, titulo = "Um dia do plano", ritua
   );
 }
 
+/** Quanto tempo leva para fazer os ajustes que faltam, contando 2 noites boas por ajuste. */
+function prazo(ajustes: number) {
+  const dias = ajustes * 2;
+  if (dias <= 7) return "cerca de 1 semana";
+  const sem = Math.round(dias / 7);
+  return sem >= 8 ? `cerca de ${Math.round(sem / 4.3)} meses` : `cerca de ${sem} semanas`;
+}
+
 /* =============================== Programa =============================== */
 const EMO: Record<Bloco["tipo"], string> = { acordar: "☀️", soneca: "😴", ritual: "🛁", berco: "🌙" };
 const ABAS = ["Rotina", "Aprender", "Progresso", "Ferramentas"] as const;
@@ -206,6 +214,20 @@ function Programa({ ctx }: { ctx: Ctx }) {
 
   void semana;
   const sit = dia.situacao;
+  // Conquista: compara as primeiras noites do plano com as mais recentes
+  const conquista = (() => {
+    const desde = new Date(horarios.inicio + "T12:00:00").getTime() - 864e5;
+    const ns = noites(ev, 14, agora).filter((x) => x.t !== null && x.t >= desde).map((x) => { const d = new Date(x.t!); return d.getHours() * 60 + d.getMinutes() + (d.getHours() < 12 ? 1440 : 0); });
+    if (ns.length < 3) return null;
+    const media = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+    const ganho = Math.round(media(ns.slice(0, 2)) - media(ns.slice(-2)));
+    const cks = checkinsOrdenados().filter(([d]) => d >= horarios.inicio).map(([, c]) => c.desp);
+    const despAntes = cks.length >= 3 ? cks[0] : null, despAgora = cks.length >= 3 ? Math.round(media(cks.slice(-2))) : null;
+    const rot = (k: number) => (k >= 4 ? "4 ou mais" : String(k));
+    const acordaMenos = despAntes !== null && despAgora !== null && despAgora < despAntes ? `, e acorda menos à noite (de ${rot(despAntes)} para ${rot(despAgora)})` : "";
+    if (ganho < 15 && !acordaMenos) return null;
+    return ganho >= 15 ? `${nome} já pega no sono ${dur(ganho)} mais cedo do que no começo${acordaMenos}.` : `${nome} já acorda menos à noite${acordaMenos.replace(", e acorda menos à noite", "")}.`;
+  })();
   const dormiuHoje = sit.tipo === "noite" && sit.desde && h >= 12 ? sit.desde : null;
   const amanhaBerco = dormiuHoje ? previaDia(meses, horarios.acordar, plano.hora, ritualMin).berco : 0;
   const dek = dormiuHoje
@@ -215,8 +237,10 @@ function Programa({ ctx }: { ctx: Ctx }) {
     : plano.chegou
       ? seguidasNoHorario >= 3 ? "Chegou! Agora o trabalho é manter 🎉" : `Este já é o horário certo para a idade. Agora é manter por 3 noites seguidas: ${seguidasNoHorario} de 3.`
       : diaPlano <= 2 && plano.boas === 0
-        ? `Dia ${diaPlano} do plano. A cada 2 noites boas, o horário adianta 15 minutos até ${horarios.alvo}.`
-        : `Faltam ${plano.faltam} ${plano.faltam === 1 ? "ajuste" : "ajustes"} de 15 minutos para chegar às ${horarios.alvo}. ${plano.boas} ${plano.boas === 1 ? "noite boa" : "noites boas"} até agora.`;
+        ? `Dia ${diaPlano} do plano. A cada 2 noites boas, o horário adianta 15 minutos até ${horarios.alvo}, ${prazo(plano.faltam)}.`
+        : conquista
+          ? `${conquista} Faltam ${plano.faltam} ${plano.faltam === 1 ? "ajuste" : "ajustes"} até ${horarios.alvo}, ${prazo(plano.faltam)}.`
+          : `Faltam ${plano.faltam} ${plano.faltam === 1 ? "ajuste" : "ajustes"} de 15 minutos para chegar às ${horarios.alvo}, ${prazo(plano.faltam)}. ${plano.boas} ${plano.boas === 1 ? "noite boa" : "noites boas"} até agora.`;
 
   return (
     <div className="pb-8">
