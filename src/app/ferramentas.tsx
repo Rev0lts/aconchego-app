@@ -173,10 +173,10 @@ export function Ritual({ concluir, feita }: P) {
   };
   return (
     <div className="space-y-4">
-      <div className={cx("flex items-center justify-between rounded-3xl p-4", total >= 20 && total <= 35 ? "bg-salvia-t" : "bg-manteiga-t")}>
+      <div className={cx("flex items-center justify-between rounded-3xl p-4", total >= 20 && total <= 40 ? "bg-salvia-t" : "bg-manteiga-t")}>
         <div>
           <p className="font-bold">Seu ritual tem {comEmoji(total)} minutos</p>
-          <p className="text-sm text-ink-soft">{comEmoji(total < 20 ? "Um pouco curto: inclua mais um passo calmo." : total > 35 ? "Longo demais: tire um passo." : "Ótima duração.")}</p>
+          <p className="text-sm text-ink-soft">{comEmoji(total < 20 ? "Um pouco curto: inclua mais um passo calmo." : total > 40 ? "Longo demais: tire um passo." : "Ótima duração: o ideal é de 20 a 40 minutos.")}</p>
         </div>
         <span className="font-serif text-3xl font-semibold">{comEmoji(total)}′</span>
       </div>
@@ -269,7 +269,7 @@ export function HoraDormir({ ctx, concluir, feita }: P) {
             )))}
           </div>
           <p className="mt-3 text-sm text-ink-soft">
-            {comEmoji(hoje.chegou ? `Chegou ao horário ideal. Agora é manter ${h.alvo}.` : `Faltam ${hoje.faltam} ajustes de 15 minutos. Cada 2 noites em que ${nome} dormir em até 15 minutos, o app antecipa automaticamente. Noites boas até agora: ${hoje.boas}.`)}
+            {comEmoji(hoje.chegou ? `Chegou ao horário ideal. Agora é manter ${h.alvo}.` : `Faltam ${hoje.faltam} ${hoje.faltam === 1 ? "ajuste" : "ajustes"} de 15 minutos. Cada 2 noites em que ${nome} dormir em até 15 minutos, o app antecipa automaticamente. Noites boas até agora: ${hoje.boas}.`)}
           </p>
         </div>
         {!feita && <Botao className="w-full" onClick={concluir}>Entendi o meu horário</Botao>}
@@ -325,6 +325,11 @@ export function Escada({ ctx, concluir, feita }: P) {
   const [festa, setFesta] = useState(false);
   const toast = useToast();
   const nome = ctx.bebe?.nome ?? "o bebê";
+  // O quiz do programa já perguntou como ele pega no sono: a escada começa daí, sem repetir a pergunta
+  useEffect(() => {
+    if (!desde && diag && degraus) { setDegrau(0); setDesde(diag.data || hojeISO()); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!degraus)
     return (

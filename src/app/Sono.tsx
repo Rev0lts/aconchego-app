@@ -1,3 +1,4 @@
+import { SaltoPlano } from "./Salto";
 import { Colica } from "./Colica";
 import { confirmar } from "../ui";
 import { CampoHora } from "../campos";
@@ -11,7 +12,7 @@ import {
 import type { Ctx } from "./AppMae";
 import { Bloqueado } from "./comum";
 import { CheckinManha, Diagnostico, Escada, Fome, Madrugada, Quarto, Relatorio, Ritual, Sinais, Sonecas, TocadorRitual, useEscada } from "./ferramentas";
-import { DESP, PASSOS_RITUAL, PRINCIPAL, RITUAL_PADRAO, abrirMadrugada, checkinsOrdenados, horaDeDormirHoje, hm, min, type Assoc, type Diag, type Horarios } from "./metodo";
+import { DESP, PASSOS_RITUAL, PRINCIPAL, RITUAL_PADRAO, abrirMadrugada, checkinsOrdenados, horaDeDormirHoje, bercoHojeAjustado, hm, min, type Assoc, type Diag, type Horarios } from "./metodo";
 import { AULAS, type Aula } from "../lib/aulas";
 import { montarDia, noites, type Bloco } from "../lib/rotina";
 import { abrirLuz, abrirSons } from "../lib/sons";
@@ -78,6 +79,8 @@ function Configurar({ ctx }: { ctx: Ctx }) {
   const comecar = () => {
     ls.set("ac_horarios", { acordar, dormeReal: dorme, alvo, inicio: hojeISO(), inicioT: Date.now() } satisfies Horarios);
     ls.set("ac_diag", { assoc: assoc ?? "colo", principal: principal ?? 0, lat: 1, desp: 2, data: hojeISO() } satisfies Diag);
+    // a resposta da pergunta 3 já é o ponto de partida da escada
+    ls.set("ac_degrau", 0); ls.set("ac_degrau_desde", hojeISO());
     if (!localStorage.getItem("ac_ritual")) ls.set("ac_ritual", RITUAL_PADRAO);
     ls.set("ac_sono_aba", "Rotina");
     ls.set("ac_sono_setup", 3);
@@ -181,6 +184,7 @@ function prazo(ajustes: number) {
   const dias = ajustes * 2;
   if (dias <= 7) return "cerca de 1 semana";
   const sem = Math.round(dias / 7);
+  if (sem <= 1) return "cerca de 1 semana";
   return sem >= 8 ? `cerca de ${Math.round(sem / 4.3)} meses` : `cerca de ${sem} semanas`;
 }
 
@@ -194,6 +198,7 @@ function Programa({ ctx }: { ctx: Ctx }) {
   const agora = useAgora(30000);
   const [aba, setAba] = useLocal<(typeof ABAS)[number]>("ac_sono_aba", "Rotina");
   const [horarios] = useLocal<Horarios>("ac_horarios", { acordar: "07:00", dormeReal: "21:00", alvo: "19:30", inicio: hojeISO() });
+  useLocal<{ data: string; hora: string } | null>("ac_berco_hoje", null); // refaz a tela quando a noite de hoje é adiantada
   const [ritual] = useLocal<string[]>("ac_ritual", RITUAL_PADRAO);
   const [ev, setEv] = useLocal<Evento[]>("ac_diario", []);
   const [lidas, setLidas] = useLocal<string[]>("ac_aulas", []);
@@ -202,7 +207,7 @@ function Programa({ ctx }: { ctx: Ctx }) {
   const toast = useToast();
   const plano = horaDeDormirHoje(horarios)!;
   const ritualMin = Math.max(15, Math.min(40, ritual.reduce((a, p) => a + (PASSOS_RITUAL[p]?.min ?? 4), 0)));
-  const dia = montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin, inicioT: horarios.inicioT });
+  const dia = montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin, inicioT: horarios.inicioT, fixo: !!bercoHojeAjustado() });
   const diaPlano = Math.max(1, Math.round((new Date(hojeISO() + "T12:00:00").getTime() - new Date(horarios.inicio + "T12:00:00").getTime()) / 864e5) + 1);
   const seguidasNoHorario = (() => { let c = 0; for (const x of noites(ev, 7, agora).reverse()) { if (x.t === null) { if (c === 0) continue; break; } const d = new Date(x.t); const m = d.getHours() * 60 + d.getMinutes() + (d.getHours() < 12 ? 1440 : 0); if (m <= min(plano.hora) + 20) c++; else break; } return c; })();
   const semana = Math.max(1, Math.floor((new Date(hojeISO()).getTime() - new Date(horarios.inicio).getTime()) / (7 * 864e5)) + 1);
@@ -231,7 +236,11 @@ function Programa({ ctx }: { ctx: Ctx }) {
   })();
   const dormiuHoje = sit.tipo === "noite" && sit.desde && h >= 12 ? sit.desde : null;
   const amanhaBerco = dormiuHoje ? previaDia(meses, horarios.acordar, plano.hora, ritualMin).berco : 0;
-  const dek = dormiuHoje
+  // Depois da meia-noite a noite ainda é a de ontem: mostra desde quando ele dorme (ou que acordou), não a hora de hoje à noite
+  const madrugada = !dormiuHoje && h < 12 && (sit.tipo === "noite" || sit.tipo === "madrugada") && sit.desde ? sit : null;
+  const dek = madrugada
+    ? `${madrugada.tipo === "madrugada" ? "Faz " + dur((agora - madrugada.desde!) / 6e4) + " que acordou." : "Que seja uma noite tranquila."} Hoje à noite, o plano é dormir às ${hhmm(dia.berco)}.`
+    : dormiuHoje
     ? dia.novinho ? `Amanhã, a noite deve começar por volta das ${hhmm(amanhaBerco)}. Boa noite!` : `Amanhã o plano é dormir às ${hhmm(amanhaBerco)}. Boa noite!`
     : dia.recem
     ? `Nas primeiras semanas não existe horário certo: a noite começa no sono mais longo e vai adiantando sozinha por volta de 6 a 8 semanas. Entre um sono e outro, no máximo ${dur(dia.janelaMax)} acordado.`
@@ -252,8 +261,8 @@ function Programa({ ctx }: { ctx: Ctx }) {
           {([["right-24 top-6", 0], ["right-10 top-24", 1], ["left-[45%] top-4", 1.8], ["right-36 bottom-8", 0.6]] as const).map(([p, d], i) => <Estrela key={i} className={`absolute h-3 w-3 animate-brilha ${p}`} cor="#fff3c4" style={{ animationDelay: `${d}s` }} />)}
           <Emoji e="🌙" className="absolute right-5 top-5 !h-14 !w-14" />
           <p className="relative text-[13px] font-extrabold opacity-80">Programa de sono</p>
-          <p className="relative mt-1 pr-16 text-[15px] font-bold">{dormiuHoje ? `${nome} dormiu hoje às` : dia.recem ? `A noite de ${nome} costuma começar entre` : dia.novinho ? `A noite de ${nome} começa por volta das` : `${nome} dorme hoje às`}</p>
-          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{dormiuHoje ? hhmm(dormiuHoje) : dia.recem ? "20h e 23h" : hhmm(dia.berco)}</p>
+          <p className="relative mt-1 pr-16 text-[15px] font-bold">{madrugada ? (madrugada.tipo === "madrugada" ? `${nome} acordou de madrugada às` : `${nome} dorme desde`) : dormiuHoje ? `${nome} dormiu hoje às` : dia.recem ? `A noite de ${nome} costuma começar entre` : dia.novinho ? `A noite de ${nome} começa por volta das` : `${nome} dorme hoje às`}</p>
+          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{madrugada ? hhmm(madrugada.desde!) : dormiuHoje ? hhmm(dormiuHoje) : dia.recem ? "20h e 23h" : hhmm(dia.berco)}</p>
           <p className="relative mt-3 pr-4 text-[14px] leading-snug opacity-85">{dek}</p>
         </div>
       </header>
@@ -273,6 +282,7 @@ function Programa({ ctx }: { ctx: Ctx }) {
         <motion.div key={abaAtual} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="px-4 pt-3">
           {abaAtual === "Rotina" && (
             <div className="space-y-5">
+              <SaltoPlano nome={nome} />
               <Rotina dia={dia} agora={agora} nome={nome} ritual={ritual} desfazer={desfazer} amanha={<PrevisaoDia meses={meses} acordar={horarios.acordar} dormir={horaDeDormirHoje(horarios)!.hora} ritualMin={ritualMin} titulo={dia.situacao.tipo === "noite" && new Date(agora).getHours() >= 12 ? "O plano de amanhã" : "O plano de hoje"} />}
                 corrigirAcordar={(hora: string) => { const [hh, mm] = hora.split(":").map(Number); const d = new Date(agora); d.setHours(hh, mm, 0, 0); setEv([...ls.get<Evento[]>("ac_diario", []), { t: d.getTime(), e: "acorda" as const }].sort((x, y) => x.t - y.t)); toast(`Anotado: ${nome} acordou às ${hora}.`); }}
                 onAcao={(b) => {

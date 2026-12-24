@@ -6,7 +6,8 @@ import { useDiario } from "./comum";
 import { AvisoIphone, LembreteBackup, PrimeirosPassos } from "./Passos";
 import { MARCOS, diaMesversario, useMemorias } from "./Memorias";
 import { CheckinManha } from "./ferramentas";
-import { PASSOS_RITUAL, RITUAL_PADRAO, abrirMadrugada, horaDeDormirHoje, type Horarios } from "./metodo";
+import { SaltoPlano } from "./Salto";
+import { PASSOS_RITUAL, RITUAL_PADRAO, abrirMadrugada, horaDeDormirHoje, bercoHojeAjustado, type Horarios } from "./metodo";
 import { abrirRegistro, ladoSugerido } from "./Registrar";
 import { FotoBebe } from "./Perfil";
 import { SexoEscolha } from "./Boas";
@@ -20,7 +21,7 @@ import { montarDia, type Bloco } from "../lib/rotina";
 import { VACINAS_CRIANCA, dataSugerida } from "../lib/vacinas";
 import { dur, hhmm, hojeISO, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses, idadeTexto, janelaPara, sessoes } from "../lib/sono";
-import { Emoji } from "../lib/emoji";
+import { Emoji, comEmoji } from "../lib/emoji";
 import { Estrela, Lua, Nuvem, cx, useToast } from "../ui";
 
 function descReg(r: Registro) {
@@ -58,6 +59,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const { eventos } = useAgenda();
   const [rems] = useRemedios();
   const [horarios] = useLocal<Horarios | null>("ac_horarios", null);
+  // assinatura: quando a mãe adianta a noite de hoje, a rotina se refaz
+  const [, setBercoHoje] = useLocal<{ data: string; hora: string } | null>("ac_berco_hoje", null);
   const [setup] = useLocal<number>("ac_sono_setup", 0);
   const [ritual] = useLocal<string[]>("ac_ritual", RITUAL_PADRAO);
   const [vacSus] = useLocal<Record<string, { data: string }>>("ac_vac_sus", {});
@@ -73,7 +76,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
 
   const plano = horaDeDormirHoje(horarios);
   const ritualMin = Math.max(15, Math.min(40, ritual.reduce((s, p) => s + (PASSOS_RITUAL[p]?.min ?? 4), 0)));
-  const dia = horarios && plano && setup >= 3 ? montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin, inicioT: horarios.inicioT }) : null;
+  const dia = horarios && plano && setup >= 3 ? montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin, inicioT: horarios.inicioT, fixo: !!bercoHojeAjustado() }) : null;
   const proxSoneca = dia ? dia.blocos.find((b) => b.tipo === "soneca" && !b.real && b.estado !== "passou") : null;
   const proxJanela = !dorme && ult ? ult.t + j.de * 6e4 : null;
   const soneca = proxSoneca ? proxSoneca.ini : proxJanela && proxJanela > agora ? proxJanela : null;
@@ -110,6 +113,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const horaDormiu = ult ? new Date(ult.t).getHours() : 0;
   const sonoLongo = dorme && ult && conferido !== ult.t && agora - ult.t > maxSoneca && horaDormiu >= 6 && horaDormiu < 18 && h >= 6 && h < 22;
   // Noite sem o "acordou" da manhã: já é dia e o último registro ainda é o sono da noite
+  // De noite, com o bebê dormindo, o botão grande abre o guia da madrugada (é nele que a mãe toca no reflexo)
+  const madrugadaAgora = !!dorme && dia?.situacao.tipo === "noite" && (h >= 19 || h < 5);
   const noiteEsquecida = !sonoLongo && dorme && ult && conferido !== ult.t && (horaDormiu >= 18 || horaDormiu < 6) && h >= 9 && h < 22 && agora - ult.t > 10 * 36e5;
   // Vacina tomada nas últimas 48 horas
   const vacRecente = (() => {
@@ -151,6 +156,22 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         </button>
       </header>
 
+      <SaltoPlano nome={bebe.nome} />
+      {dia?.cansado && !dorme && (
+        <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia ring-2 ring-manteiga-400/60">
+          <p className="flex items-center gap-2 font-extrabold"><Emoji e="🥱" className="!h-6 !w-6" />{bebe.nome} está acordado há {dur((agora - dia.cansado.desde) / 6e4)}</p>
+          <p className="mt-1 text-[14px] text-ink-soft">
+            O ideal para a idade é até {dur(dia.cansado.maxMin)} acordado.{" "}
+            {dia.cansado.sonecaAgora
+              ? `Uma soneca curtinha agora, de 20 a 30 minutos, ajuda a chegar bem na noite. Se não pegar, adiante a noite para ${hhmm(dia.cansado.bercoCedo)}.`
+              : `Hoje vale adiantar a noite para ${hhmm(dia.cansado.bercoCedo)}: cansado demais, o sono fica mais agitado.`}
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={() => { registrar(); toast(`${bebe.nome} dormiu. Bom soninho!`); }} className="rounded-full bg-surface-2 py-3 text-sm font-extrabold text-ink-soft">{comEmoji(`😴 ${bebe.nome} dormiu`)}</button>
+            <button onClick={() => { setBercoHoje({ data: hojeISO(), hora: hhmm(dia.cansado!.bercoCedo) }); toast(`Combinado: hoje ${bebe.nome} dorme às ${hhmm(dia.cansado!.bercoCedo)}`); }} className="rounded-full bg-gradient-to-r from-rosa-400 to-azul-400 py-3 text-sm font-extrabold text-white">Noite às {hhmm(dia.cansado.bercoCedo)}</button>
+          </div>
+        </section>
+      )}
       {(sonoLongo || noiteEsquecida) && ult && (
         <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia ring-2 ring-rosa-300">
           {noiteEsquecida ? (<>
@@ -200,9 +221,9 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           {!ult && heroSemSono?.chip && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">{heroSemSono.chip}</span>}
           {berco && !(dia && dia.situacao.tipo !== "dia") && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">🌙 {dia?.novinho ? "noite por volta das" : "dorme às"} {berco}</span>}
         </div>
-        <motion.button whileTap={{ scale: 0.97 }} onClick={() => { const t = registrar(); toast(t === "dorme" ? `${bebe.nome} dormiu. Bom soninho!` : `${bebe.nome} acordou!`); }}
+        <motion.button whileTap={{ scale: 0.97 }} onClick={() => { if (madrugadaAgora) { abrirMadrugada({ registrar: true }); return; } const t = registrar(); toast(t === "dorme" ? `${bebe.nome} dormiu. Bom soninho!` : `${bebe.nome} acordou!`); }}
           className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-4 text-[17px] font-extrabold text-[#5a4bd6] shadow-[0_10px_24px_-12px_rgba(40,30,120,.6)] noite:bg-[#f2efff] noite:text-[#2a2459]">
-          <Emoji e={dorme ? "☀️" : "😴"} className="!h-6 !w-6" />{dorme ? `${bebe.nome} acordou` : `${bebe.nome} dormiu`}
+          <Emoji e={madrugadaAgora ? "🌙" : dorme ? "☀️" : "😴"} className="!h-6 !w-6" />{madrugadaAgora ? "Acordou de madrugada" : dorme ? `${bebe.nome} acordou` : `${bebe.nome} dormiu`}
         </motion.button>
       </motion.section>
 

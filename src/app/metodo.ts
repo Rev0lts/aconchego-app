@@ -4,7 +4,7 @@ import { ls, hojeISO, hhmm } from "../lib/store";
 export type Assoc = "peito" | "colo" | "movimento" | "nenhuma";
 export type Diag = { assoc: Assoc; principal: number; lat: number; desp: number; data: string };
 export type Checkin = { lat: number; desp: number; mae: number; mamadas?: number };
-export type Horarios = { acordar: string; dormeReal: string; alvo: string; inicio: string; inicioT?: number };
+export type Horarios = { acordar: string; dormeReal: string; alvo: string; inicio: string; inicioT?: number; ajuste?: string };
 
 export const LAT = ["Até 15 min", "15 a 30 min", "30 a 60 min", "Mais de 1h"];
 export const DESP = ["Nenhuma", "1 vez", "2 vezes", "3 vezes", "4 ou mais"];
@@ -27,13 +27,16 @@ export const hm = (m: number) => {
 /** Ajuste gradual da hora de dormir: antecipa 15 min a cada 2 noites boas (dormiu em até 15 min). */
 export function horaDeDormirHoje(h: Horarios | null) {
   if (!h) return null;
-  const boas = checkinsOrdenados().filter(([d, c]) => d > h.inicio && c.lat === 0).length;
+  // depois de um "salto" (o bebê dormiu cedo sozinho), as noites boas contam a partir do novo horário
+  const desde = h.ajuste && h.ajuste > h.inicio ? h.ajuste : h.inicio;
+  const boas = checkinsOrdenados().filter(([d, c]) => d > desde && c.lat === 0).length;
   const passos = Math.floor(boas / 2);
   const real = min(h.dormeReal), alvo = min(h.alvo);
   const diff = ((real - alvo) % 1440 + 1440) % 1440; // quanto falta antecipar
   const anteciparMax = diff > 720 ? 0 : diff;
   const antecipado = Math.min(anteciparMax, passos * 15);
-  return { hora: hm(real - antecipado), faltam: Math.ceil((anteciparMax - antecipado) / 15), boas, chegou: antecipado >= anteciparMax };
+  const ajustada = bercoHojeAjustado();
+  return { hora: ajustada ?? hm(real - antecipado), faltam: Math.ceil((anteciparMax - antecipado) / 15), boas, chegou: antecipado >= anteciparMax };
 }
 
 /** Sugere subir de degrau quando as 2 últimas noites foram boas. */
@@ -42,6 +45,9 @@ export function prontaParaSubir() {
   const desde = ls.get<string>("ac_degrau_desde", "");
   return ult.length === 2 && ult.every(([d, c]) => d > desde && c.lat === 0);
 }
+
+/** Hoje à noite, a mãe pode ter adiantado a hora de dormir (bebê cansado demais). */
+export const bercoHojeAjustado = () => { const x = ls.get<{ data: string; hora: string } | null>("ac_berco_hoje", null); return x && x.data === hojeISO() ? x.hora : null; };
 
 export const hojeTemCheckin = () => !!checkins()[hojeISO()];
 

@@ -53,8 +53,9 @@ export function montarDia(opts: {
   dormirPlanejado: string; // "20:00"
   ritualMin: number;
   inicioT?: number; // quando a mãe começou o plano (o primeiro dia esconde o que veio antes)
+  fixo?: boolean; // a mãe escolheu a hora de dormir de hoje: o app não mexe nela
 }) {
-  const { agora, meses, acordarPlanejado, dormirPlanejado, ritualMin, inicioT } = opts;
+  const { agora, meses, acordarPlanejado, dormirPlanejado, ritualMin, inicioT, fixo } = opts;
   const ev = [...opts.ev].sort((a, b) => a.t - b.t);
   const dia = new Date(agora); dia.setHours(0, 0, 0, 0);
   const d0 = dia.getTime();
@@ -209,6 +210,48 @@ export function montarDia(opts: {
     nota = `Dia de sonecas curtas: hoje vale dormir mais cedo, às ${hhmmL(berco)}. Cedo demais não existe quando o bebê está cansado.`;
   }
 
+  // Hora escolhida pela mãe para hoje: vale exatamente ela
+  if (fixo) { berco = alvoBerco; nota = `Hoje a noite começa às ${hhmmL(berco)}, como você escolheu. Amanhã o plano volta ao normal.`; }
+  // Um ajuste nunca põe a hora de dormir no passado: se o dia ainda não acabou, no mínimo dá tempo do ritual
+  const ultAntes = ev.at(-1);
+  const jaDormiu = !!ultAntes && ultAntes.e === "dorme" && ultAntes.t >= d0 + 17 * 60 * MIN;
+  if (!fixo && !jaDormiu && berco < agora + (ritualMin + 10) * MIN && agora < alvoBerco) {
+    berco = Math.min(alvoBerco, arred5(agora + (ritualMin + 10) * MIN));
+    nota = `Hoje vale dormir mais cedo, às ${hhmmL(berco)}. Cedo demais não existe quando o bebê está cansado.`;
+  }
+
+  // Acordado demais: a soneca planejada passou sem acontecer (ou não pegou) e o bebê está bem além
+  // da janela máxima da idade. Em vez de esperar a noite em silêncio, o app propõe uma soneca curtinha
+  // agora ou, se já está perto da noite, adianta a hora de dormir.
+  let cansado: { desde: number; maxMin: number; sonecaAgora: boolean; bercoCedo: number } | null = null;
+  {
+    const ultEv = ev.at(-1);
+    const hAgora = new Date(agora).getHours() + new Date(agora).getMinutes() / 60;
+    // só com um despertar registrado hoje: sem registros, o app não sabe se o bebê cochilou
+    const ultimaAcorda = ultEv?.e === "acorda" && ultEv.t >= d0 + 4 * 60 * MIN ? ultEv.t : null;
+    const maxA = janelaPara(meses).a;
+    const ritualPrev = berco - ritualMin * MIN;
+    if (!fixo && ultimaAcorda && hAgora >= 7 && agora < ritualPrev - 10 * MIN && agora - ultimaAcorda > (maxA + 20) * MIN) {
+      const prox = blocos.find((b) => b.tipo === "soneca" && !b.real && b.estado !== "passou" && (b.fim ?? b.ini) > agora);
+      if (!prox || prox.ini - agora > 30 * MIN) {
+        const bercoCedo = arred5(Math.max(agora + (ritualMin + 15) * MIN, alvoBerco - 150 * MIN));
+        const ini = Math.floor(agora / (5 * MIN)) * 5 * MIN, fim = ini + 30 * MIN;
+        const cabe = ritualPrev - fim >= janelaPara(meses).de * 0.6 * MIN;
+        if (cabe) {
+          if (prox) blocos.splice(blocos.indexOf(prox), 1);
+          blocos.push({ id: "cansado", tipo: "soneca", titulo: "Soneca curtinha", ini, fim, real: false, estado: "agora" });
+          blocos.sort((a, b) => a.ini - b.ini);
+        } else if (bercoCedo < berco) {
+          berco = bercoCedo;
+        }
+        cansado = { desde: ultimaAcorda, maxMin: maxA, sonecaAgora: cabe, bercoCedo };
+        nota = cabe
+          ? `Uma soneca curtinha agora, de 20 a 30 minutos, ajuda a chegar bem na noite. Se não pegar, tudo bem: adiante a noite para ${hhmmL(bercoCedo)}.`
+          : `Hoje vale adiantar a noite para ${hhmmL(berco)}. Cansaço demais deixa o sono mais agitado, e cedo demais não existe quando o bebê está exausto.`;
+      }
+    }
+  }
+
   const ritual = berco - ritualMin * MIN;
   // nenhuma soneca planejada invade o fim do dia: precisa de pelo menos 20 min livres antes do ritual
   const limiteSoneca = ritual - 20 * MIN;
@@ -241,6 +284,10 @@ export function montarDia(opts: {
     }
   }
 
+  // Numeração na ordem em que aparecem: no primeiro dia, a primeira soneca que a mãe vê é a "Soneca 1"
+  let num = 0;
+  for (const b of blocos) if (b.tipo === "soneca" && /^Soneca \d+$/.test(b.titulo)) b.titulo = `Soneca ${++num}`;
+
   // Só um bloco "agora": o primeiro que estiver nesse estado
   let achou = false;
   for (const b of blocos) { if (b.estado === "agora") { if (achou) b.estado = "proximo"; achou = true; } }
@@ -253,7 +300,7 @@ export function montarDia(opts: {
   } else if (noite && h >= 17) {
     situacao = { tipo: "noite", desde: ult!.t };
   }
-  return { blocos, berco, nota, n, win, dur, situacao, antesDoInicio, novinho, recem, janelaMax: win[n] };
+  return { blocos, berco, nota, n, win, dur, situacao, antesDoInicio, novinho, recem, cansado, janelaMax: win[n] };
 }
 
 function hhmmL(t: number) { const d = new Date(t); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }

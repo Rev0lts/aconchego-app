@@ -88,13 +88,13 @@ export const AULAS: Aula[] = [
   },
   {
     id: "ritual",
-    titulo: "O ritual de 20 minutos",
+    titulo: "O ritual da noite",
     linha: "Repetir os mesmos passos, na mesma ordem, avisa o corpo que a noite está chegando.",
     min: 3,
     secoes: [
       { t: "Como montar", p: [
         "Escolha de 4 a 6 passos calmos: banho morno, pijama, mamada com luz baixa, livro, canção e a mesma frase de boa noite. Faça sempre na mesma ordem e no mesmo lugar.",
-        "O ritual não precisa ser longo. Vinte a trinta minutos é o bastante, e o importante é ser previsível.",
+        "O ritual não precisa ser longo: de 20 a 40 minutos é o bastante (com banho, costuma passar de meia hora). O importante é ser previsível.",
       ] },
       { t: "Um detalhe que muda tudo", p: [
         "Se possível, termine a mamada antes de ele adormecer e faça um passo depois dela, como o livro ou a canção. Assim ele aprende a pegar no sono por outros caminhos, não só mamando.",

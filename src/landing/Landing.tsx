@@ -27,45 +27,27 @@ function CTA({ children = `Quero o Aconchego por R$${PRECO}`, className = "" }: 
   return <Botao href={linkCompra()} className={cx("px-8 py-[18px] text-lg", className)}>{comEmoji(children)} <ArrowRight size={20} /></Botao>;
 }
 
-/* ---------- Celular com a tela do app ---------- */
-function Celular({ className = "" }: { className?: string }) {
+/* ---------- Celular com a tela do app (captura real do app atual) ---------- */
+function Celular({ className = "", tela = "inicio", chips = true }: { className?: string; tela?: "inicio" | "sono" | "gestante"; chips?: boolean }) {
+  const alt = { inicio: "Tela Início do app Aconchego: tempo acordado, próxima soneca e registros do dia", sono: "Tela do programa de sono: hora de dormir do dia e a rotina com as sonecas", gestante: "Tela da gestante: semanas de gravidez e o que acontece nesta fase" }[tela];
   return (
     <div className={cx("relative mx-auto w-[300px]", className)}>
       <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(108,92,231,0.39)] ring-[10px] ring-[#f2eefc]">
-        <div className="overflow-hidden rounded-[38px] bg-creme pb-4 text-ameixa">
-          <div className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-manteiga-200 via-rosa-100 to-azul-100 px-5 pb-12 pt-8">
-            <div className="absolute right-5 top-6 h-10 w-10 rounded-full bg-manteiga-200 shadow-[0_0_30px_8px_rgba(253,238,196,.9)]" />
-            <Nuvem className="absolute -bottom-2 -left-3 w-32" />
-            <Nuvem className="absolute -bottom-3 -right-4 w-24" />
-            <p className="text-[11px] font-bold opacity-70"><Emoji e="☀️" /> Bom dia, Ana</p>
-            <p className="font-serif text-[19px] font-semibold leading-tight">Como está o Theo hoje?</p>
-            <p className="text-[11px] font-bold opacity-70">Theo tem 5 meses e 2 semanas</p>
-          </div>
-          <div className="space-y-2.5 px-3 pt-3">
-            <div className="flex items-center justify-between rounded-[20px] bg-white p-3 shadow-[0_8px_20px_-12px_rgba(108,92,231,0.33)]">
-              <div><p className="text-[9px] font-extrabold uppercase tracking-wider text-rosa-600">Acordado</p><p className="font-serif text-[18px] font-semibold">há 1h10</p><p className="text-[10px] font-bold opacity-70">Próxima soneca em 40 min</p></div>
-              <div className="grid h-11 w-11 animate-respira place-items-center rounded-full bg-manteiga-200 text-xl"><Emoji e="🌙" /></div>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-extrabold">
-              {[["😴", "Sono"], ["🍼", "Mamada"], ["🧷", "Fralda"], ["💊", "Remédio"]].map(([e, t]) => <div key={t} className="rounded-[14px] bg-white py-1.5"><p className="text-base">{comEmoji(e)}</p>{comEmoji(t)}</div>)}
-            </div>
-            <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="🩺" /></span><div><p className="text-[12px] font-bold leading-tight">Pediatra · Dra. Ana</p><p className="text-[10px] opacity-70">sexta, 10:30 · lembrete 1 dia antes</p></div></div>
-            <div className="flex items-center gap-2.5 rounded-[18px] bg-rosa-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="💊" /></span><div><p className="text-[12px] font-bold leading-tight">Amoxicilina 5 ml</p><p className="text-[10px] opacity-70">próxima dose às 18:00</p></div></div>
-            <div className="rounded-[18px] bg-gradient-to-br from-[#2d2660] to-[#3b3480] p-3 text-white"><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">Esta noite</p><p className="font-serif text-[20px] font-semibold leading-none">20:15 <span className="text-[10px] font-sans font-bold opacity-80">no berço · ritual às 19:50</span></p></div>
-          </div>
-          <div className="mx-3 mt-3 flex items-center justify-around rounded-[18px] border border-[#ebe6f7] bg-white py-1.5 text-[9px] font-extrabold text-ameixa-soft">
-            {["Hoje", "Sono", "+", "Agenda", "Menu"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{comEmoji(t)}</span>)}
-          </div>
+        <div className="relative overflow-hidden rounded-[38px] bg-creme">
+          <img src={`/landing/${tela}.webp`} alt={alt} width={600} height={tela === "gestante" ? 1046 : 1169} className="block h-auto w-full" loading="eager" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#f5f2ff] to-transparent" />
         </div>
       </div>
-      <motion.div animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 4 }}
-        className="absolute -left-14 top-28 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(108,92,231,0.39)] sm:flex">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-salvia-200 text-salvia-600"><Check size={15} strokeWidth={3} /></span> Lembrete: vacina amanhã
-      </motion.div>
-      <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 5 }}
-        className="absolute -right-12 bottom-36 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(108,92,231,0.39)] sm:flex">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-lilas-200 text-lilas-400"><Moon size={15} /></span> Dormiu às 19:40
-      </motion.div>
+      {chips && (<>
+        <motion.div animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 4 }}
+          className="absolute -left-14 top-28 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(108,92,231,0.39)] sm:flex">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-salvia-200 text-salvia-600"><Check size={15} strokeWidth={3} /></span> Lembrete: vacina amanhã
+        </motion.div>
+        <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 5 }}
+          className="absolute -right-12 bottom-36 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(108,92,231,0.39)] sm:flex">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-lilas-200 text-lilas-400"><Moon size={15} /></span> Dormiu às 19:40
+        </motion.div>
+      </>)}
     </div>
   );
 }
@@ -143,36 +125,6 @@ function Quiz() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-/* ---------- Celular da gestante ---------- */
-function CelularGestante({ className = "" }: { className?: string }) {
-  return (
-    <div className={cx("relative mx-auto w-[300px]", className)}>
-      <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(108,92,231,0.39)] ring-[10px] ring-[#f2eefc]">
-        <div className="overflow-hidden rounded-[38px] bg-creme pb-4 text-ameixa">
-          <div className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 px-5 pb-8 pt-8">
-            <Lua className="absolute right-5 top-6 h-9 w-9 opacity-80" />
-            <p className="text-[11px] font-bold opacity-70">Oi, Ana</p>
-            <p className="font-serif text-[26px] font-semibold leading-none">29 semanas</p>
-            <p className="mt-1 text-[10px] font-bold opacity-70">3º trimestre · faltam 75 dias</p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/70"><div className="h-full w-[73%] rounded-full bg-gradient-to-r from-rosa-300 to-lilas-400" /></div>
-          </div>
-          <div className="space-y-2.5 px-3 pt-3">
-            <div className="rounded-[18px] bg-white p-3 text-[11px] shadow-[0_8px_20px_-12px_rgba(108,92,231,0.33)]"><b>Nesta fase:</b> abre os olhos e os chutes ficam fortes. Hora da vacina do VSR.</div>
-            <div className="grid grid-cols-2 gap-2 text-[11px] font-bold">
-              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="⏱️" /> Contrações</div>
-              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🧳" /> Mala 12/27</div>
-              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🔬" /> Exames</div>
-              <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🩺" /> Pré-natal</div>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="🩺" /></span><div><p className="text-[12px] font-bold leading-tight">Pré-natal · Dr. Paulo</p><p className="text-[10px] opacity-70">quinta, 14:00 · lembrete 1 dia antes</p></div></div>
-            <div className="rounded-[18px] bg-gradient-to-br from-rosa-300 to-rosa-400 p-3 text-white"><p className="font-serif text-[16px] font-semibold"><Emoji e="👶" /> Helena nasceu!</p><p className="text-[10px] opacity-90">No grande dia, vira o app do bebê</p></div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -309,7 +261,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
             </div>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 40, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.9, delay: 0.2 }}>
-            {angulo === "gestante" ? <CelularGestante /> : <Celular />}
+            {angulo === "gestante" ? <Celular tela="gestante" chips={false} /> : <Celular tela={angulo === "sono" ? "sono" : "inicio"} />}
           </motion.div>
         </div>
       </section>
