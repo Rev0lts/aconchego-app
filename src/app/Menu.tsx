@@ -1,3 +1,4 @@
+import { abrirColica } from "./Colica";
 import { confirmar } from "../ui";
 import { Emoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
@@ -76,7 +77,7 @@ const TOM = ["bg-lilas-t", "bg-azul-t", "bg-rosa-t", "bg-salvia-t", "bg-manteiga
 const EMO_MENU: Record<string, string> = {
   "Início": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Receitas, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
   "Mala da maternidade": "🧳", "Cronômetro de contrações": "⏱️", "Programa de sono": "💤", "Memórias e mesversários": "📸",
-  "Fases do desenvolvimento": "🌱", "Resumo para o pediatra": "📋", "Sons para dormir": "🎶", "Luz noturna": "💡", "Modo madrugada": "🌙",
+  "Fases do desenvolvimento": "🌱", "Resumo para o pediatra": "📋", "Sons para dormir": "🎶", "Luz noturna": "💡", "Modo madrugada": "🌙", "Choro e cólica": "🤗",
   "Perfil e ajustes": "🧸", "Cópia de segurança": "💾", "Colocar na tela inicial": "📱", "Sair": "👋",
 };
 type Item = { rot: string; Ic: LucideIcon; ir?: string; acao?: () => unknown; trava?: boolean; sub?: string };
@@ -113,6 +114,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
       { rot: "Sons para dormir", Ic: Music, acao: abrirSons },
       { rot: "Luz noturna", Ic: Lamp, acao: abrirLuz },
       { rot: "Modo madrugada", Ic: MoonStar, acao: abrirMadrugada },
+      { rot: "Choro e cólica", Ic: MoonStar, acao: abrirColica },
     ] },
   ];
   grupos.push({ titulo: "Conta", itens: [

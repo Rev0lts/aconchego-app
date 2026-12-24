@@ -303,9 +303,9 @@ export function useEscada(ctx: Ctx) {
 }
 
 export const ICONES: Record<string, string[]> = {
-  peito: ["🤱", "🍼", "🫂", "✋", "🗣️", "🚪", "🌙"],
-  colo: ["🤗", "🫂", "😌", "✋", "🗣️", "🚪", "🌙"],
-  movimento: ["🚼", "😌", "🫂", "✋", "🗣️", "🚪", "🌙"],
+  peito: ["🤱", "🍼", "🤗", "✋", "🗣️", "🚪", "🌙"],
+  colo: ["🤗", "🤗", "😌", "✋", "🗣️", "🚪", "🌙"],
+  movimento: ["🚼", "😌", "🤗", "✋", "🗣️", "🚪", "🌙"],
 };
 
 /** Noites boas seguidas (dormiu em até 15 min) desde que entrou no degrau atual. */

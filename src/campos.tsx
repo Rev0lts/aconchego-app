@@ -190,6 +190,19 @@ function Relogio({ value, pronto }: { value: string; pronto: (v: string) => void
   );
 }
 
+/** Botão livre que abre a roda de horário (para ações como "Acordou às…"). */
+export function BotaoHora({ rotulo, titulo, onChange, className }: { rotulo: ReactNode; titulo: string; onChange: (v: string) => void; className?: string }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setAberto(true)} className={className}>{rotulo}</button>
+      <Folha aberta={aberto} fechar={() => setAberto(false)} titulo={titulo}>
+        <Relogio value="" pronto={(v) => { onChange(v); setAberto(false); }} />
+      </Folha>
+    </>
+  );
+}
+
 /* ---------------- Opções ---------------- */
 export function Escolha<T extends string | number>({ value, onChange, opcoes, titulo, icone }: {
   value: T; onChange: (v: T) => void; opcoes: { v: T; t: string }[]; titulo: string; icone?: ReactNode;

@@ -1,3 +1,4 @@
+import { Colica } from "./Colica";
 import { confirmar } from "../ui";
 import { CampoHora } from "../campos";
 import { useState } from "react";
@@ -566,6 +567,7 @@ function Progresso({ ctx, ev, horarios, plano, abrir }: { ctx: Ctx; ev: Evento[]
 
 /* ---------- Ferramentas ---------- */
 const FERRS: { id: string; e: string; tom: string; t: string; d: string }[] = [
+  { id: "colica", e: "🤗", tom: "bg-rosa-t", t: "Choro e cólica", d: "o que conferir e como acalmar" },
   { id: "escada", e: "🪜", tom: "bg-lilas-t", t: "A escada", d: "o degrau de hoje e o que fazer de madrugada" },
   { id: "ritual", e: "🛁", tom: "bg-rosa-t", t: "Ritual da noite", d: "escolha os passos e a ordem" },
   { id: "sonecas", e: "⏰", tom: "bg-azul-t", t: "Planejador de sonecas", d: "horários pela idade" },
@@ -599,6 +601,7 @@ function Ferramentas({ abrir, refazer }: { abrir: (id: string) => void; refazer:
 
 function FerramentaAberta({ id, ctx, fechar }: { id: string; ctx: Ctx; fechar: () => void }) {
   const p = { ctx, concluir: fechar, feita: true };
+  if (id === "colica") return <Colica nome={ctx.bebe?.nome} />;
   if (id === "escada") return <Escada {...p} />;
   if (id === "ritual") return <Ritual {...p} />;
   if (id === "sonecas") return <Sonecas {...p} />;

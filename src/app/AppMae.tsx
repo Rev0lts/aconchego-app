@@ -22,6 +22,8 @@ import { LuzNoturna, MiniPlayer, Sons } from "./Sons";
 import { GuiaInstalar } from "./Passos";
 import { Navegacao } from "./Menu";
 import ModoMadrugada from "./Madrugada";
+import { ColicaHost } from "./Colica";
+import { PosVacinaHost } from "./PosVacina";
 
 export type Bebe = { nome: string; nasc: string; gestante?: boolean; sexo?: Sexo };
 export type Ctx = { sessao: Sessao; bebe: Bebe | null; tem: (m: string) => boolean; itens: (m: string) => any[]; checkout: (m: string) => string };
@@ -99,6 +101,8 @@ export default function AppMae() {
       <Navegacao gestante={!!bebe.gestante} />
       <Registrar nome={bebe.nome || "o bebê"} nasc={bebe.nasc} gestante={!!bebe.gestante} />
       {!bebe.gestante && <ModoMadrugada ctx={ctx} />}
+      {!bebe.gestante && <ColicaHost nome={bebe.nome} />}
+      <PosVacinaHost />
       <Sons />
       <LuzNoturna />
       <MiniPlayer />

@@ -10,6 +10,9 @@ import { PASSOS_RITUAL, RITUAL_PADRAO, abrirMadrugada, horaDeDormirHoje, type Ho
 import { abrirRegistro, ladoSugerido } from "./Registrar";
 import { FotoBebe } from "./Perfil";
 import { SexoEscolha } from "./Boas";
+import { abrirColica } from "./Colica";
+import { BotaoHora } from "../campos";
+import { abrirPosVacina } from "./PosVacina";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, useAgenda, useRegistros, useRemedios, type Registro } from "../lib/dados";
 import { abrirLuz, abrirSons } from "../lib/sons";
 import { compartilharResumo } from "../lib/resumo";
@@ -101,6 +104,18 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
     : ultReg ? { rot: `${ultReg.tipo === "mamada" ? "Última mamada" : "Último registro"}${agora - ultReg.t < 6e4 ? "" : " há"}`, v: agora - ultReg.t < 6e4 ? "agora" : dur((agora - ultReg.t) / 6e4), chip: agora - ultReg.t < 6e4 ? "" : `às ${hhmm(ultReg.t)}` }
     : null;
 
+  // Soneca longa demais: provavelmente esqueceram de tocar em "acordou"
+  const [conferido, setConferido] = useLocal<number>("ac_sono_conferido", 0);
+  const maxSoneca = (meses < 4 ? 150 : meses < 9 ? 150 : 180) * 6e4;
+  const horaDormiu = ult ? new Date(ult.t).getHours() : 0;
+  const sonoLongo = dorme && ult && conferido !== ult.t && agora - ult.t > maxSoneca && horaDormiu >= 6 && horaDormiu < 18 && h >= 6 && h < 22;
+  // Vacina tomada nas últimas 48 horas
+  const vacRecente = (() => {
+    const lim = hoje; const d2 = new Date(agora - 2 * 864e5); const ini2 = isoDe(d2);
+    const ids = Object.entries(vacSus).filter(([, v]) => !(v as { lote?: boolean }).lote && v.data >= ini2 && v.data <= lim).map(([id]) => VACINAS_CRIANCA.find((x) => x.id === id)).filter(Boolean);
+    return ids.length ? ids : null;
+  })();
+
   type Item = { t: number; e: string; titulo: string; sub?: string };
   const itens: Item[] = [];
   for (const [i, f, aberto] of ses) { if (f < a) continue; itens.push({ t: i, e: "😴", titulo: aberto ? "Dormindo agora" : "Soninho", sub: aberto ? `há ${dur((agora - i) / 6e4)}` : `até ${hhmm(f)}, ${dur((f - i) / 6e4)}` }); }
@@ -133,6 +148,31 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           {tema.noite ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </header>
+
+      {sonoLongo && ult && (
+        <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia ring-2 ring-rosa-300">
+          <p className="font-extrabold">{bebe.nome} ainda está dormindo?</p>
+          <p className="text-[14px] text-ink-soft">Faz {dur((agora - ult.t) / 6e4)} que {bebe.nome} dormiu, às {hhmm(ult.t)}. Se acordou e o registro ficou para trás, é só corrigir.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={() => setConferido(ult.t)} className="rounded-full bg-surface-2 py-3 text-[14px] font-extrabold">Sim, ainda dorme</button>
+            <BotaoHora rotulo="Acordou às…" titulo={`${bebe.nome} acordou às`} className="rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3 text-[14px] font-extrabold text-white noite:text-[#17142b]"
+              onChange={(v) => {
+                const [hh, mm] = v.split(":").map(Number); const d = new Date(agora); d.setHours(hh, mm, 0, 0);
+                const t = Math.min(Math.max(d.getTime(), ult.t + 6e4), agora);
+                ls.set("ac_diario", [...ls.get<{ t: number; e: string }[]>("ac_diario", []), { t, e: "acorda" }].sort((a, b) => a.t - b.t));
+                toast(`Anotado: ${bebe.nome} acordou às ${hhmm(t)}`);
+              }} />
+          </div>
+        </section>
+      )}
+
+      {meses < 4 && h >= 16 && h < 23 && !dorme && (
+        <button onClick={abrirColica} className="relative mt-4 flex w-full items-center gap-3 rounded-[24px] bg-gradient-to-br from-rosa-t to-lilas-t p-4 text-left">
+          <Emoji e="🤗" className="!h-10 !w-10 shrink-0" />
+          <span className="flex-1"><span className="block font-extrabold">Choro no fim da tarde?</span><span className="text-[14px] text-ink-soft">O que conferir, como acalmar e quando ligar para a pediatra</span></span>
+          <ChevronRight className="text-ink-mute" size={18} />
+        </button>
+      )}
 
       {!bebe.sexo && (
         <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia">
@@ -249,6 +289,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           ? <Linha e="🩺" tom="bg-azul-t" t={proximo.e.titulo} s={`${quando(proximo.k, proximo.dia)} às ${proximo.e.hora}. Toque para gerar o resumo`} onClick={async () => { try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF"); } }} />
           : <Linha e={TIPOS_EVENTO[proximo.e.tipo].emoji} tom="bg-azul-t" t={proximo.e.titulo} s={`${quando(proximo.k, proximo.dia)} às ${proximo.e.hora}`} to="/app/agenda" />)}
         {!proximo && <Linha e="🗓️" tom="bg-azul-t" t="Agenda" s="marque a próxima consulta ou vacina" to="/app/agenda" />}
+        {vacRecente && <Linha e="💉" tom="bg-salvia-t" t={`Tomou vacina${vacRecente.length > 1 ? "s" : ""} há pouco`} s="o que é normal nas próximas 48 horas" onClick={abrirPosVacina} />}
         {vacProx.length > 0 && <Linha e="💉" tom="bg-salvia-t" t={`Vacinas dos ${vacProx[0].v.meses} meses`} s={`a partir de ${vacProx[0].d.toLocaleDateString("pt-BR")}`} to="/app/saude" />}
         <Linha e={nMes ? "🎂" : "📸"} tom="bg-lilas-t" t={nMes ? (nMes.dif === 0 ? `Hoje ${bebe.nome} faz ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!` : nMes.dif > 0 ? `Mesversário em ${nMes.dif} dia${nMes.dif > 1 ? "s" : ""}` : `${bebe.nome} fez ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!`) : "Memórias"} s={nMes ? "tire a foto e monte o card" : marcoAgora ? `Já ${marcoAgora.frase}? Guarde o momento` : "marcos e mesversários"} to="/app/memorias" />
       </section>

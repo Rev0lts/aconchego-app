@@ -1,3 +1,4 @@
+import { abrirPosVacina } from "./PosVacina";
 import { confirmar } from "../ui";
 import { CampoData, Escolha } from "../campos";
 import { capaDoPdf } from "../lib/pdf";
@@ -388,11 +389,18 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
   const aberto = (m: number) => abertos[m] ?? (m === proxima?.meses || (resposta === "algumas" && passaram.some((v) => v.meses === m)));
   const emDia = () => {
     const novo = { ...tomadas };
-    for (const v of passaram) novo[v.id] = { data: iso(dataSugerida(nasc, v.meses)) };
+    for (const v of passaram) novo[v.id] = { data: iso(dataSugerida(nasc, v.meses)), lote: true } as { data: string };
     setTomadas(novo); setResposta("sim"); toast("Prontinho! Vacinas marcadas em dia 💉");
   };
   return (
     <Secao titulo="Vacinas" emoji="💉">
+      {Object.values(tomadas).some((v) => !(v as { lote?: boolean }).lote && (Date.now() - new Date(v.data + "T12:00:00").getTime()) / 864e5 < 2.5) && (
+        <button onClick={abrirPosVacina} className="mb-2.5 flex w-full items-center gap-3 rounded-[22px] bg-gradient-to-br from-salvia-t to-azul-t p-4 text-left">
+          <Emoji e="💉" className="!h-9 !w-9 shrink-0" />
+          <span className="flex-1"><span className="block font-extrabold">Tomou vacina há pouco</span><span className="text-[14px] text-ink-soft">O que é normal nas próximas 48 horas</span></span>
+          <ChevronRight size={18} className="text-ink-mute" />
+        </button>
+      )}
       {resposta === null && passaram.length > 0 ? (
         <div className="rounded-[24px] bg-gradient-to-br from-salvia-t to-azul-t p-5">
           <p className="text-[1.15rem] font-extrabold leading-tight">As vacinas de {nome} estão em dia?</p>
@@ -458,7 +466,7 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
             <p className="text-ink-soft">{comEmoji(dose.dose)} · indicada com {comEmoji(rotuloIdade(dose.meses).toLowerCase())}</p>
             {dose.nota && <Cartao tom="manteiga" className="text-sm">{comEmoji(dose.nota)}</Cartao>}
             <Campo rot="Data em que tomou"><CampoData max={hoje} min={nasc} value={data} onChange={setData} /></Campo>
-            <Botao className="w-full" onClick={() => { setTomadas({ ...tomadas, [dose.id]: { data } }); setDose(null); toast("Vacina marcada 💉"); }}>{comEmoji(tomadas[dose.id] ? "Atualizar data" : "Marcar como tomada")}</Botao>
+            <Botao className="w-full" onClick={() => { setTomadas({ ...tomadas, [dose.id]: { data } }); setDose(null); toast("Vacina marcada 💉"); if ((Date.now() - new Date(data + "T12:00:00").getTime()) / 864e5 < 2) setTimeout(abrirPosVacina, 500); }}>{comEmoji(tomadas[dose.id] ? "Atualizar data" : "Marcar como tomada")}</Botao>
             {tomadas[dose.id] && <button className="w-full text-sm font-bold text-rosa-600" onClick={() => { const { [dose.id]: _, ...resto } = tomadas; setTomadas(resto); setDose(null); }}>Desmarcar</button>}
           </div>
         )}
