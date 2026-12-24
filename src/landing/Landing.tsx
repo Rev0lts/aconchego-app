@@ -31,7 +31,7 @@ function CTA({ children = `Quero o Aconchego por R$${PRECO}`, className = "" }: 
 function Celular({ className = "" }: { className?: string }) {
   return (
     <div className={cx("relative mx-auto w-[300px]", className)}>
-      <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(186,120,135,.7)] ring-[10px] ring-[#f7e7e2]">
+      <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(108,92,231,0.39)] ring-[10px] ring-[#f2eefc]">
         <div className="overflow-hidden rounded-[38px] bg-creme pb-4 text-ameixa">
           <div className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-manteiga-200 via-rosa-100 to-azul-100 px-5 pb-12 pt-8">
             <div className="absolute right-5 top-6 h-10 w-10 rounded-full bg-manteiga-200 shadow-[0_0_30px_8px_rgba(253,238,196,.9)]" />
@@ -42,7 +42,7 @@ function Celular({ className = "" }: { className?: string }) {
             <p className="text-[11px] font-bold opacity-70">Theo tem 5 meses e 2 semanas</p>
           </div>
           <div className="space-y-2.5 px-3 pt-3">
-            <div className="flex items-center justify-between rounded-[20px] bg-white p-3 shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)]">
+            <div className="flex items-center justify-between rounded-[20px] bg-white p-3 shadow-[0_8px_20px_-12px_rgba(108,92,231,0.33)]">
               <div><p className="text-[9px] font-extrabold uppercase tracking-wider text-rosa-600">Acordado</p><p className="font-serif text-[18px] font-semibold">há 1h10</p><p className="text-[10px] font-bold opacity-70">Próxima soneca em 40 min</p></div>
               <div className="grid h-11 w-11 animate-respira place-items-center rounded-full bg-manteiga-200 text-xl"><Emoji e="🌙" /></div>
             </div>
@@ -51,19 +51,19 @@ function Celular({ className = "" }: { className?: string }) {
             </div>
             <div className="flex items-center gap-2.5 rounded-[18px] bg-azul-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="🩺" /></span><div><p className="text-[12px] font-bold leading-tight">Pediatra · Dra. Ana</p><p className="text-[10px] opacity-70">sexta, 10:30 · lembrete 1 dia antes</p></div></div>
             <div className="flex items-center gap-2.5 rounded-[18px] bg-rosa-100 p-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white"><Emoji e="💊" /></span><div><p className="text-[12px] font-bold leading-tight">Amoxicilina 5 ml</p><p className="text-[10px] opacity-70">próxima dose às 18:00</p></div></div>
-            <div className="rounded-[18px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-3 text-white"><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">Esta noite</p><p className="font-serif text-[20px] font-semibold leading-none">20:15 <span className="text-[10px] font-sans font-bold opacity-80">no berço · ritual às 19:50</span></p></div>
+            <div className="rounded-[18px] bg-gradient-to-br from-[#2d2660] to-[#3b3480] p-3 text-white"><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">Esta noite</p><p className="font-serif text-[20px] font-semibold leading-none">20:15 <span className="text-[10px] font-sans font-bold opacity-80">no berço · ritual às 19:50</span></p></div>
           </div>
-          <div className="mx-3 mt-3 flex items-center justify-around rounded-[18px] border border-[#f1dfd8] bg-white py-1.5 text-[9px] font-extrabold text-ameixa-soft">
+          <div className="mx-3 mt-3 flex items-center justify-around rounded-[18px] border border-[#ebe6f7] bg-white py-1.5 text-[9px] font-extrabold text-ameixa-soft">
             {["Hoje", "Sono", "+", "Agenda", "Menu"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{comEmoji(t)}</span>)}
           </div>
         </div>
       </div>
       <motion.div animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 4 }}
-        className="absolute -left-14 top-28 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(186,120,135,.7)] sm:flex">
+        className="absolute -left-14 top-28 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(108,92,231,0.39)] sm:flex">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-salvia-200 text-salvia-600"><Check size={15} strokeWidth={3} /></span> Lembrete: vacina amanhã
       </motion.div>
       <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 5 }}
-        className="absolute -right-12 bottom-36 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(186,120,135,.7)] sm:flex">
+        className="absolute -right-12 bottom-36 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-ameixa shadow-[0_16px_30px_-14px_rgba(108,92,231,0.39)] sm:flex">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-lilas-200 text-lilas-400"><Moon size={15} /></span> Dormiu às 19:40
       </motion.div>
     </div>
@@ -111,7 +111,7 @@ function Quiz() {
   const atual = PERGUNTAS[resp.length];
   const res = fim ? resultado(resp) : null;
   return (
-    <div className="relative mx-auto max-w-[620px] overflow-hidden rounded-[36px] bg-white p-6 shadow-[0_40px_80px_-40px_rgba(186,120,135,.8)] sm:p-9">
+    <div className="relative mx-auto max-w-[620px] overflow-hidden rounded-[36px] bg-white p-6 shadow-[0_40px_80px_-40px_rgba(108,92,231,0.44)] sm:p-9">
       <div className="mb-6 flex gap-1.5">
         {PERGUNTAS.map((_, i) => <div key={i} className={cx("h-2 flex-1 rounded-full transition-colors duration-500", i < resp.length ? "bg-rosa-400" : "bg-rosa-100")} />)}
       </div>
@@ -123,7 +123,7 @@ function Quiz() {
             <div className="mt-6 grid gap-3">
               {atual.op.map((o, i) => (
                 <motion.button key={o} whileHover={{ x: 4 }} whileTap={{ scale: 0.98 }} onClick={() => setResp([...resp, i])}
-                  className="flex items-center justify-between rounded-2xl border-2 border-[#f1dfd8] bg-creme px-5 py-4 text-left text-lg font-bold transition-colors hover:border-rosa-300 hover:bg-rosa-50">
+                  className="flex items-center justify-between rounded-2xl border-2 border-[#ebe6f7] bg-creme px-5 py-4 text-left text-lg font-bold transition-colors hover:border-rosa-300 hover:bg-rosa-50">
                   {comEmoji(o)} <ArrowRight size={18} className="text-rosa-400" />
                 </motion.button>
               ))}
@@ -151,7 +151,7 @@ function Quiz() {
 function CelularGestante({ className = "" }: { className?: string }) {
   return (
     <div className={cx("relative mx-auto w-[300px]", className)}>
-      <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(186,120,135,.7)] ring-[10px] ring-[#f7e7e2]">
+      <div className="rounded-[48px] bg-white p-3 shadow-[0_40px_80px_-30px_rgba(108,92,231,0.39)] ring-[10px] ring-[#f2eefc]">
         <div className="overflow-hidden rounded-[38px] bg-creme pb-4 text-ameixa">
           <div className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 px-5 pb-8 pt-8">
             <Lua className="absolute right-5 top-6 h-9 w-9 opacity-80" />
@@ -161,7 +161,7 @@ function CelularGestante({ className = "" }: { className?: string }) {
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/70"><div className="h-full w-[73%] rounded-full bg-gradient-to-r from-rosa-300 to-lilas-400" /></div>
           </div>
           <div className="space-y-2.5 px-3 pt-3">
-            <div className="rounded-[18px] bg-white p-3 text-[11px] shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)]"><b>Nesta fase:</b> abre os olhos e os chutes ficam fortes. Hora da vacina do VSR.</div>
+            <div className="rounded-[18px] bg-white p-3 text-[11px] shadow-[0_8px_20px_-12px_rgba(108,92,231,0.33)]"><b>Nesta fase:</b> abre os olhos e os chutes ficam fortes. Hora da vacina do VSR.</div>
             <div className="grid grid-cols-2 gap-2 text-[11px] font-bold">
               <div className="rounded-[16px] bg-white p-2.5"><Emoji e="⏱️" /> Contrações</div>
               <div className="rounded-[16px] bg-white p-2.5"><Emoji e="🧳" /> Mala 12/27</div>
@@ -259,6 +259,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
   const [rolou, setRolou] = useState(false);
   useEffect(() => {
     document.documentElement.classList.remove("noite");
+    document.documentElement.classList.add("tema-app");
     document.title = A.titulo;
     const h = () => setRolou(window.scrollY > 600);
     window.addEventListener("scroll", h, { passive: true });
@@ -270,21 +271,21 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
       {/* Topo */}
       <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <a href="/" className="flex items-center gap-2.5 font-serif text-[1.4rem] font-semibold"><Logo tamanho={40} /> Aconchego</a>
-        <a href="/app" className="rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold shadow-[0_8px_20px_-12px_rgba(186,120,135,.6)] backdrop-blur">Já comprei · Entrar</a>
+        <a href="/app" className="rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold shadow-[0_8px_20px_-12px_rgba(108,92,231,0.33)] backdrop-blur">Já comprei · Entrar</a>
       </header>
 
       {/* Hero */}
-      <section className="relative -mt-20 overflow-hidden bg-[radial-gradient(ellipse_at_85%_25%,#fbe1e5_0,transparent_55%),radial-gradient(ellipse_at_5%_95%,#e3f0f8_0,transparent_45%),radial-gradient(ellipse_at_50%_100%,#f1ecfc_0,transparent_40%)] pb-24 pt-32">
+      <section className="relative -mt-20 overflow-hidden bg-[radial-gradient(ellipse_at_85%_25%,#eeeaff_0,transparent_55%),radial-gradient(ellipse_at_5%_95%,#e3f0f8_0,transparent_45%),radial-gradient(ellipse_at_50%_100%,#f1ecfc_0,transparent_40%)] pb-24 pt-32">
         <Nuvem className="absolute left-[-40px] top-24 w-48 animate-flutua opacity-90" />
         <Nuvem className="absolute right-[8%] top-16 w-32 animate-flutua opacity-80 [animation-delay:2s]" />
-        {[[12, 60, "#e8909f"], [46, 14, "#7fb0d1"], [92, 48, "#8dbd9b"], [58, 88, "#a797dc"]].map(([x, y, c], i) => (
+        {[[12, 60, "#ffab8f"], [46, 14, "#7fb0d1"], [92, 48, "#8dbd9b"], [58, 88, "#9b8cff"]].map(([x, y, c], i) => (
           <Estrela key={i} className="absolute h-4 w-4 animate-brilha" cor={c as string} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.6}s` }} />
         ))}
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.1fr_.9fr]">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="text-center lg:text-left">
             <Kicker>{angulo === "sono" ? <Moon size={14} /> : <Sparkles size={14} />} {A.kicker}</Kicker>
             <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">
-              {A.h1a} <em className="text-rosa-400">{A.h1b}</em>
+              {A.h1a} <em className="bg-gradient-to-r from-[#8b7cf6] to-[#5aa9f0] bg-clip-text not-italic text-transparent">{A.h1b}</em>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-xl text-ameixa-soft lg:mx-0">
               {A.sub}
@@ -297,7 +298,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm font-bold lg:justify-start">
                 <span className="text-ameixa-soft">Também no app:</span>
                 {(angulo === "sono" ? ["🍼 Mamadas", "💉 Vacinas do SUS", "📄 Resumo para o pediatra", "📸 Memórias"] : angulo === "rotina" ? ["🌙 Programa de sono", "🎶 Ruído branco", "📸 Memórias", "🤰 Modo gestante"] : ["🌙 Programa de sono", "🍼 Mamadas", "💉 Vacinas do bebê", "📸 Memórias"]).map((t) => (
-                  <span key={t} className="rounded-full bg-white/80 px-3 py-1.5 shadow-[0_6px_16px_-12px_rgba(186,120,135,.7)]">{comEmoji(t)}</span>
+                  <span key={t} className="rounded-full bg-white/80 px-3 py-1.5 shadow-[0_6px_16px_-12px_rgba(108,92,231,0.39)]">{comEmoji(t)}</span>
                 ))}
               </div>
             )}
@@ -323,7 +324,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
           <div className="mt-10 grid gap-3">
             {A.dores.map((t, i) => (
               <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.06 }}
-                className="flex items-center gap-4 rounded-3xl bg-white p-5 font-bold shadow-[0_10px_24px_-18px_rgba(186,120,135,.7)]">
+                className="flex items-center gap-4 rounded-3xl bg-white p-5 font-bold shadow-[0_10px_24px_-18px_rgba(108,92,231,0.39)]">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lilas-100 text-lilas-400">{angulo === "sono" ? <Moon size={18} /> : angulo === "gestante" ? <HeartHandshake size={18} /> : <CalendarHeart size={18} />}</span>{comEmoji(t)}
               </motion.div>
             ))}
@@ -335,7 +336,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
       </section>
 
       {/* Quiz */}
-      {angulo === "sono" && <section id="quiz" className="scroll-mt-6 bg-[linear-gradient(180deg,#fdf0f2_0,#f1ecfc_100%)] py-24">
+      {angulo === "sono" && <section id="quiz" className="scroll-mt-6 bg-[linear-gradient(180deg,#f7f5ff_0,#f1ecfc_100%)] py-24">
         <div className="mx-auto max-w-6xl px-5">
           <motion.div {...sobe} className="mb-10 text-center">
             <Kicker><Sparkles size={14} /> Teste grátis · 30 segundos</Kicker>
@@ -355,7 +356,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
             <p className="mx-auto mt-3 max-w-2xl text-lg text-ameixa-soft">Caderninho, bloco de notas, foto perdida na galeria, curso em vídeo… O Aconchego junta tudo e te responde na hora que você precisa.</p>
           </motion.div>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
-            <motion.div {...sobe} className="rounded-[32px] border border-[#f1dfd8] bg-white p-7">
+            <motion.div {...sobe} className="rounded-[32px] border border-[#ebe6f7] bg-white p-7">
               <p className="flex items-center gap-2 font-extrabold text-ameixa-soft"><PlayCircle size={20} /> Do jeito de sempre</p>
               <ul className="mt-5 space-y-3.5 text-ameixa-soft">
                 {["Horários de mamada e remédio de cabeça", "Receitas espalhadas pela galeria do celular", "Dúvidas para o pediatra esquecidas na hora", "Método de sono em vídeo que ninguém lembra de madrugada"].map((t) => (
@@ -363,7 +364,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
                 ))}
               </ul>
             </motion.div>
-            <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 p-7 shadow-[0_30px_60px_-36px_rgba(186,120,135,.9)]">
+            <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-rosa-100 via-lilas-100 to-azul-100 p-7 shadow-[0_30px_60px_-36px_rgba(108,92,231,0.50)]">
               <p className="flex items-center gap-2 font-extrabold"><Logo tamanho={26} /> Aconchego</p>
               <ul className="mt-5 space-y-3.5">
                 {["Mamada, fralda, sono e remédio em um toque", "Agenda com lembrete no calendário do celular", "Receitas e exames em foto, prontos para enviar", "Hora de dormir calculada e guia da madrugada na tela"].map((t) => (
@@ -383,7 +384,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
             <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Tudo na palma da mão.</h2>
           </motion.div>
           <div className="mt-12 grid gap-5 md:grid-cols-6">
-            <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-7 text-white md:col-span-4">
+            <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-[#2d2660] to-[#3b3480] p-7 text-white md:col-span-4">
               <Moon size={32} className="text-manteiga-200" />
               <h3 className="mt-4 text-2xl font-semibold">Programa de sono</h3>
               <p className="mt-2 max-w-md opacity-90">Em 1 minuto o app entende o sono do seu bebê e monta o plano: hora de dormir calculada, ritual guiado na tela, escada da autonomia sem choro sozinho e um guia para cada vez que ele acordar de madrugada.</p>
@@ -465,7 +466,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
               { Ic: Eye, t: "Sinais antes do relógio", d: "As janelas de sono são um guia, não uma prisão. Os sinais do seu bebê vêm primeiro.", bg: "bg-salvia-100", c: "text-salvia-400" },
               { Ic: Clock, t: "Respeita a idade", d: "Técnicas de autonomia só a partir dos 4 meses. Antes disso, rotina, ambiente e muito colo.", bg: "bg-lilas-100", c: "text-lilas-400" },
             ].map(({ Ic, t, d, bg, c }, i) => (
-              <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.1 }} className="flex gap-4 rounded-[28px] bg-white p-6 shadow-[0_14px_30px_-22px_rgba(186,120,135,.8)]">
+              <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.1 }} className="flex gap-4 rounded-[28px] bg-white p-6 shadow-[0_14px_30px_-22px_rgba(108,92,231,0.44)]">
                 <div className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", bg, c)}><Ic size={24} /></div>
                 <div><h3 className="text-xl font-semibold">{comEmoji(t)}</h3><p className="mt-1 text-ameixa-soft">{comEmoji(d)}</p></div>
               </motion.div>
@@ -488,7 +489,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
               ["Personalize", "Nome e idade do bebê: o app se ajusta a ele."],
               ["Use", "Registre o dia, marque a consulta, monte o plano de sono."],
             ].map(([t, d], i) => (
-              <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-[28px] border border-[#f1dfd8] bg-white p-6">
+              <motion.div key={t} {...sobe} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-[28px] border border-[#ebe6f7] bg-white p-6">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-rosa-100 font-serif text-xl font-semibold text-rosa-600">{comEmoji(i + 1)}</span>
                 <h3 className="mt-4 text-xl font-semibold">{comEmoji(t)}</h3>
                 <p className="mt-1 text-ameixa-soft">{comEmoji(d)}</p>
@@ -503,7 +504,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
         <motion.div {...sobe} className="relative mx-auto max-w-5xl overflow-hidden rounded-[48px] bg-manteiga-200 px-6 py-16 text-center sm:px-16">
           <Lua className="absolute -right-4 -top-4 h-28 w-28 opacity-60" />
           <Kicker className="bg-white">Feito por pais</Kicker>
-          <blockquote className="mx-auto mt-6 max-w-3xl font-serif text-2xl italic leading-snug sm:text-3xl">
+          <blockquote className="mx-auto mt-6 max-w-3xl font-serif text-2xl leading-snug sm:text-3xl">
             “Nós passamos por essas madrugadas. O Aconchego é o que gostaríamos de ter tido no celular naquela época.”
           </blockquote>
           <p className="mx-auto mt-6 max-w-2xl text-ameixa-soft">Reunimos num app simples a rotina que funciona, organizada a partir das recomendações da Sociedade Brasileira de Pediatria. Sem promessa milagrosa: tudo organizado num lugar só, um caminho claro para o sono e você no controle. O pai também usa: é só entrar com o mesmo e-mail no celular dele.</p>
@@ -526,7 +527,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
                 ))}
               </ul>
             </motion.div>
-            <motion.div {...sobe} className="rounded-[32px] border border-[#f1dfd8] bg-white p-7">
+            <motion.div {...sobe} className="rounded-[32px] border border-[#ebe6f7] bg-white p-7">
               <h3 className="text-2xl font-semibold">Não é para você se…</h3>
               <ul className="mt-4 space-y-3 text-ameixa-soft">
                 {["procura uma solução mágica para hoje à noite", "o bebê tem um problema de saúde que afeta o sono (refluxo, apneia, alergias) sem orientação do pediatra", "quer substituir o acompanhamento médico, que o app não substitui"].map((t) => (
@@ -539,19 +540,19 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
       </section>
 
       {/* Preço */}
-      <section id="preco" className="scroll-mt-6 bg-[radial-gradient(ellipse_at_50%_30%,#fbe1e5_0,transparent_60%)] pb-24">
+      <section id="preco" className="scroll-mt-6 bg-[radial-gradient(ellipse_at_50%_30%,#eeeaff_0,transparent_60%)] pb-24">
         <div className="mx-auto max-w-6xl px-5 text-center">
           <motion.div {...sobe}>
             <Kicker>Comece hoje</Kicker>
             <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">Aconchego completo</h2>
           </motion.div>
-          <motion.div {...sobe} className="relative mx-auto mt-10 max-w-[460px] rounded-[40px] bg-white p-8 text-left shadow-[0_40px_80px_-40px_rgba(186,120,135,.9)] ring-2 ring-rosa-300">
+          <motion.div {...sobe} className="relative mx-auto mt-10 max-w-[460px] rounded-[40px] bg-white p-8 text-left shadow-[0_40px_80px_-40px_rgba(108,92,231,0.50)] ring-2 ring-rosa-300">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-rosa-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">App completo</div>
             <p className="text-center font-serif text-7xl font-semibold"><span className="align-super text-2xl">R$</span>{comEmoji(PRECO)}</p>
             <p className="text-center text-ameixa-soft">pagamento único · acesso imediato</p>
             <ul className="my-7 space-y-3">
               {["Programa de sono com plano personalizado", "Ruído branco e luz noturna", "Registro de mamadas, fraldas, sono e remédios", "Agenda, vacinas do SUS e lembretes no celular", "Resumo em PDF para o pediatra", "Receitas e exames em foto", "Memórias e cards de mesversário", "Modo gestante, iPhone e Android, sem loja"].map((t) => (
-                <li key={t} className="flex gap-3 border-b border-[#f1dfd8] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{comEmoji(t)}</li>
+                <li key={t} className="flex gap-3 border-b border-[#ebe6f7] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{comEmoji(t)}</li>
               ))}
             </ul>
             <CTA className="w-full">Quero começar hoje</CTA>
@@ -571,7 +572,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
             <Kicker>Dúvidas</Kicker>
             <h2 className="mt-4 text-4xl font-semibold">Perguntas frequentes</h2>
           </motion.div>
-          <div className="mt-10 space-y-3 [--line:#f1dfd8] [--surface:#fff]">
+          <div className="mt-10 space-y-3 [--line:#ebe6f7] [--surface:#fff]">
             <Pergunta q="Preciso deixar meu bebê chorar?">Não. O programa de sono usa o método da presença: você fica ao lado e ajuda cada vez menos. Se ele chorar forte, você pega, acalma e tenta de novo.</Pergunta>
             <Pergunta q="Vou ficar presa a horários rígidos?">Não. As janelas de sono são um guia para você não perder o ponto, mas os sinais do bebê vêm primeiro. A ideia é uma rotina que cabe na vida real.</Pergunta>
             <Pergunta q="Serve para quem está grávida?">Sim. Na gestação o app mostra as semanas, organiza o pré-natal, os exames, as vacinas, a mala da maternidade e tem um cronômetro de contrações. Quando o bebê nasce, ele vira o app do bebê, sem perder nada.</Pergunta>
@@ -587,7 +588,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
         </div>
       </section>
 
-      <footer className="border-t border-[#f1dfd8] px-5 py-12 text-center text-sm text-ameixa-soft">
+      <footer className="border-t border-[#ebe6f7] px-5 py-12 text-center text-sm text-ameixa-soft">
         <p className="flex items-center justify-center gap-2 font-serif text-lg font-semibold text-ameixa"><Logo tamanho={28} /> Aconchego</p>
         <p className="mx-auto mt-3 max-w-xl">O conteúdo do Aconchego tem caráter educativo e não substitui consulta, diagnóstico ou tratamento com pediatra ou outro profissional de saúde.</p>
         <p className="mx-auto mt-2 max-w-xl">Este site não faz parte do site do Facebook ou da Meta Platforms, Inc., e não é endossado pelo Facebook.</p>
@@ -596,7 +597,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
       <AnimatePresence>
         {rolou && (
           <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-[#f1dfd8] bg-creme/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-[#ebe6f7] bg-creme/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
             <CTA className="w-full" />
           </motion.div>
         )}
