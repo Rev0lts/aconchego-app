@@ -120,7 +120,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
 
   type Item = { t: number; e: string; titulo: string; sub?: string };
   const itens: Item[] = [];
-  for (const [i, f, aberto] of ses) { if (f < a) continue; itens.push({ t: i, e: "😴", titulo: aberto ? "Dormindo agora" : "Soninho", sub: aberto ? `há ${dur((agora - i) / 6e4)}` : `até ${hhmm(f)}, ${dur((f - i) / 6e4)}` }); }
+  for (const [i, f, aberto] of ses) { if (f < a) continue; itens.push({ t: i, e: "😴", titulo: aberto ? "Dormindo agora" : "Soninho", sub: aberto ? (agora - i < 6e4 ? "agora mesmo" : `há ${dur((agora - i) / 6e4)}`) : `até ${hhmm(f)}, ${dur((f - i) / 6e4)}` }); }
   for (const r of regsHoje) { const d = descReg(r); itens.push({ t: r.t, e: d.e, titulo: d.t, sub: d.s }); }
   for (const e of eventos.filter((x) => ocorreEm(x, hoje))) { const [hh, mm] = (e.hora || "09:00").split(":").map(Number); const t = new Date(a); t.setHours(hh, mm); itens.push({ t: t.getTime(), e: TIPOS_EVENTO[e.tipo].emoji, titulo: e.titulo, sub: e.local || TIPOS_EVENTO[e.tipo].nome }); }
   itens.sort((x, y) => x.t - y.t);
@@ -192,8 +192,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         className="relative mt-5 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#b4a8ff] via-[#9fb2ff] to-[#8fd0ff] p-6 text-white shadow-[0_20px_40px_-20px_rgba(111,95,224,.7)] noite:from-[#3b3480] noite:via-[#3a3f8f] noite:to-[#24497e]">
         <Nuvem className="pointer-events-none absolute -bottom-6 -right-6 w-44 opacity-25" />
         <Lua className="pointer-events-none absolute right-5 top-5 h-12 w-12 opacity-90" cor="#fff3c4" />
-        <p className="relative text-[14px] font-extrabold opacity-90">{ult ? (dorme ? "Dormindo há" : dia?.situacao.tipo === "madrugada" || (!dia && h < 5) ? "Acordou de madrugada há" : "Acordado há") : heroSemSono ? heroSemSono.rot : "Vamos começar?"}</p>
-        <p className="relative font-serif text-[3rem] leading-none">{ult ? dur((agora - ult.t) / 6e4) : heroSemSono ? heroSemSono.v : "Olá!"}</p>
+        <p className="relative text-[14px] font-extrabold opacity-90">{ult ? (agora - ult.t < 6e4 ? (dorme ? "Dormiu" : dia?.situacao.tipo === "madrugada" || (!dia && h < 5) ? "Acordou de madrugada" : "Acordou") : dorme ? "Dormindo há" : dia?.situacao.tipo === "madrugada" || (!dia && h < 5) ? "Acordou de madrugada há" : "Acordado há") : heroSemSono ? heroSemSono.rot : "Vamos começar?"}</p>
+        <p className="relative font-serif text-[3rem] leading-none">{ult ? (agora - ult.t < 6e4 ? "agora" : dur((agora - ult.t) / 6e4)) : heroSemSono ? heroSemSono.v : "Olá!"}</p>
         <div className="relative mt-3 flex flex-wrap gap-2 text-[13px] font-extrabold">
           {!dorme && soneca && h >= 6 && h < 20 && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">💤 soneca às {hhmm(soneca)}</span>}
           {dorme && ult && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">desde {hhmm(ult.t)}</span>}

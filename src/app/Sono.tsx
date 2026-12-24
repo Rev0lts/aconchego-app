@@ -336,7 +336,7 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer, amanha, corrigirAc
   const detalhe = (b: Bloco) => {
     if (b.tipo === "acordar") return b.real ? "início do dia" : b.estimado ? `por volta das ${hhmm(b.ini)} (estimado). Toque para corrigir` : "abra as cortinas e deixe a luz entrar";
     if (b.tipo === "soneca") {
-      if (b.emCurso) return `dormindo há ${dur((agora - b.ini) / 6e4)}`;
+      if (b.emCurso) return agora - b.ini < 6e4 ? "dormiu agora mesmo" : `dormindo há ${dur((agora - b.ini) / 6e4)}`;
       if (b.real && b.fim) return `dormiu ${dur((b.fim - b.ini) / 6e4)}`;
       if (b.estado === "passou") return "sem registro, tudo bem 💙";
       return `até ${hhmm(b.fim!)}, cerca de ${dur((b.fim! - b.ini) / 6e4)}`;
@@ -355,7 +355,7 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer, amanha, corrigirAc
           <Emoji e={dormindo ? "🌙" : "🍼"} className="!block !h-12 !w-12" />
           <p className={`${SERIF} mt-3 text-[1.7rem] leading-tight`}>{dormindo ? "Noite de sono" : "Acordou de madrugada"}</p>
           <p className="mt-1 text-[15px] opacity-80">
-            {dormindo ? (sit.desde ? `${nome} dorme desde ${hhmm(sit.desde)}, há ${dur((agora - sit.desde) / 6e4)}.` : "Que seja uma noite tranquila.") : `Acordou às ${hhmm(sit.desde)}. Luz baixa, voz baixinha e poucas palavras.`}
+            {dormindo ? (sit.desde ? `${nome} dorme desde ${hhmm(sit.desde)}${agora - sit.desde < 6e4 ? "" : `, há ${dur((agora - sit.desde) / 6e4)}`}.` : "Que seja uma noite tranquila.") : `Acordou às ${hhmm(sit.desde)}. Luz baixa, voz baixinha e poucas palavras.`}
           </p>
           {dormindo ? (
             <motion.button whileTap={{ scale: 0.97 }} onClick={() => abrirMadrugada({ registrar: true })} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> Acordou de madrugada</motion.button>

@@ -68,7 +68,7 @@ export const hhmm = (t: number) => {
 export const dur = (min: number) => {
   min = Math.max(0, Math.round(min));
   const h = Math.floor(min / 60), m = min % 60;
-  return h ? `${h}h${m ? pad(m) : ""}` : `${m}min`;
+  return h ? `${h}h${m ? pad(m) : ""}` : `${m} min`;
 };
 export const hojeISO = () => {
   const d = new Date();
