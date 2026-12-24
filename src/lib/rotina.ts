@@ -66,8 +66,14 @@ export function montarDia(opts: {
   const alvoBerco = hm(dormirPlanejado);
   const est = (ini: number, fim: number): EstadoBloco => (agora > fim ? "passou" : agora >= ini - 15 * MIN ? "agora" : "proximo");
 
-  // Despertar da manhã: o primeiro "acorda" entre 4h e 11h de hoje
-  const despertar = ev.find((e) => e.e === "acorda" && e.t >= d0 + 4 * 60 * MIN && e.t <= d0 + 11 * 60 * MIN);
+  // Despertar da manhã: o primeiro "acorda" entre 4h e 11h depois do qual o bebê ficou acordado de verdade.
+  // Acordar às 5h e voltar a dormir em 20 minutos é despertar da madrugada, não início do dia.
+  const limiar = Math.max(30, Math.min(60, janelaPara(meses).de * 0.8)) * MIN;
+  const despertar = ev.find((e) => {
+    if (e.e !== "acorda" || e.t < d0 + 4 * 60 * MIN || e.t > d0 + 11 * 60 * MIN) return false;
+    const volta = ev.find((x) => x.t > e.t && x.e === "dorme");
+    return !volta || volta.t - e.t >= limiar;
+  });
   const acordou = despertar?.t ?? null;
   const base = acordou ?? hm(acordarPlanejado);
   // ninguém registrou o despertar, mas a hora já passou: consideramos que ele acordou no horário de sempre
@@ -133,14 +139,28 @@ export function montarDia(opts: {
   } else if (naturalBerco > alvoBerco + 20 * MIN && ultima.real) {
     nota = "A última soneca terminou tarde. Mantenha a hora de dormir: um dia mais curto não atrapalha.";
   } else if (naturalBerco < alvoBerco - 30 * MIN && !ultima.real) {
-    // enquanto a hora de dormir é antecipada aos poucos, o tempo que sobra é dividido entre as sonecas ainda planejadas
-    const desloc = alvoBerco - win[n] * MIN - (ultima.fim ?? ultima.ini);
+    // Enquanto a hora de dormir ainda está tarde, o dia fica mais longo. As janelas acordado podem crescer
+    // só até o máximo da idade; o que sobrar vira uma soneca curtinha no fim da tarde, para o bebê não chegar exausto na noite.
+    const maxW = janelaPara(meses).a;
+    let falta = alvoBerco - win[n] * MIN - (ultima.fim ?? ultima.ini);
     const plan = blocos.filter((b) => b.tipo === "soneca" && !b.real && b.estado !== "passou");
+    const folgas = plan.map((b) => Math.max(0, maxW - win[+b.id.slice(1)]) * MIN);
+    const cabe = Math.min(falta, folgas.reduce((a, x) => a + x, 0));
+    let acum = 0;
     plan.forEach((b, j) => {
-      const sh = (desloc * (j + 1)) / plan.length;
-      b.ini = arred5(b.ini + sh); b.fim = arred5((b.fim ?? b.ini) + sh);
+      acum += folgas[j] && cabe ? (cabe * folgas[j]) / folgas.reduce((a, x) => a + x, 0) : 0;
+      b.ini = arred5(b.ini + acum); b.fim = arred5((b.fim ?? b.ini) + acum);
       b.estado = est(b.ini, b.fim);
     });
+    falta -= cabe;
+    const fimUlt = (plan.at(-1) ?? ultima).fim ?? ultima.ini;
+    if (falta > 40 * MIN) {
+      const ini = arred5(alvoBerco - win[n] * MIN - 30 * MIN), fim = ini + 30 * MIN;
+      if (ini - fimUlt >= janelaPara(meses).de * MIN * 0.8) {
+        blocos.push({ id: "ponte", tipo: "soneca", titulo: "Soneca curtinha", ini, fim, real: false, estado: est(ini, fim) });
+        nota = "Enquanto a hora de dormir ainda está tarde, uma soneca curtinha no fim da tarde evita que o bebê chegue exausto na noite. Ela some sozinha conforme a noite for adiantando.";
+      }
+    }
   } else if (naturalBerco < alvoBerco - 30 * MIN) {
     berco = arred5(Math.max(naturalBerco, alvoBerco - 60 * MIN));
     nota = `Dia de sonecas curtas: hoje vale dormir mais cedo, às ${hhmmL(berco)}. Cedo demais não existe quando o bebê está cansado.`;
