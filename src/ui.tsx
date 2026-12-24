@@ -119,9 +119,9 @@ export function Confete({ ativo }: { ativo: boolean }) {
 const ToastCtx = createContext<(m: string) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 /* ---------- Confirmação no visual do app (no lugar do confirm() do navegador) ---------- */
-type Pedido = { msg: string; ok: string; perigo: boolean; resolver: (v: boolean) => void };
-export function confirmar(msg: string, opts: { ok?: string; perigo?: boolean } = {}) {
-  return new Promise<boolean>((resolver) => window.dispatchEvent(new CustomEvent("ac-confirmar", { detail: { msg, ok: opts.ok ?? (/apagar|excluir/i.test(msg) ? "Apagar" : "Confirmar"), perigo: opts.perigo ?? /apagar|excluir/i.test(msg), resolver } })));
+type Pedido = { msg: string; ok: string; perigo: boolean; resolver: (v: boolean) => void; titulo?: string; itens?: string[]; emoji?: string; cancelar?: string };
+export function confirmar(msg: string, opts: { ok?: string; perigo?: boolean; titulo?: string; itens?: string[]; emoji?: string; cancelar?: string } = {}) {
+  return new Promise<boolean>((resolver) => window.dispatchEvent(new CustomEvent("ac-confirmar", { detail: { ...opts, msg, ok: opts.ok ?? (/apagar|excluir/i.test(msg) ? "Apagar" : "Confirmar"), perigo: opts.perigo ?? /apagar|excluir/i.test(msg), resolver } })));
 }
 function ConfirmarHost() {
   const [p, setP] = useState<Pedido | null>(null);
@@ -132,11 +132,19 @@ function ConfirmarHost() {
       {p && (
         <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-[#17142b]/50 p-6 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => fim(false)}>
           <motion.div onClick={(e) => e.stopPropagation()} initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }}
-            className="w-full max-w-[340px] rounded-[28px] bg-fundo p-6 text-center shadow-2xl">
-            <p className="text-[17px] font-bold leading-snug text-ink">{p.msg}</p>
-            <div className="mt-5 grid grid-cols-2 gap-2">
-              <button onClick={() => fim(false)} className="rounded-full bg-surface py-3.5 text-[15px] font-extrabold text-ink-soft shadow-macia">Cancelar</button>
-              <button onClick={() => fim(true)} className={cx("rounded-full py-3.5 text-[15px] font-extrabold", p.perigo ? "bg-[#e5484d] text-white" : "bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white")}>{p.ok}</button>
+            className={cx("w-full rounded-[28px] bg-fundo p-6 shadow-2xl", p.titulo ? "max-w-[380px] text-left" : "max-w-[340px] text-center")}>
+            {p.emoji && <span className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-lilas-t text-[28px]">{comEmoji(p.emoji)}</span>}
+            {p.titulo && <h2 className="mb-2 text-[1.35rem] leading-tight">{p.titulo}</h2>}
+            <p className={cx("leading-snug text-ink", p.titulo ? "text-[15px] text-ink-soft" : "text-[17px] font-bold")}>{p.msg}</p>
+            {p.itens && (
+              <ul className="mt-3 space-y-2">
+                {p.itens.map((t) => <li key={t} className="flex gap-2.5 rounded-2xl bg-surface p-3 text-[14px] leading-snug text-ink shadow-macia"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-salvia-t text-[11px] font-extrabold text-salvia-600">✓</span>{t}</li>)}
+              </ul>
+            )}
+            <div className={cx("mt-5 grid gap-2", p.titulo ? "grid-cols-1" : "grid-cols-2")}>
+              {p.titulo && <button onClick={() => fim(true)} className="order-first rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3.5 text-[15px] font-extrabold text-white">{p.ok}</button>}
+              <button onClick={() => fim(false)} className="rounded-full bg-surface py-3.5 text-[15px] font-extrabold text-ink-soft shadow-macia">{p.cancelar ?? "Cancelar"}</button>
+              {!p.titulo && <button onClick={() => fim(true)} className={cx("rounded-full py-3.5 text-[15px] font-extrabold", p.perigo ? "bg-[#e5484d] text-white" : "bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white")}>{p.ok}</button>}
             </div>
           </motion.div>
         </motion.div>

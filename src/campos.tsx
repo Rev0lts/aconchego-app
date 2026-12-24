@@ -2,7 +2,7 @@
  * Seletores de data, hora e opções no visual do app. Substituem os controles nativos do navegador,
  * que no computador e em alguns Androids aparecem cinzas e fora do tema.
  */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { Folha, cx } from "./ui";
 
@@ -120,20 +120,68 @@ export function CampoHora({ value, onChange, titulo = "Escolha o horário", clas
   );
 }
 
+const ITEM = 44; // altura de cada linha da roda, em px
+
+/** Uma coluna da roda, no estilo do despertador do iPhone: rola, encaixa no meio e escolhe o que ficar na faixa. */
+function Roda({ valores, valor, mudar, rotulo }: { valores: number[]; valor: number; mudar: (v: number) => void; rotulo: string }) {
+  const REP = 7; // repete a lista para dar a sensação de roda infinita
+  const lista = useMemo(() => Array.from({ length: REP }, () => valores).flat(), [valores]);
+  const ref = useRef<HTMLDivElement>(null);
+  const meio = Math.floor(REP / 2) * valores.length;
+  const fim = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    el.scrollTop = (meio + Math.max(0, valores.indexOf(valor))) * ITEM;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [central, setCentral] = useState(meio + Math.max(0, valores.indexOf(valor)));
+  const aoRolar = () => {
+    const el = ref.current; if (!el) return;
+    const i = Math.round(el.scrollTop / ITEM);
+    setCentral(i);
+    window.clearTimeout(fim.current);
+    fim.current = window.setTimeout(() => {
+      const v = lista[i]; if (v === undefined) return;
+      mudar(v);
+      // volta para o bloco do meio sem que se perceba, para nunca chegar ao fim da roda
+      const alvo = meio + valores.indexOf(v);
+      if (Math.abs(alvo - i) >= valores.length) el.scrollTop = alvo * ITEM, setCentral(alvo);
+    }, 120);
+  };
+  return (
+    <div className="relative h-[220px] w-[84px]" aria-label={rotulo}>
+      <div ref={ref} onScroll={aoRolar} onPointerDown={(e) => e.stopPropagation()} className="sem-barra h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain"
+        style={{ paddingTop: ITEM * 2, paddingBottom: ITEM * 2, maskImage: "linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent)" }}>
+        {lista.map((v, i) => {
+          const d = Math.abs(i - central);
+          return (
+            <button type="button" key={i} onClick={() => ref.current?.scrollTo({ top: i * ITEM, behavior: "smooth" })}
+              className="flex w-full snap-center items-center justify-center tabular-nums transition-[transform,opacity,color] duration-150"
+              style={{ height: ITEM, fontSize: 26, fontWeight: d === 0 ? 700 : 500, opacity: d === 0 ? 1 : d === 1 ? 0.55 : 0.28, transform: `scale(${d === 0 ? 1 : d === 1 ? 0.9 : 0.8})`, color: d === 0 ? "var(--ink)" : "var(--ink-soft)" }}>
+              {pad(v)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const HORAS = Array.from({ length: 24 }, (_, i) => i);
+const MINUTOS = Array.from({ length: 60 }, (_, i) => i);
+
 function Relogio({ value, pronto }: { value: string; pronto: (v: string) => void }) {
   const agora = new Date();
   const [h, setH] = useState(value ? +value.slice(0, 2) : agora.getHours());
-  const [m, setM] = useState(value ? +value.slice(3, 5) : Math.round(agora.getMinutes() / 5) * 5 % 60);
-  const minutos = useMemo(() => { const l = Array.from({ length: 12 }, (_, i) => i * 5); return l.includes(m) ? l : [...l, m].sort((a, b) => a - b); }, [m]);
-  const chip = (ativo: boolean) => cx("rounded-xl py-2.5 text-[15px] font-bold tabular-nums transition-colors", ativo ? "bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white shadow-[0_6px_14px_-8px_rgba(111,95,224,.9)] noite:text-[#17142b]" : "bg-surface shadow-macia");
-  useEffect(() => { /* mantém a seleção ao reabrir */ }, []);
+  const [m, setM] = useState(value ? +value.slice(3, 5) : agora.getMinutes());
   return (
     <div className="select-none">
-      <p className="text-center font-serif text-[3rem] leading-none tabular-nums">{pad(h)}:{pad(m)}</p>
-      <p className="mt-4 text-[13px] font-extrabold text-ink-mute">Hora</p>
-      <div className="mt-2 grid grid-cols-6 gap-1.5">{Array.from({ length: 24 }, (_, i) => <button type="button" key={i} onClick={() => setH(i)} className={chip(i === h)}>{pad(i)}</button>)}</div>
-      <p className="mt-4 text-[13px] font-extrabold text-ink-mute">Minutos</p>
-      <div className="mt-2 grid grid-cols-6 gap-1.5">{minutos.map((i) => <button type="button" key={i} onClick={() => setM(i)} className={chip(i === m)}>{pad(i)}</button>)}</div>
+      <div className="relative mx-auto flex w-fit items-center justify-center gap-1 rounded-[24px] bg-surface px-6 shadow-macia">
+        {/* faixa de seleção, como no iPhone */}
+        <div className="pointer-events-none absolute inset-x-3 top-1/2 h-[44px] -translate-y-1/2 rounded-xl bg-lilas-t" />
+        <div className="relative"><Roda rotulo="Hora" valores={HORAS} valor={h} mudar={setH} /></div>
+        <span className="relative pb-1 text-[26px] font-bold text-ink">:</span>
+        <div className="relative"><Roda rotulo="Minutos" valores={MINUTOS} valor={m} mudar={setM} /></div>
+      </div>
       <div className="mt-5 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => { const d = new Date(); pronto(`${pad(d.getHours())}:${pad(d.getMinutes())}`); }} className="rounded-full bg-surface py-3.5 text-[15px] font-extrabold text-rosa-600 shadow-macia">Agora</button>
         <button type="button" onClick={() => pronto(`${pad(h)}:${pad(m)}`)} className="rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3.5 text-[15px] font-extrabold text-white noite:text-[#17142b]">Pronto</button>

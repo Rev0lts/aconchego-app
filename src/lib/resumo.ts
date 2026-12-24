@@ -1,3 +1,4 @@
+import { confirmar } from "../ui";
 import { hojeISO, ls } from "./store";
 import { idadeTexto, sessoes, type Evento as Sono } from "./sono";
 import type { Medida, Nota, Registro, Remedio, Vacina } from "./dados";
@@ -74,7 +75,7 @@ export async function gerarResumo() {
     if (!primeira) { doc.setDrawColor(...LINHA); doc.line(M, 15.5, W - M, 15.5); doc.setFontSize(9); doc.text(`${nome} · continuação`, M, 21); y = 30; return; }
     doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(...TINTA); doc.text("Resumo de acompanhamento", M, 26);
     doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...CINZA);
-    doc.text(`Registros dos últimos ${DIAS} dias feitos pelos responsáveis`, M, 32);
+    doc.text(`Registros dos últimos ${DIAS} dias feitos pelos responsáveis. Documento informativo, não é laudo médico.`, M, 32);
     // ficha do paciente
     const fy = 38, fh = 27;
     doc.setFillColor(...CLARA); doc.roundedRect(M, fy, L, fh, 2.5, 2.5, "F");
@@ -264,6 +265,18 @@ export async function gerarResumo() {
 
 /** Gera e envia (WhatsApp, e-mail, arquivos) ou abre o PDF. */
 export async function compartilharResumo() {
+  const ok = await confirmar("Este resumo junta o que você registrou no app nas últimas 2 semanas, para você mostrar na consulta.", {
+    titulo: "Antes de gerar o resumo",
+    emoji: "📋",
+    itens: [
+      "É um apanhado dos seus próprios registros: sono, mamadas, fraldas, febres, remédios e dúvidas.",
+      "Não é laudo, diagnóstico nem documento médico, e não foi feito por um profissional de saúde.",
+      "Serve para a sua pediatra entender melhor a rotina do bebê e conduzir o acompanhamento.",
+    ],
+    ok: "Entendi, gerar o resumo",
+    cancelar: "Agora não",
+  });
+  if (!ok) return;
   const f = await gerarResumo();
   if (navigator.canShare?.({ files: [f] })) {
     try { await navigator.share({ files: [f], title: f.name }); return; }
