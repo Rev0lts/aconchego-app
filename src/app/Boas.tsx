@@ -42,7 +42,6 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
         className="mt-6 w-full rounded-2xl border-2 border-linha bg-surface px-4 py-4 text-[20px] font-bold shadow-macia outline-none focus:border-rosa-300"
       />
       <p className="mt-6 font-bold">{gest ? "Já sabe se é menina ou menino?" : "É menina ou menino?"}</p>
-      <p className="text-sm text-ink-soft">Para o app falar do jeito certo: “ela dormiu” ou “ele dormiu”.</p>
       <SexoEscolha valor={sexo} mudar={setSexo} gest={gest} />
       <Botao className="mt-6 w-full text-lg" disabled={!gest && (!nome.trim() || !sexo)} onClick={() => setPasso(2)}>Continuar <ArrowRight size={20} /></Botao>
     </div>,

@@ -83,7 +83,7 @@ export function MiniPlayer() {
     <AnimatePresence>
       {som.tocando && s && (
         <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-          className="fixed inset-x-0 bottom-[calc(92px+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+          className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
           <div className="flex items-center gap-3 rounded-full bg-[#1c1a3d] py-2 pl-4 pr-2 text-sm text-white shadow-lg">
             <button onClick={abrirSons} className="flex items-center gap-2 font-bold"><span className="text-lg">{comEmoji(s.emoji)}</span>{comEmoji(s.nome)}{som.fimEm ? <span className="opacity-70">· {comEmoji(dur(Math.max(1, (som.fimEm - agora) / 6e4)))}</span> : null}</button>
             <button aria-label="Parar som" onClick={parar} className="grid h-8 w-8 place-items-center rounded-full bg-white/15"><Square size={13} fill="currentColor" /></button>

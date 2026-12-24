@@ -92,7 +92,7 @@ export default function AppMae() {
   if (!bebe) return <Boas nomeMae={ctx.sessao.nome} />;
 
   return (
-    <div className="min-h-dvh bg-fundo pb-[calc(96px+env(safe-area-inset-bottom))]">
+    <div className="min-h-dvh bg-fundo pb-[calc(84px+env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-[560px]">
         <Paginas ctx={ctx} tema={tema} />
       </div>

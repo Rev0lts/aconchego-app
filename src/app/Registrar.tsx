@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDiario } from "./comum";
-import { useNotas, useRegistros, useRemedios } from "../lib/dados";
+import { comprimir, useNotas, useRegistros, useRemedios } from "../lib/dados";
+import { fotoPendente } from "./Saude";
 import { dur, hhmm, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses } from "../lib/sono";
 import { Botao, Campo, Folha, cx, inputCls, useToast } from "../ui";
@@ -63,6 +64,14 @@ export default function Registrar({ nome, nasc, gestante = false }: { nome: stri
                 </motion.button>
               ))}
             </div>
+            <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-[22px] bg-gradient-to-br from-azul-t to-salvia-t p-4">
+              <Emoji e="📸" className="!h-9 !w-9" />
+              <span className="flex-1"><span className="block font-extrabold">{gestante ? "Foto de exame ou ultrassom" : "Foto de receita ou exame"}</span><span className="text-[13px] text-ink-soft">Fica guardada na pasta de saúde</span></span>
+              <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+                fotoPendente.blob = await comprimir(f); fechar(); navigate("/app/saude");
+              }} />
+            </label>
           </motion.div>
         ) : (
           <motion.div key={tipo} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>

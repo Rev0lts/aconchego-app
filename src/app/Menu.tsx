@@ -37,30 +37,31 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
   const [menu, setMenu] = useState(false);
   useEffect(() => { const h = () => setMenu(true); window.addEventListener("ac-menu", h); return () => window.removeEventListener("ac-menu", h); }, []);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-[540px] items-end justify-around rounded-[28px] border border-linha bg-surface/95 px-2 pt-1 shadow-[0_12px_30px_-12px_rgba(108,92,231,.4)] backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-18px_rgba(58,50,86,.35)]">
+      <div className="mx-auto flex h-[64px] max-w-[560px] items-center px-1">
         {(gestante ? ABAS_GEST : ABAS_BEBE).map((a) => {
           if (a === "mais") return (
             <div key="mais" className="flex flex-1 justify-center">
-              <motion.button whileTap={{ scale: 0.9 }} onClick={() => abrirRegistro()} aria-label="Registrar"
-                className="-mt-7 grid h-[58px] w-[58px] place-items-center rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white shadow-[0_0_0_6px_var(--bg),0_12px_26px_-8px_rgba(111,95,224,.8)]">
-                <Plus size={28} strokeWidth={2.6} />
+              <motion.button whileTap={{ scale: 0.92 }} onClick={() => abrirRegistro()} aria-label="Registrar"
+                className="grid h-11 w-14 place-items-center rounded-2xl bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white shadow-[0_8px_18px_-10px_rgba(111,95,224,.9)] noite:text-[#17142b] noite:from-[#b9adff] noite:to-[#9688ff]">
+                <Plus size={24} strokeWidth={2.6} />
               </motion.button>
             </div>
           );
+          const item = (ativo: boolean, Ic: LucideIcon, rot: string) => (
+            <div className="flex flex-col items-center gap-0.5">
+              <span className={cx("grid h-8 w-14 place-items-center rounded-full transition-colors", ativo ? "bg-lilas-t text-rosa-600" : "text-ink-mute")}>
+                <Ic size={21} strokeWidth={ativo ? 2.4 : 2} />
+              </span>
+              <span className={cx("text-[11px] font-bold transition-colors", ativo ? "text-ink" : "text-ink-mute")}>{rot}</span>
+            </div>
+          );
           if (a === "menu") return (
-            <button key="menu" onClick={() => setMenu(true)} className={cx("flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold", menu ? "text-rosa-600 [&>svg]:text-rosa-400" : "text-ink-mute")}>
-              <IcMenu size={23} strokeWidth={menu ? 2.4 : 2} />Menu
-            </button>
+            <button key="menu" onClick={() => setMenu(true)} className="flex-1">{item(menu, IcMenu, "Menu")}</button>
           );
           return (
             <NavLink key={a.to} to={a.to} end={a.end} className="flex-1">
-              {({ isActive }) => (
-                <div className={cx("flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold transition-colors", isActive && !menu ? "text-rosa-600 [&>svg]:text-rosa-400" : "text-ink-mute")}>
-                  <a.Ic size={23} strokeWidth={isActive && !menu ? 2.4 : 2} />
-                  {a.rot}
-                </div>
-              )}
+              {({ isActive }) => item(isActive && !menu, a.Ic, a.rot)}
             </NavLink>
           );
         })}
@@ -72,7 +73,7 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
 
 const TOM = ["bg-lilas-t", "bg-azul-t", "bg-rosa-t", "bg-salvia-t", "bg-manteiga-t"];
 const EMO_MENU: Record<string, string> = {
-  "Hoje": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Saúde, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
+  "Hoje": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Receitas, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
   "Mala da maternidade": "🧳", "Cronômetro de contrações": "⏱️", "Programa de sono": "💤", "Memórias e mesversários": "📸",
   "Fases do desenvolvimento": "🌱", "Resumo para o pediatra": "📋", "Sons para dormir": "🎶", "Luz noturna": "💡", "Modo madrugada": "🌙",
   "Perfil e ajustes": "🧸", "Cópia de segurança": "💾", "Colocar na tela inicial": "📱", "Sair": "👋",
@@ -101,7 +102,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
     { titulo: "O bebê", itens: [
       { rot: "Hoje", Ic: Home, ir: "/app" },
       { rot: "Agenda", Ic: CalendarHeart, ir: "/app/agenda" },
-      { rot: "Saúde, remédios e vacinas", Ic: HeartPulse, ir: "/app/saude" },
+      { rot: "Receitas, remédios e vacinas", Ic: HeartPulse, ir: "/app/saude" },
       { rot: "Programa de sono", Ic: Moon, ir: "/app/sono" },
       { rot: "Memórias e mesversários", Ic: Camera, ir: "/app/memorias" },
       { rot: "Fases do desenvolvimento", Ic: Sprout, ir: "/app/fases", trava: !temFases },

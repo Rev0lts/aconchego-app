@@ -128,7 +128,6 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       {!bebe.sexo && (
         <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia">
           <p className="font-extrabold">{bebe.nome} é menina ou menino?</p>
-          <p className="text-[13px] text-ink-soft">Para o app falar do jeito certo com você.</p>
           <SexoEscolha valor={undefined} mudar={(sx) => { if (sx) { ls.set("ac_bebe", { ...bebe, sexo: sx }); toast("Anotado!"); } }} />
         </section>
       )}

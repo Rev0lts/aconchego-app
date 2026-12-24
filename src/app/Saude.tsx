@@ -82,10 +82,16 @@ function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
   );
 }
 
+/** Foto escolhida no botão + que ainda vai ganhar título e tipo aqui na pasta de saúde. */
+export const fotoPendente: { blob: Blob | null } = { blob: null };
+
 export function Documentos() {
   const [docs, setDocs] = useDocs();
   const arq = useRef<HTMLInputElement>(null);
-  const [novo, setNovo] = useState<{ blob: Blob; preview: string } | null>(null);
+  const [novo, setNovo] = useState<{ blob: Blob; preview: string } | null>(() => {
+    const b = fotoPendente.blob; fotoPendente.blob = null;
+    return b ? { blob: b, preview: URL.createObjectURL(b) } : null;
+  });
   const [meta, setMeta] = useState<Omit<Documento, "id" | "t">>({ titulo: "", tipo: "receita", data: hojeISO() });
   const [ver, setVer] = useState<Documento | null>(null);
   const [filtro, setFiltro] = useState<string>("todos");
