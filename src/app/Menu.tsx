@@ -1,3 +1,4 @@
+import { confirmar } from "../ui";
 import { Emoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -18,14 +19,14 @@ export const abrirMenu = () => window.dispatchEvent(new CustomEvent("ac-menu"));
 
 type Aba = { to: string; rot: string; Ic: LucideIcon; end?: boolean } | "mais" | "menu";
 const ABAS_BEBE: Aba[] = [
-  { to: "/app", rot: "Hoje", Ic: Home, end: true },
+  { to: "/app", rot: "Início", Ic: Home, end: true },
   { to: "/app/sono", rot: "Sono", Ic: Moon },
   "mais",
   { to: "/app/agenda", rot: "Agenda", Ic: CalendarHeart },
   "menu",
 ];
 const ABAS_GEST: Aba[] = [
-  { to: "/app", rot: "Hoje", Ic: Home, end: true },
+  { to: "/app", rot: "Início", Ic: Home, end: true },
   { to: "/app/agenda", rot: "Agenda", Ic: CalendarHeart },
   "mais",
   { to: "/app/preparo", rot: "Mala", Ic: Luggage },
@@ -73,7 +74,7 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
 
 const TOM = ["bg-lilas-t", "bg-azul-t", "bg-rosa-t", "bg-salvia-t", "bg-manteiga-t"];
 const EMO_MENU: Record<string, string> = {
-  "Hoje": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Receitas, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
+  "Início": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Receitas, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
   "Mala da maternidade": "🧳", "Cronômetro de contrações": "⏱️", "Programa de sono": "💤", "Memórias e mesversários": "📸",
   "Fases do desenvolvimento": "🌱", "Resumo para o pediatra": "📋", "Sons para dormir": "🎶", "Luz noturna": "💡", "Modo madrugada": "🌙",
   "Perfil e ajustes": "🧸", "Cópia de segurança": "💾", "Colocar na tela inicial": "📱", "Sair": "👋",
@@ -88,7 +89,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
   const temFases = !!cache?.modulos?.includes("fases");
   const grupos: { titulo: string; itens: Item[] }[] = gestante ? [
     { titulo: "Gestação", itens: [
-      { rot: "Hoje", Ic: Home, ir: "/app" },
+      { rot: "Início", Ic: Home, ir: "/app" },
       { rot: "Agenda do pré-natal", Ic: CalendarHeart, ir: "/app/agenda" },
       { rot: "Exames, vacinas e remédios", Ic: HeartPulse, ir: "/app/saude" },
       { rot: "Mala da maternidade", Ic: Luggage, ir: "/app/preparo" },
@@ -100,7 +101,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
     ] },
   ] : [
     { titulo: "O bebê", itens: [
-      { rot: "Hoje", Ic: Home, ir: "/app" },
+      { rot: "Início", Ic: Home, ir: "/app" },
       { rot: "Agenda", Ic: CalendarHeart, ir: "/app/agenda" },
       { rot: "Receitas, remédios e vacinas", Ic: HeartPulse, ir: "/app/saude" },
       { rot: "Programa de sono", Ic: Moon, ir: "/app/sono" },
@@ -118,7 +119,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
     { rot: "Perfil e ajustes", Ic: Settings2, ir: "/app/perfil" },
     { rot: "Cópia de segurança", Ic: CloudUpload, ir: "/app/perfil" },
     { rot: "Colocar na tela inicial", Ic: Smartphone, acao: abrirInstalar },
-    { rot: "Sair", Ic: LogOut, acao: () => { if (confirm("Sair da sua conta neste celular? Seus registros continuam guardados aqui.")) { ls.del("ac_token"); ls.del("ac_cache"); location.href = "/app"; } } },
+    { rot: "Sair", Ic: LogOut, acao: async () => { if (await confirmar("Sair da sua conta neste celular? Seus registros continuam guardados aqui.")) { ls.del("ac_token"); ls.del("ac_cache"); location.href = "/app"; } } },
   ] });
   return (
     <Folha aberta={aberto} fechar={fechar}>

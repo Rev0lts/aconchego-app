@@ -32,7 +32,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        globPatterns: ["**/*.{js,css,html,png,woff2,webp}"],
+        globPatterns: ["**/*.{js,mjs,css,html,png,woff2,webp}"],
       },
     }),
   ],

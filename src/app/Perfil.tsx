@@ -1,3 +1,4 @@
+import { CampoData } from "../campos";
 import { SexoEscolha } from "./Boas";
 import type { Sexo } from "../lib/genero";
 import { comEmoji, Emoji } from "../lib/emoji";
@@ -48,7 +49,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
         <Cartao className="space-y-3">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder={gest ? "Ainda sem nome? Tudo bem" : ""} className={inputCls} /></Campo>
           <div><p className="mb-1.5 text-sm font-bold text-ink-soft">{gest ? "Menina ou menino?" : "Sexo"}</p><SexoEscolha valor={sexo} mudar={setSexo} gest={gest} /></div>
-          <Campo rot={gest ? "Data prevista do parto" : "Data de nascimento"}><input type="date" {...(gest ? { min: hojeISO() } : { max: hojeISO() })} value={nasc} onChange={(e) => setNasc(e.target.value)} className={inputCls} /></Campo>
+          <Campo rot={gest ? "Data prevista do parto" : "Data de nascimento"}><CampoData {...(gest ? { min: hojeISO() } : { max: hojeISO() })} value={nasc} onChange={setNasc} /></Campo>
           <Botao className="w-full" disabled={(!gest && !nome.trim()) || !nasc} onClick={() => { setBebe(gest ? { nome: nome.trim(), nasc, gestante: true, sexo } : { nome: nome.trim(), nasc, sexo }); toast("Dados salvos"); }}>Salvar</Botao>
         </Cartao>
         {!gest && (

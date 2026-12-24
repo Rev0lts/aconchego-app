@@ -63,7 +63,7 @@ export function useNotas() {
 }
 
 /* ---------- Saúde ---------- */
-export type Documento = { id: string; t: number; titulo: string; tipo: "receita" | "exame" | "laudo" | "vacina" | "outro"; data: string };
+export type Documento = { id: string; t: number; titulo: string; tipo: "receita" | "exame" | "laudo" | "vacina" | "outro"; data: string; pdf?: boolean };
 export type Remedio = { id: string; nome: string; dose: string; intervaloH: number; ate?: string; ativo: boolean };
 export type Vacina = { id: string; nome: string; data: string; obs?: string };
 export type Medida = { id: string; data: string; peso?: number; altura?: number; cabeca?: number };
@@ -107,7 +107,8 @@ export const avisarFoto = (id: string) => window.dispatchEvent(new CustomEvent("
 export async function compartilharFoto(id: string, titulo: string) {
   const b = (await get(`foto:${id}`)) as Blob | undefined;
   if (!b) return false;
-  const f = new File([b], `${titulo.replace(/[^\p{L}\p{N} _-]/gu, "") || "documento"}.jpg`, { type: "image/jpeg" });
+  const pdf = b.type === "application/pdf";
+  const f = new File([b], `${titulo.replace(/[^\p{L}\p{N} _-]/gu, "") || "documento"}.${pdf ? "pdf" : "jpg"}`, { type: pdf ? "application/pdf" : "image/jpeg" });
   if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: titulo }); return true; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
   return true;

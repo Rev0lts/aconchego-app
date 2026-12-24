@@ -51,146 +51,213 @@ export async function gerarResumo() {
   for (const r of remDados) { const k = limpa(r.dados.nome); const a = porRem.get(k) ?? { n: 0, ult: 0, dose: limpa(r.dados.dose) }; a.n++; a.ult = Math.max(a.ult, r.t); porRem.set(k, a); }
 
   /* ---------- Desenho ---------- */
+  const sexo = (bebe as { sexo?: string } | null)?.sexo;
+  type RGB = [number, number, number];
+  // cor do relatório pelo sexo do bebê: rosa para menina, azul para menino, lilás quando não informado
+  const COR: RGB = sexo === "menina" ? [205, 92, 125] : sexo === "menino" ? [46, 112, 190] : [111, 95, 200];
+  const CLARA: RGB = sexo === "menina" ? [252, 236, 241] : sexo === "menino" ? [232, 241, 252] : [240, 237, 252];
+  const TINTA: RGB = [38, 38, 50], CINZA: RGB = [105, 105, 120], LINHA: RGB = [222, 222, 230], ALERTA: RGB = [196, 52, 64];
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, M = 16, L = W - 2 * M;
+  const W = 210, M = 18, L = W - 2 * M;
   let y = 0;
-  const rosa: [number, number, number] = [232, 144, 159], ameixa: [number, number, number] = [74, 58, 68], suave: [number, number, number] = [125, 106, 116];
-  const cabecalho = () => {
-    doc.setFillColor(251, 225, 229); doc.rect(0, 0, W, 30, "F");
-    doc.setTextColor(...ameixa); doc.setFont("helvetica", "bold"); doc.setFontSize(18);
-    doc.text(`Resumo para o pediatra - ${nome}`, M, 14);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...suave);
-    const idade = bebe?.nasc ? `${limpa(idadeTexto(bebe.nasc))} (nasceu em ${new Date(bebe.nasc + "T12:00:00").toLocaleDateString("pt-BR")})` : "";
-    doc.text(`${idade}   |   Período: ${dataBR(ini)} a ${dataBR(fimDia.getTime() - 1)}   |   Gerado em ${new Date().toLocaleDateString("pt-BR")}`, M, 22);
-    y = 40;
-  };
-  const precisa = (h: number) => { if (y + h > 282) { doc.addPage(); cabecalho(); } };
-  const titulo = (t: string) => {
-    precisa(14);
-    doc.setFillColor(...rosa); doc.roundedRect(M, y - 4.5, 2.2, 6, 1, 1, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...ameixa); doc.text(t, M + 5, y); y += 7;
-  };
-  const linha = (t: string, opts: { bold?: boolean; cor?: [number, number, number]; recuo?: number } = {}) => {
-    doc.setFont("helvetica", opts.bold ? "bold" : "normal"); doc.setFontSize(10.5); doc.setTextColor(...(opts.cor ?? ameixa));
-    const ls_ = doc.splitTextToSize(limpa(t), L - (opts.recuo ?? 0));
-    precisa(ls_.length * 5 + 1);
-    doc.text(ls_, M + (opts.recuo ?? 0), y); y += ls_.length * 5 + 0.6;
-  };
-  const vazio = () => linha("Sem registros no período.", { cor: suave });
-  const kpis = (itens: [string, string][]) => {
-    precisa(20);
-    const w = (L - (itens.length - 1) * 4) / itens.length;
-    itens.forEach(([v, r], k) => {
-      const x = M + k * (w + 4);
-      doc.setFillColor(253, 243, 239); doc.roundedRect(x, y, w, 16, 3, 3, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...ameixa); doc.text(limpa(v), x + 4, y + 7.5);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...suave); doc.text(limpa(r), x + 4, y + 12.5);
+  const pl = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+  const dataLonga = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR");
+  const dataT = (t: number) => new Date(t).toLocaleDateString("pt-BR");
+  let secao = 0;
+
+  const faixa = () => { doc.setFillColor(...COR); doc.rect(0, 0, W, 3.2, "F"); };
+  const cabecalho = (primeira: boolean) => {
+    faixa();
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...COR); doc.text("Aconchego", M, 12);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...CINZA);
+    doc.text("Relatório para consulta pediátrica", W - M, 12, { align: "right" });
+    if (!primeira) { doc.setDrawColor(...LINHA); doc.line(M, 15.5, W - M, 15.5); doc.setFontSize(9); doc.text(`${nome} · continuação`, M, 21); y = 30; return; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(...TINTA); doc.text("Resumo de acompanhamento", M, 26);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...CINZA);
+    doc.text(`Registros dos últimos ${DIAS} dias feitos pelos responsáveis`, M, 32);
+    // ficha do paciente
+    const fy = 38, fh = 27;
+    doc.setFillColor(...CLARA); doc.roundedRect(M, fy, L, fh, 2.5, 2.5, "F");
+    const campos: [string, string][] = [
+      ["Paciente", nome],
+      ["Sexo", sexo === "menina" ? "Feminino" : sexo === "menino" ? "Masculino" : "Não informado"],
+      ["Data de nascimento", bebe?.nasc ? dataLonga(bebe.nasc) : "-"],
+      ["Idade", bebe?.nasc ? limpa(idadeTexto(bebe.nasc)).replace(/^./, (c) => c.toUpperCase()) : "-"],
+      ["Período analisado", `${dataT(ini)} a ${dataT(fimDia.getTime() - 1)}`],
+      ["Emitido em", `${new Date().toLocaleDateString("pt-BR")} às ${horaBR(Date.now())}`],
+    ];
+    campos.forEach(([r, v], k) => {
+      const col = k % 2, lin = Math.floor(k / 2);
+      const x = M + 5 + col * (L / 2), yy = fy + 7 + lin * 7.5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...CINZA); doc.text(r, x, yy);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...TINTA); doc.text(limpa(v), x + 34, yy);
     });
-    y += 21;
+    y = fy + fh + 10;
+  };
+  const precisa = (h: number) => { if (y + h > 276) { doc.addPage(); cabecalho(false); } };
+  const titulo = (t: string) => {
+    precisa(18); secao++;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...COR); doc.text(`${secao}. ${t}`, M, y);
+    doc.setDrawColor(...COR); doc.setLineWidth(0.4); doc.line(M, y + 2, W - M, y + 2); doc.setLineWidth(0.2);
+    y += 8;
+  };
+  const texto = (t: string, opts: { bold?: boolean; cor?: RGB; recuo?: number; tam?: number } = {}) => {
+    doc.setFont("helvetica", opts.bold ? "bold" : "normal"); doc.setFontSize(opts.tam ?? 10); doc.setTextColor(...(opts.cor ?? TINTA));
+    const ls_ = doc.splitTextToSize(limpa(t), L - (opts.recuo ?? 0));
+    precisa(ls_.length * 4.8 + 1);
+    doc.text(ls_, M + (opts.recuo ?? 0), y); y += ls_.length * 4.8 + 1;
+  };
+  const vazio = (t = "Sem registros no período.") => texto(t, { cor: CINZA });
+  const indicadores = (itens: [string, string][]) => {
+    precisa(22);
+    const gap = 3.5, w = (L - (itens.length - 1) * gap) / itens.length;
+    itens.forEach(([v, r], k) => {
+      const x = M + k * (w + gap);
+      doc.setDrawColor(...LINHA); doc.setFillColor(255, 255, 255); doc.roundedRect(x, y, w, 17, 2, 2, "FD");
+      doc.setFillColor(...COR); doc.rect(x, y + 3, 0.9, 11, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...TINTA); doc.text(limpa(v), x + 4.5, y + 8);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...CINZA); doc.text(doc.splitTextToSize(limpa(r), w - 6), x + 4.5, y + 12.8);
+    });
+    y += 22;
+  };
+  const tabela = (cab: string[], linhas: string[][], larg: number[], destaque?: (l: string[]) => boolean) => {
+    const tw = larg.reduce((a, b) => a + b, 0), k = L / tw, ws = larg.map((x) => x * k);
+    const desenhaCab = () => {
+      precisa(9);
+      doc.setFillColor(...CLARA); doc.rect(M, y - 4.6, L, 7, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(8.8); doc.setTextColor(...TINTA);
+      let x = M + 2.5; cab.forEach((c, i) => { doc.text(c, x, y); x += ws[i]; });
+      y += 6;
+    };
+    desenhaCab();
+    for (const l of linhas) {
+      const cel = l.map((c, i) => doc.splitTextToSize(limpa(c), ws[i] - 4));
+      const h = Math.max(...cel.map((c) => c.length)) * 4.4 + 2;
+      if (y + h > 276) { doc.addPage(); cabecalho(false); desenhaCab(); }
+      const alerta = destaque?.(l);
+      doc.setFont("helvetica", alerta ? "bold" : "normal"); doc.setFontSize(9.2); doc.setTextColor(...(alerta ? ALERTA : TINTA));
+      let x = M + 2.5; cel.forEach((c, i) => { doc.text(c, x, y); x += ws[i]; });
+      y += h - 1.2; doc.setDrawColor(...LINHA); doc.line(M, y - 3.2, W - M, y - 3.2); y += 1.2;
+    }
+    y += 2;
   };
 
-  cabecalho();
+  cabecalho(true);
 
-  // Crescimento
+  // 1. Crescimento
   titulo("Crescimento");
   if (meds.length) {
     const u = meds.at(-1)!, a = meds.length > 1 ? meds.at(-2)! : null;
-    kpis([[u.peso ? `${n1(u.peso)} kg` : "-", "peso"], [u.altura ? `${n1(u.altura)} cm` : "-", "altura"], [u.cabeca ? `${n1(u.cabeca)} cm` : "-", "perímetro cefálico"], [dataBR(u.data), "última medida"]]);
+    indicadores([[u.peso ? `${n1(u.peso)} kg` : "-", "Peso"], [u.altura ? `${n1(u.altura)} cm` : "-", "Comprimento"], [u.cabeca ? `${n1(u.cabeca)} cm` : "-", "Perímetro cefálico"], [dataLonga(u.data), "Data da medição"]]);
     if (a?.peso && u.peso) {
-      const d = (new Date(u.data).getTime() - new Date(a.data).getTime()) / 864e5;
-      linha(`Desde ${dataBR(a.data)}: ${u.peso >= a.peso ? "+" : ""}${Math.round((u.peso - a.peso) * 1000)} g em ${Math.round(d)} dias${d > 0 ? ` (cerca de ${Math.round(((u.peso - a.peso) * 1000) / d)} g por dia)` : ""}.`, { cor: suave });
+      const d = Math.round((new Date(u.data).getTime() - new Date(a.data).getTime()) / 864e5);
+      const g = Math.round((u.peso - a.peso) * 1000);
+      texto(`Variação de peso desde ${dataLonga(a.data)}: ${g >= 0 ? "+" : ""}${g} g em ${pl(d, "dia", "dias")}${d > 0 ? ` (média de ${Math.round(g / d)} g por dia).` : "."}`, { cor: CINZA, tam: 9.5 });
     }
-  } else vazio();
-  y += 2;
+  } else vazio("Nenhuma medida registrada.");
+  y += 4;
 
-  // Sono
+  // 2. Sono
   titulo("Sono");
   if (comSono.length) {
     const media = comSono.reduce((a, b) => a + b, 0) / comSono.length;
     const son = sonecasDia.slice(0, -1).filter((_, k) => sonoDia[k] > 0);
+    const mediaSon = son.length ? son.reduce((a, b) => a + b, 0) / son.length : 0;
     const dsp = despCheck.length ? despCheck.reduce((a, b) => a + b, 0) / despCheck.length : desp.slice(0, -1).filter((_, k) => sonoDia[k] > 0).reduce((a, b) => a + b, 0) / comSono.length;
-    kpis([[hm(media), "sono por dia (média)"], [n1(son.reduce((a, b) => a + b, 0) / son.length), "sonecas por dia"], [n1(dsp), "despertares por noite"], [`${comSono.length} de ${DIAS - 1}`, "dias completos registrados"]]);
-    // gráfico
-    precisa(42);
-    const gh = 28, gx = M, gw = L, bw = gw / DIAS - 2, max = Math.max(16 * 60, ...sonoDia);
-    doc.setDrawColor(241, 223, 216); doc.line(gx, y + gh, gx + gw, y + gh);
+    indicadores([[hm(media), "Média de sono em 24 h"], [mediaSon ? n1(mediaSon) : "-", "Sonecas por dia"], [n1(dsp), "Despertares por noite"], [`${comSono.length} de ${DIAS - 1}`, "Dias com registro completo"]]);
+    precisa(44);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...CINZA); doc.text("Horas de sono por dia", M, y); y += 4;
+    const gh = 28, gw = L, bw = gw / DIAS - 2.2, max = Math.max(16 * 60, ...sonoDia);
+    doc.setDrawColor(...LINHA); doc.line(M, y + gh, M + gw, y + gh);
     sonoDia.forEach((v, k) => {
-      const h = (v / max) * gh, x = gx + k * (gw / DIAS) + 1;
-      doc.setFillColor(...(k === DIAS - 1 ? rosa : ([199, 182, 230] as [number, number, number])));
-      if (v > 0) doc.roundedRect(x, y + gh - h, bw, h, 1, 1, "F");
-      doc.setFontSize(7); doc.setTextColor(...suave);
+      const h = (v / max) * gh, x = M + k * (gw / DIAS) + 1.1;
+      doc.setFillColor(...(k === DIAS - 1 ? CLARA : COR));
+      if (v > 0) doc.rect(x, y + gh - h, bw, h, "F");
+      doc.setFontSize(7); doc.setTextColor(...CINZA);
       doc.text(dataBR(dias[k]), x + bw / 2, y + gh + 4, { align: "center" });
-      if (v > 0) doc.text(hm(v), x + bw / 2, y + gh - h - 1.5, { align: "center" });
+      if (v > 0) { doc.setTextColor(...TINTA); doc.text(hm(v), x + bw / 2, y + gh - h - 1.5, { align: "center" }); }
     });
-    y += gh + 10;
+    y += gh + 8;
+    texto("O último dia aparece mais claro porque ainda está em andamento.", { cor: CINZA, tam: 8.5 });
   } else vazio();
-  y += 2;
+  y += 4;
 
-  // Alimentação
+  // 3. Alimentação
   titulo("Alimentação");
   if (mam.length) {
-    kpis([
-      [n1(mam.length / diasComMam), "mamadas por dia"],
-      [peito.length ? `${Math.round(peito.reduce((a, r) => a + (r.dados.min || 0), 0) / peito.length)} min` : "-", "duração média no peito"],
-      [mamadeira.length ? `${Math.round(mamadeira.reduce((a, r) => a + (+r.dados.ml || 0), 0) / diasComMam)} ml` : "-", "mamadeira por dia"],
-      [String(comida.length), "refeições registradas"],
+    indicadores([
+      [n1(mam.length / diasComMam), "Mamadas por dia"],
+      [peito.length ? `${Math.round(peito.reduce((a, r) => a + (r.dados.min || 0), 0) / peito.length)} min` : "-", "Duração média no peito"],
+      [mamadeira.length ? `${Math.round(mamadeira.reduce((a, r) => a + (+r.dados.ml || 0), 0) / diasComMam)} ml` : "-", "Mamadeira por dia"],
+      [String(comida.length), "Refeições registradas"],
     ]);
-    if (peito.length) { const e = peito.filter((r) => r.dados.lado === "esquerdo").length; linha(`Peito: ${e} vezes o esquerdo e ${peito.length - e} o direito.`, { cor: suave }); }
-    if (comida.length) linha(`Comidas: ${[...new Set(comida.map((r) => limpa(r.dados.txt)).filter(Boolean))].slice(0, 12).join(", ")}.`, { cor: suave });
+    if (peito.length) {
+      const e = peito.filter((r) => /^e/i.test(String(r.dados.lado))).length, d = peito.length - e;
+      texto(`Aleitamento materno: ${pl(peito.length, "mamada registrada", "mamadas registradas")} (${pl(e, "vez", "vezes")} no seio esquerdo e ${pl(d, "vez", "vezes")} no direito).`, { cor: CINZA, tam: 9.5 });
+    }
+    if (comida.length) texto(`Alimentos oferecidos: ${[...new Set(comida.map((r) => limpa(r.dados.txt)).filter(Boolean))].slice(0, 12).join(", ")}.`, { cor: CINZA, tam: 9.5 });
   } else vazio();
-  y += 2;
+  y += 4;
 
-  titulo("Fraldas");
-  if (fr.length) kpis([[n1(fr.length / diasComFr), "trocas por dia"], [n1(xixi / diasComFr), "com xixi por dia"], [n1(coco / diasComFr), "com cocô por dia"]]);
+  // 4. Eliminações
+  titulo("Eliminações (fraldas)");
+  if (fr.length) indicadores([[n1(fr.length / diasComFr), "Trocas por dia"], [n1(xixi / diasComFr), "Com urina por dia"], [n1(coco / diasComFr), "Com fezes por dia"]]);
   else vazio();
-  y += 2;
+  y += 4;
 
-  // Temperatura
-  titulo("Temperatura e febre");
+  // 5. Temperatura
+  titulo("Temperatura");
   if (temps.length) {
     const febres = temps.filter((r) => +r.dados.c >= 37.8);
-    linha(febres.length ? `${febres.length} medida(s) com febre (37,8 °C ou mais) no período.` : "Nenhuma febre registrada no período.", { bold: true, cor: febres.length ? ([201, 106, 123] as [number, number, number]) : ameixa });
-    for (const r of temps.slice(-12)) linha(`${dataBR(r.t)} às ${horaBR(r.t)}: ${n1(+r.dados.c)} °C${+r.dados.c >= 37.8 ? "  (febre)" : ""}`, { recuo: 3 });
-  } else vazio();
+    texto(febres.length ? `${pl(febres.length, "medida", "medidas")} com febre (37,8 °C ou mais) no período.` : "Nenhuma febre registrada no período.", { bold: true, cor: febres.length ? ALERTA : TINTA });
+    y += 2;
+    tabela(["Data", "Hora", "Temperatura", "Observação"], temps.slice(-12).map((r) => [dataT(r.t), horaBR(r.t), `${n1(+r.dados.c)} °C`, +r.dados.c >= 37.8 ? "Febre" : "-"]), [30, 22, 30, 50], (l) => l[3] === "Febre");
+  } else vazio("Nenhuma medida de temperatura no período.");
   y += 2;
 
-  // Remédios
-  titulo("Remédios");
-  if (rems.length) { linha("Em uso agora:", { bold: true }); for (const r of rems) linha(`${r.nome}: ${r.dose}, a cada ${r.intervaloH}h${r.ate ? `, até ${dataBR(r.ate)}` : ""}`, { recuo: 3 }); }
-  if (porRem.size) { linha("Doses dadas no período:", { bold: true }); for (const [k, v] of porRem) linha(`${k} ${v.dose ? `(${v.dose})` : ""}: ${v.n} dose(s), a última em ${dataBR(v.ult)} às ${horaBR(v.ult)}`, { recuo: 3 }); }
-  if (!rems.length && !porRem.size) vazio();
+  // 6. Medicamentos
+  titulo("Medicamentos");
+  if (rems.length) {
+    texto("Em uso", { bold: true, tam: 10 }); y += 1;
+    tabela(["Medicamento", "Dose", "Intervalo", "Até"], rems.map((r) => [r.nome, r.dose || "-", `A cada ${r.intervaloH} h`, r.ate ? dataLonga(r.ate) : "Uso contínuo"]), [46, 30, 28, 28]);
+  }
+  if (porRem.size) {
+    texto("Doses administradas no período", { bold: true, tam: 10 }); y += 1;
+    tabela(["Medicamento", "Dose", "Doses", "Última dose"], [...porRem].map(([k, v]) => [k, v.dose || "-", String(v.n), `${dataT(v.ult)} às ${horaBR(v.ult)}`]), [46, 30, 18, 38]);
+  }
+  if (!rems.length && !porRem.size) vazio("Nenhum medicamento registrado.");
   y += 2;
 
-  // Vacinas
-  titulo("Vacinas registradas no app");
+  // 7. Vacinas
+  titulo("Vacinas registradas");
   const aplicadas = [
-    ...Object.entries(vacSus).map(([id, v]) => { const d = VACINAS_CRIANCA.find((x) => x.id === id); return d ? { data: v.data, txt: `${d.nome} - ${d.dose}` } : null; }).filter(Boolean) as { data: string; txt: string }[],
-    ...vacExtra.map((v) => ({ data: v.data, txt: v.nome + (v.obs ? ` (${v.obs})` : "") })),
+    ...Object.entries(vacSus).map(([id, v]) => { const d = VACINAS_CRIANCA.find((x) => x.id === id); return d ? { data: v.data, nome: d.nome, dose: d.dose, obs: "" } : null; }).filter(Boolean) as { data: string; nome: string; dose: string; obs: string }[],
+    ...vacExtra.map((v) => ({ data: v.data, nome: v.nome, dose: "-", obs: v.obs ?? "" })),
   ].sort((a, b) => b.data.localeCompare(a.data));
-  if (aplicadas.length) for (const v of aplicadas.slice(0, 10)) linha(`${dataBR(v.data)}/${v.data.slice(2, 4)}: ${v.txt}`, { recuo: 3 });
-  else vazio();
-  linha("Confira sempre na caderneta de vacinação.", { cor: suave });
-  y += 2;
+  if (aplicadas.length) tabela(["Data", "Vacina", "Dose", "Observação"], aplicadas.slice(0, 14).map((v) => [dataLonga(v.data), v.nome, v.dose.replace(/^./, (c) => c.toUpperCase()), v.obs ? v.obs.replace(/^./, (c) => c.toUpperCase()) : "-"]), [24, 52, 28, 36]);
+  else vazio("Nenhuma vacina registrada no app.");
+  texto("Informação registrada pelos responsáveis. Confirmar na caderneta de vacinação.", { cor: CINZA, tam: 8.5 });
+  y += 4;
 
-  // Dúvidas
+  // 8. Dúvidas
   titulo("Dúvidas para a consulta");
   const duvidas = notas.filter((n) => n.pergunta && !n.resolvida);
-  if (duvidas.length) duvidas.forEach((n, k) => linha(`${k + 1}. ${n.texto}`, { recuo: 3 }));
-  else linha("Nenhuma dúvida anotada.", { cor: suave });
+  if (duvidas.length) duvidas.forEach((n, k) => texto(`${k + 1}. ${limpa(n.texto).replace(/^./, (c) => c.toUpperCase())}`, { recuo: 2 }));
+  else vazio("Nenhuma dúvida anotada.");
   const obs = notas.filter((n) => !n.pergunta && n.t >= ini).slice(-8);
   const notasReg = regs.filter((r) => r.tipo === "nota").slice(-8);
   if (obs.length || notasReg.length) {
-    y += 2; titulo("Anotações dos pais");
-    for (const n of [...obs.map((n) => ({ t: n.t, txt: n.texto })), ...notasReg.map((r) => ({ t: r.t, txt: r.dados.txt ?? r.dados.texto ?? "" }))].sort((a, b) => a.t - b.t))
-      linha(`${dataBR(n.t)}: ${n.txt}`, { recuo: 3 });
+    y += 4; titulo("Observações dos responsáveis");
+    tabela(["Data", "Observação"], [...obs.map((n) => ({ t: n.t, txt: n.texto })), ...notasReg.map((r) => ({ t: r.t, txt: r.dados.txt ?? r.dados.texto ?? "" }))].sort((a, b) => a.t - b.t).map((n) => [dataT(n.t), limpa(n.txt).replace(/^./, (c) => c.toUpperCase())]), [24, 116]);
   }
 
   // Rodapé
   const total = doc.getNumberOfPages();
   for (let p = 1; p <= total; p++) {
-    doc.setPage(p); doc.setFontSize(8); doc.setTextColor(...suave);
-    doc.text("Registros feitos pelos pais no app Aconchego. Não substitui a avaliação médica.", M, 290);
-    doc.text(`${p}/${total}`, W - M, 290, { align: "right" });
+    doc.setPage(p); doc.setDrawColor(...LINHA); doc.line(M, 284, W - M, 284);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.8); doc.setTextColor(...CINZA);
+    doc.text("Gerado pelo app Aconchego a partir de registros feitos pelos responsáveis. Não substitui a avaliação médica.", M, 289);
+    doc.text(`Página ${p} de ${total}`, W - M, 289, { align: "right" });
   }
   return new File([doc.output("blob")], `Resumo ${nome} ${hojeISO()}.pdf`.replace(/[^\p{L}\p{N} ._-]/gu, ""), { type: "application/pdf" });
 }

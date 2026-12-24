@@ -1,3 +1,5 @@
+import { confirmar } from "../ui";
+import { CampoData } from "../campos";
 import { comEmoji } from "../lib/emoji";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -214,7 +216,7 @@ function Detalhe({ ctx, alvo, fechar }: { ctx: Ctx; alvo: { tipo: "marco" | "mes
         const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
         await salvarFoto(chave, await comprimir(f, 1400)); avisarFoto(chave); salvar({ foto: true }); toast("Foto guardada 📸");
       }} />
-      {alvo.tipo === "marco" && <Campo rot="Quando foi?"><input type="date" max={hojeISO()} min={bebe.nasc} value={data} onChange={(e) => setData(e.target.value)} className={inputCls} /></Campo>}
+      {alvo.tipo === "marco" && <Campo rot="Quando foi?"><CampoData max={hojeISO()} min={bebe.nasc} value={data} onChange={setData} /></Campo>}
       <Campo rot="Uma frase para lembrar (opcional)"><input value={nota} onChange={(e) => setNota(e.target.value)} placeholder={alvo.tipo === "mes" ? "Ex.: Já dá risada com o cachorro" : "Ex.: Foi no colo da vovó"} className={inputCls} /></Campo>
 
       <div className="grid grid-cols-2 gap-2">
@@ -224,7 +226,7 @@ function Detalhe({ ctx, alvo, fechar }: { ctx: Ctx; alvo: { tipo: "marco" | "mes
       {r && blob && <Botao className="w-full text-lg" onClick={() => compartilharCard(blob, `${bebe.nome} ${titulo}`)}><Share2 size={20} /> Compartilhar card</Botao>}
       {r && (
         <button className="flex w-full items-center justify-center gap-1.5 text-sm font-bold text-rosa-600" onClick={async () => {
-          if (!confirm("Apagar este momento e a foto?")) return;
+          if (!(await confirmar("Apagar este momento e a foto?"))) return;
           const { [chave]: _, ...resto } = regs; setRegs(resto); await apagarFoto(chave); avisarFoto(chave);
           if (alvo.tipo === "marco" && extras.some((x) => x.id === chave)) setExtras(extras.filter((x) => x.id !== chave));
           fechar();

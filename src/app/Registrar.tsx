@@ -1,10 +1,11 @@
+import { CampoHora } from "../campos";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDiario } from "./comum";
-import { comprimir, useNotas, useRegistros, useRemedios } from "../lib/dados";
+import { useNotas, useRegistros, useRemedios } from "../lib/dados";
 import { fotoPendente } from "./Saude";
 import { dur, hhmm, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses } from "../lib/sono";
@@ -66,10 +67,10 @@ export default function Registrar({ nome, nasc, gestante = false }: { nome: stri
             </div>
             <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-[22px] bg-gradient-to-br from-azul-t to-salvia-t p-4">
               <Emoji e="📸" className="!h-9 !w-9" />
-              <span className="flex-1"><span className="block font-extrabold">{gestante ? "Foto de exame ou ultrassom" : "Foto de receita ou exame"}</span><span className="text-[13px] text-ink-soft">Fica guardada na pasta de saúde</span></span>
-              <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+              <span className="flex-1"><span className="block font-extrabold">{gestante ? "Exame ou ultrassom" : "Receita ou exame"}</span><span className="text-[13px] text-ink-soft">Foto ou PDF, fica guardado na pasta de saúde</span></span>
+              <input type="file" accept="image/*,application/pdf" className="hidden" onChange={async (e) => {
                 const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
-                fotoPendente.blob = await comprimir(f); fechar(); navigate("/app/saude");
+                fotoPendente.blob = f; fechar(); navigate("/app/saude");
               }} />
             </label>
           </motion.div>
@@ -91,7 +92,7 @@ export default function Registrar({ nome, nasc, gestante = false }: { nome: stri
 }
 
 function Hora({ v, set }: { v: string; set: (s: string) => void }) {
-  return <Campo rot="Horário"><input type="time" value={v} onChange={(e) => set(e.target.value)} className={inputCls} /></Campo>;
+  return <Campo rot="Horário"><CampoHora value={v} onChange={set} /></Campo>;
 }
 
 function FormSono({ nome, pronto }: { nome: string; pronto: () => void }) {

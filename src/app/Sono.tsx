@@ -1,3 +1,5 @@
+import { confirmar } from "../ui";
+import { CampoHora } from "../campos";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
@@ -374,8 +376,7 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer, amanha, corrigirAc
               {podeCorrigir && corrigindo && (
                 <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 p-3">
                   <span className="text-[14px] font-bold text-ink-soft">{nome} acordou às</span>
-                  <input type="time" defaultValue={hhmm(b.ini)} id="corrigir-acordar" className="flex-1 rounded-xl border-2 border-linha bg-surface px-3 py-2 text-[16px] font-bold outline-none focus:border-rosa-300" />
-                  <button onClick={() => { const v = (document.getElementById("corrigir-acordar") as HTMLInputElement)?.value; if (v) { corrigirAcordar(v); setCorrigindo(false); } }} className="rounded-xl bg-rosa-400 px-3.5 py-2 text-[14px] font-extrabold text-white noite:text-[#17142b]">Salvar</button>
+                  <div className="flex-1"><CampoHora value={hhmm(b.ini)} titulo={`${nome} acordou às`} onChange={(v) => { corrigirAcordar(v); setCorrigindo(false); }} className="py-2" /></div>
                 </div>
               )}
               {ativo && (
@@ -567,7 +568,7 @@ function Ferramentas({ abrir, refazer }: { abrir: (id: string) => void; refazer:
           </li>
         ))}
       </ul>
-      <button onClick={() => { if (confirm("Refazer o plano de sono? Os registros continuam guardados.")) refazer(); }} className="mx-auto mt-5 flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-[14px] font-bold text-ink-soft shadow-macia"><RotateCcw size={16} /> Refazer o plano e os horários</button>
+      <button onClick={async () => { if (await confirmar("Refazer o plano de sono? Os registros continuam guardados.")) refazer(); }} className="mx-auto mt-5 flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-[14px] font-bold text-ink-soft shadow-macia"><RotateCcw size={16} /> Refazer o plano e os horários</button>
     </section>
   );
 }

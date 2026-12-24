@@ -1,3 +1,4 @@
+import { CampoHora } from "../campos";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -278,7 +279,7 @@ export function HoraDormir({ ctx, concluir, feita }: P) {
   const campo = (rot: string, v: string, set: (s: string) => void, ajuda: string) => (
     <label className="block">
       <span className="text-sm font-bold">{comEmoji(rot)}</span>
-      <input type="time" value={v} onChange={(e) => set(e.target.value)} className="mt-1 w-full rounded-2xl border border-linha bg-surface px-4 text-lg font-bold" />
+      <div className="mt-1"><CampoHora value={v} onChange={set} /></div>
       <span className="mt-1 block text-xs text-ink-mute">{comEmoji(ajuda)}</span>
     </label>
   );
@@ -540,9 +541,9 @@ export function Sonecas({ ctx, concluir, feita }: P) {
   }, [acordou, n, j.de, j.a, dur0]);
   return (
     <div className="space-y-4">
-      <label className="block text-sm font-bold">Acordou às
-        <input type="time" value={acordou} onChange={(e) => setAcordou(e.target.value)} className="mt-1 w-full rounded-2xl border border-linha bg-surface px-4 text-lg font-bold" />
-      </label>
+      <div className="block text-sm font-bold">Acordou às
+        <div className="mt-1"><CampoHora value={acordou} onChange={setAcordou} /></div>
+      </div>
       <div className="relative space-y-2 pl-6">
         <div className="absolute bottom-3 left-[11px] top-3 w-0.5 bg-linha" />
         <div className="relative flex items-center gap-3"><span className="absolute -left-6 h-3 w-3 rounded-full bg-manteiga-400" /><b className="w-14 tabular-nums">{comEmoji(acordou)}</b><span className="text-sm">Acordou <Emoji e="☀️" /></span></div>

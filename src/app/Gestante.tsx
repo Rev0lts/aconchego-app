@@ -1,3 +1,5 @@
+import { confirmar } from "../ui";
+import { CampoData } from "../campos";
 import { SexoEscolha } from "./Boas";
 import type { Sexo } from "../lib/genero";
 import { comEmoji, Emoji } from "../lib/emoji";
@@ -134,7 +136,7 @@ function Nasceu({ aberta, fechar, nomeAtual, dpp }: { aberta: boolean; fechar: (
         <p className="text-ink-soft">Agora o Aconchego vira o app do bebê: registro de mamadas, sono, vacinas e memórias. Suas consultas, fotos e anotações continuam aqui.</p>
         <div className="space-y-3 text-left">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome ou apelido" className={inputCls} /></Campo>
-          <Campo rot="Data de nascimento"><input type="date" max={hojeISO()} value={data} onChange={(e) => setData(e.target.value)} className={inputCls} /></Campo>
+          <Campo rot="Data de nascimento"><CampoData max={hojeISO()} value={data} onChange={setData} /></Campo>
           <div><p className="mb-1.5 text-sm font-bold text-ink-soft">É menina ou menino?</p><SexoEscolha valor={sexoN} mudar={setSexoN} /></div>
         </div>
         <Botao className="w-full text-lg" disabled={!nome.trim() || !data || !sexoN} onClick={() => {
@@ -251,7 +253,7 @@ export function Contracoes() {
         {prontas.length > 0 && (
           <div className="flex justify-between px-1 pb-2">
             <button className="text-sm font-bold text-ink-soft underline" onClick={() => { setCs(cs.slice(0, -1)); toast("Última desfeita"); }}>Desfazer a última</button>
-            <button className="text-sm font-bold text-rosa-600" onClick={() => { if (confirm("Apagar todas as contrações?")) setCs([]); }}>Limpar tudo</button>
+            <button className="text-sm font-bold text-rosa-600" onClick={async () => { if (await confirmar("Apagar todas as contrações?")) setCs([]); }}>Limpar tudo</button>
           </div>
         )}
         <button onClick={() => navigate(-1)} className="w-full pb-4 text-center text-sm font-bold text-ink-soft">Voltar</button>

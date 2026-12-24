@@ -1,6 +1,6 @@
 import { comEmoji } from "./lib/emoji";
 import { createPortal } from "react-dom";
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useEffect, useCallback, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -118,6 +118,33 @@ export function Confete({ ativo }: { ativo: boolean }) {
 /* ---------- Avisos rápidos ---------- */
 const ToastCtx = createContext<(m: string) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
+/* ---------- Confirmação no visual do app (no lugar do confirm() do navegador) ---------- */
+type Pedido = { msg: string; ok: string; perigo: boolean; resolver: (v: boolean) => void };
+export function confirmar(msg: string, opts: { ok?: string; perigo?: boolean } = {}) {
+  return new Promise<boolean>((resolver) => window.dispatchEvent(new CustomEvent("ac-confirmar", { detail: { msg, ok: opts.ok ?? (/apagar|excluir/i.test(msg) ? "Apagar" : "Confirmar"), perigo: opts.perigo ?? /apagar|excluir/i.test(msg), resolver } })));
+}
+function ConfirmarHost() {
+  const [p, setP] = useState<Pedido | null>(null);
+  useEffect(() => { const h = (e: Event) => setP((e as CustomEvent<Pedido>).detail); window.addEventListener("ac-confirmar", h); return () => window.removeEventListener("ac-confirmar", h); }, []);
+  const fim = (v: boolean) => { p?.resolver(v); setP(null); };
+  return createPortal(
+    <AnimatePresence>
+      {p && (
+        <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-[#17142b]/50 p-6 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => fim(false)}>
+          <motion.div onClick={(e) => e.stopPropagation()} initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }}
+            className="w-full max-w-[340px] rounded-[28px] bg-fundo p-6 text-center shadow-2xl">
+            <p className="text-[17px] font-bold leading-snug text-ink">{p.msg}</p>
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button onClick={() => fim(false)} className="rounded-full bg-surface py-3.5 text-[15px] font-extrabold text-ink-soft shadow-macia">Cancelar</button>
+              <button onClick={() => fim(true)} className={cx("rounded-full py-3.5 text-[15px] font-extrabold", p.perigo ? "bg-[#e5484d] text-white" : "bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] text-white")}>{p.ok}</button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  , document.body);
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState<{ id: number; t: string } | null>(null);
   const mostrar = useCallback((t: string) => {
@@ -128,6 +155,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={mostrar}>
       {comEmoji(children)}
+      <ConfirmarHost />
       <AnimatePresence>
         {msg && (
           <motion.div

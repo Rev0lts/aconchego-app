@@ -1,5 +1,8 @@
+import { confirmar } from "../ui";
+import { CampoData, Escolha } from "../campos";
+import { capaDoPdf } from "../lib/pdf";
 import { comEmoji, Emoji } from "../lib/emoji";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { BellRing, Camera, ChevronDown, ChevronRight, FileText, Plus, Share2, Trash2 } from "lucide-react";
@@ -69,11 +72,29 @@ const BotaoMais = ({ onClick, rot = "Adicionar" }: { onClick: () => void; rot?: 
 );
 
 /* ---------------- Receitas e documentos ---------------- */
-function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
-  const url = useFoto(d.id);
+type Novo = { blob: Blob; preview: string | null; capa: Blob | null; pdf: boolean; nome: string };
+async function prepararNovo(f: Blob & { name?: string }): Promise<Novo> {
+  if (f.type === "application/pdf") {
+    const capa = await capaDoPdf(f);
+    return { blob: f, capa, preview: capa ? URL.createObjectURL(capa) : null, pdf: true, nome: f.name ?? "documento.pdf" };
+  }
+  const b = f instanceof File ? await comprimir(f) : f;
+  return { blob: b, capa: null, preview: URL.createObjectURL(b), pdf: false, nome: "" };
+}
+function CapaPdf() {
   return (
-    <motion.button whileTap={{ scale: 0.95 }} onClick={onClick} className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-surface-2 text-left shadow-macia">
-      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl"><Emoji e="📄" /></div>}
+    <div className="grid h-full place-items-center bg-gradient-to-br from-lilas-t to-azul-t">
+      <span className="flex flex-col items-center gap-1"><Emoji e="📄" className="!h-10 !w-10" /><span className="rounded-md bg-[#e5484d] px-2 py-0.5 text-[11px] font-extrabold text-white">PDF</span></span>
+    </div>
+  );
+}
+
+function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
+  const url = useFoto(d.pdf ? `${d.id}:capa` : d.id);
+  return (
+    <motion.button whileTap={{ scale: 0.95 }} onClick={onClick} className="relative aspect-[3/4] w-[calc((100%-20px)/3)] shrink-0 snap-start overflow-hidden rounded-[20px] bg-surface-2 text-left shadow-macia">
+      {url ? <img src={url} alt="" className="h-full w-full object-cover object-top" /> : d.pdf ? <CapaPdf /> : <div className="grid h-full place-items-center text-3xl"><Emoji e="📄" /></div>}
+      {d.pdf && url && <span className="absolute right-2 top-2 rounded-md bg-[#e5484d] px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow">PDF</span>}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 pt-6 text-white">
         <p className="truncate text-xs font-extrabold">{comEmoji(d.titulo)}</p>
         <p className="text-[10px] opacity-80">{comEmoji(new Date(d.data + "T12:00:00").toLocaleDateString("pt-BR"))}</p>
@@ -88,20 +109,21 @@ export const fotoPendente: { blob: Blob | null } = { blob: null };
 export function Documentos() {
   const [docs, setDocs] = useDocs();
   const arq = useRef<HTMLInputElement>(null);
-  const [novo, setNovo] = useState<{ blob: Blob; preview: string } | null>(() => {
+  const [novo, setNovo] = useState<Novo | null>(null);
+  useEffect(() => {
     const b = fotoPendente.blob; fotoPendente.blob = null;
-    return b ? { blob: b, preview: URL.createObjectURL(b) } : null;
-  });
+    if (b) prepararNovo(b).then((n) => { setNovo(n); setMeta({ titulo: "", tipo: "receita", data: hojeISO() }); });
+  }, []);
   const [meta, setMeta] = useState<Omit<Documento, "id" | "t">>({ titulo: "", tipo: "receita", data: hojeISO() });
   const [ver, setVer] = useState<Documento | null>(null);
   const [filtro, setFiltro] = useState<string>("todos");
   const toast = useToast();
   const lista = [...docs].sort((a, b) => b.data.localeCompare(a.data)).filter((d) => filtro === "todos" || d.tipo === filtro);
   return (
-    <Secao titulo="Receitas e documentos" emoji="📁" acao={<BotaoMais rot="Foto" onClick={() => arq.current?.click()} />}>
-      <input ref={arq} type="file" accept="image/*" className="hidden" onChange={async (e) => {
+    <Secao titulo="Receitas e documentos" emoji="📁" acao={<BotaoMais rot="Adicionar" onClick={() => arq.current?.click()} />}>
+      <input ref={arq} type="file" accept="image/*,application/pdf" className="hidden" onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
-        const b = await comprimir(f); setNovo({ blob: b, preview: URL.createObjectURL(b) }); setMeta({ titulo: "", tipo: "receita", data: hojeISO() });
+        setNovo(await prepararNovo(f)); setMeta({ titulo: "", tipo: "receita", data: hojeISO() });
       }} />
       {docs.length > 0 && (
         <div className="sem-barra mb-3 flex gap-2 overflow-x-auto">
@@ -113,45 +135,56 @@ export function Documentos() {
         </div>
       )}
       {lista.length ? (
-        <div className="grid grid-cols-3 gap-2.5">{lista.map((d) => <Miniatura key={d.id} d={d} onClick={() => setVer(d)} />)}</div>
+        <>
+          <div className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-2">{lista.map((d) => <Miniatura key={d.id} d={d} onClick={() => setVer(d)} />)}</div>
+          {lista.length > 3 && <p className="mt-1 text-center text-[12px] font-bold text-ink-mute">{lista.length} documentos · deslize para o lado</p>}
+        </>
       ) : (
         <button onClick={() => arq.current?.click()} className="flex w-full flex-col items-center rounded-[26px] border-2 border-dashed border-linha p-6 text-center">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-rosa-t text-rosa-600"><Camera /></span>
-          <span className="mt-2 font-bold">Fotografe receitas, exames e a caderneta</span>
-          <span className="text-sm text-ink-soft">Tudo num lugar só, para mostrar na farmácia ou no pronto-socorro.</span>
+          <span className="mt-2 font-bold">Fotografe ou envie receitas, exames e a caderneta</span>
+          <span className="text-sm text-ink-soft">Foto ou PDF, tudo num lugar só, para mostrar na farmácia ou no pronto-socorro.</span>
         </button>
       )}
 
       <Folha aberta={!!novo} fechar={() => setNovo(null)} titulo="Guardar documento">
         {novo && (
           <div className="space-y-4">
-            <img src={novo.preview} alt="" className="max-h-64 w-full rounded-[22px] object-contain bg-surface-2" />
+            {novo.preview ? <img src={novo.preview} alt="" className="max-h-64 w-full rounded-[22px] object-contain bg-surface-2" /> : <div className="mx-auto h-48 w-36 overflow-hidden rounded-[20px]"><CapaPdf /></div>}
+            {novo.pdf && <p className="text-center text-[13px] font-bold text-ink-soft">{novo.nome}</p>}
             <div className="flex flex-wrap gap-2">
               {(Object.keys(TIPOS_DOC) as Documento["tipo"][]).map((t) => (
                 <button key={t} onClick={() => setMeta({ ...meta, tipo: t })} className={cx("rounded-full border px-3 py-1.5 text-sm font-bold", meta.tipo === t ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface")}>{comEmoji(TIPOS_DOC[t])}</button>
               ))}
             </div>
             <Campo rot="Nome"><input value={meta.titulo} onChange={(e) => setMeta({ ...meta, titulo: e.target.value })} placeholder="Ex.: Receita amoxicilina" className={inputCls} /></Campo>
-            <Campo rot="Data"><input type="date" value={meta.data} onChange={(e) => setMeta({ ...meta, data: e.target.value })} className={inputCls} /></Campo>
+            <Campo rot="Data"><CampoData value={meta.data} max={hojeISO()} onChange={(v) => setMeta({ ...meta, data: v })} /></Campo>
             <Botao className="w-full" onClick={async () => {
               const id = uid(); await salvarFoto(id, novo.blob);
-              setDocs([...docs, { id, t: Date.now(), ...meta, titulo: meta.titulo.trim() || TIPOS_DOC[meta.tipo].slice(3) }]);
-              URL.revokeObjectURL(novo.preview); setNovo(null); avisarFoto(id); toast("Documento guardado 📁");
+              if (novo.capa) await salvarFoto(`${id}:capa`, novo.capa);
+              setDocs([...docs, { id, t: Date.now(), ...meta, titulo: meta.titulo.trim() || TIPOS_DOC[meta.tipo].slice(3), ...(novo.pdf ? { pdf: true } : {}) }]);
+              if (novo.preview) URL.revokeObjectURL(novo.preview); setNovo(null); avisarFoto(id); toast("Documento guardado 📁");
             }}>Guardar</Botao>
           </div>
         )}
       </Folha>
-      <Folha aberta={!!ver} fechar={() => setVer(null)}>{ver && <VerDoc d={ver} apagar={async () => { if (confirm("Apagar este documento?")) { await apagarFoto(ver.id); setDocs(docs.filter((x) => x.id !== ver.id)); setVer(null); } }} />}</Folha>
+      <Folha aberta={!!ver} fechar={() => setVer(null)}>{ver && <VerDoc d={ver} apagar={async () => { if (await confirmar("Apagar este documento?")) { await apagarFoto(ver.id); await apagarFoto(`${ver.id}:capa`); setDocs(docs.filter((x) => x.id !== ver.id)); setVer(null); } }} />}</Folha>
     </Secao>
   );
 }
 
 function VerDoc({ d, apagar }: { d: Documento; apagar: () => void }) {
   const url = useFoto(d.id);
+  const capa = useFoto(d.pdf ? `${d.id}:capa` : null);
   return (
     <div className="space-y-4">
       <div><p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">{comEmoji(TIPOS_DOC[d.tipo])} · {comEmoji(dataBonita(d.data))}</p><h2 className="text-2xl font-semibold">{comEmoji(d.titulo)}</h2></div>
-      {url && <a href={url} target="_blank" rel="noopener"><img src={url} alt={d.titulo} className="w-full rounded-[22px]" /></a>}
+      {d.pdf ? (
+        <a href={url ?? undefined} target="_blank" rel="noopener" className="relative block overflow-hidden rounded-[22px] bg-surface-2">
+          {capa ? <img src={capa} alt={d.titulo} className="max-h-[52vh] w-full object-contain object-top" /> : <div className="h-56"><CapaPdf /></div>}
+          <span className="absolute inset-x-3 bottom-3 rounded-full bg-surface/95 py-2.5 text-center text-[14px] font-extrabold text-rosa-600 shadow-macia">Abrir o PDF</span>
+        </a>
+      ) : url && <a href={url} target="_blank" rel="noopener"><img src={url} alt={d.titulo} className="w-full rounded-[22px]" /></a>}
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Botao onClick={() => compartilharFoto(d.id, d.titulo)}><Share2 size={18} /> Enviar ou salvar</Botao>
         <Botao variante="contorno" className="text-rosa-600" onClick={apagar}><Trash2 size={18} /></Botao>
@@ -218,8 +251,8 @@ export function Remedios({ nome }: { nome: string }) {
             <Campo rot="Nome"><input autoFocus value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Ex.: Amoxicilina" className={inputCls} /></Campo>
             <Campo rot="Dose (como está na receita)"><input value={form.dose} onChange={(e) => setForm({ ...form, dose: e.target.value })} placeholder="Ex.: 5 ml" className={inputCls} /></Campo>
             <div className="grid grid-cols-2 gap-3">
-              <Campo rot="De quantas em quantas horas"><select value={form.intervaloH} onChange={(e) => setForm({ ...form, intervaloH: +e.target.value })} className={inputCls}>{[4, 6, 8, 12, 24].map((h) => <option key={h} value={h}>{h}h</option>)}</select></Campo>
-              <Campo rot="Até (opcional)"><input type="date" value={form.ate ?? ""} onChange={(e) => setForm({ ...form, ate: e.target.value || undefined })} className={inputCls} /></Campo>
+              <Campo rot="De quantas em quantas horas"><Escolha titulo="De quantas em quantas horas" value={form.intervaloH} onChange={(v) => setForm({ ...form, intervaloH: v })} opcoes={[4, 6, 8, 12, 24].map((h) => ({ v: h, t: `De ${h} em ${h} horas` }))} /></Campo>
+              <Campo rot="Até (opcional)"><CampoData value={form.ate ?? ""} min={hojeISO()} placeholder="Sem data para acabar" onChange={(v) => setForm({ ...form, ate: v || undefined })} /></Campo>
             </div>
             <Botao className="w-full" disabled={!form.nome.trim()} onClick={() => {
               setRems(rems.some((x) => x.id === form.id) ? rems.map((x) => (x.id === form.id ? form : x)) : [...rems, form]);
@@ -272,7 +305,7 @@ function Crescimento() {
       </Cartao>
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Nova medida">
         <div className="space-y-4">
-          <Campo rot="Data"><input type="date" value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} className={inputCls} /></Campo>
+          <Campo rot="Data"><CampoData value={f.data} max={hojeISO()} onChange={(v) => setF({ ...f, data: v })} /></Campo>
           <div className="grid grid-cols-3 gap-2">
             <Campo rot="Peso (kg)"><input inputMode="decimal" value={f.peso} onChange={(e) => setF({ ...f, peso: e.target.value })} placeholder="7,2" className={inputCls} /></Campo>
             <Campo rot="Altura (cm)"><input inputMode="decimal" value={f.altura} onChange={(e) => setF({ ...f, altura: e.target.value })} placeholder="66" className={inputCls} /></Campo>
@@ -299,7 +332,7 @@ function Vacinas() {
             <div key={v.id} className="flex items-center gap-3 rounded-[20px] bg-salvia-t p-3.5">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-surface">✓</span>
               <div className="min-w-0 flex-1"><p className="truncate font-bold">{comEmoji(v.nome)}</p><p className="text-xs text-ink-soft">{comEmoji(new Date(v.data + "T12:00:00").toLocaleDateString("pt-BR"))}{comEmoji(v.obs ? ` · ${v.obs}` : "")}</p></div>
-              <button aria-label="Excluir" onClick={() => { if (confirm("Excluir esta vacina?")) setVs(vs.filter((x) => x.id !== v.id)); }} className="text-ink-mute"><Trash2 size={16} /></button>
+              <button aria-label="Excluir" onClick={async () => { if (await confirmar("Excluir esta vacina?")) setVs(vs.filter((x) => x.id !== v.id)); }} className="text-ink-mute"><Trash2 size={16} /></button>
             </div>
           ))}
         </div>
@@ -307,7 +340,7 @@ function Vacinas() {
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo="Vacina aplicada">
         <div className="space-y-4">
           <Campo rot="Vacina"><input autoFocus value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Ex.: Pentavalente 2ª dose" className={inputCls} /></Campo>
-          <Campo rot="Data"><input type="date" value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} className={inputCls} /></Campo>
+          <Campo rot="Data"><CampoData value={f.data} max={hojeISO()} onChange={(v) => setF({ ...f, data: v })} /></Campo>
           <Campo rot="Observação (opcional)"><input value={f.obs} onChange={(e) => setF({ ...f, obs: e.target.value })} placeholder="Ex.: teve febrinha à noite" className={inputCls} /></Campo>
           <Botao className="w-full" disabled={!f.nome.trim()} onClick={() => { setVs([...vs, { id: uid(), nome: f.nome.trim(), data: f.data, obs: f.obs.trim() || undefined }]); setAberto(false); }}>Salvar</Botao>
         </div>
@@ -424,7 +457,7 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
           <div className="space-y-4">
             <p className="text-ink-soft">{comEmoji(dose.dose)} · indicada com {comEmoji(rotuloIdade(dose.meses).toLowerCase())}</p>
             {dose.nota && <Cartao tom="manteiga" className="text-sm">{comEmoji(dose.nota)}</Cartao>}
-            <Campo rot="Data em que tomou"><input type="date" max={hoje} min={nasc} value={data} onChange={(e) => setData(e.target.value)} className={inputCls} /></Campo>
+            <Campo rot="Data em que tomou"><CampoData max={hoje} min={nasc} value={data} onChange={setData} /></Campo>
             <Botao className="w-full" onClick={() => { setTomadas({ ...tomadas, [dose.id]: { data } }); setDose(null); toast("Vacina marcada 💉"); }}>{comEmoji(tomadas[dose.id] ? "Atualizar data" : "Marcar como tomada")}</Botao>
             {tomadas[dose.id] && <button className="w-full text-sm font-bold text-rosa-600" onClick={() => { const { [dose.id]: _, ...resto } = tomadas; setTomadas(resto); setDose(null); }}>Desmarcar</button>}
           </div>

@@ -1,3 +1,4 @@
+import { CampoData } from "../campos";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -49,12 +50,9 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
       <div key="2g">
         <h1 className="text-[2rem] leading-[1.12]">{comEmoji(usarDum ? "Qual foi o 1º dia da sua última menstruação?" : "Qual é a data prevista do parto?")}</h1>
         <p className="mt-2 text-ink-soft">{comEmoji(usarDum ? "O app calcula a data prevista somando 40 semanas." : "Está no ultrassom ou na caderneta da gestante.")}</p>
-        <input
-          type="date" min={usarDum ? somaDias(hoje, -300) : hoje} max={usarDum ? hoje : somaDias(hoje, 300)}
+        <div className="mt-6"><CampoData grande min={usarDum ? somaDias(hoje, -300) : hoje} max={usarDum ? hoje : somaDias(hoje, 300)}
           value={usarDum ? (nasc ? somaDias(nasc, -280) : "") : nasc}
-          onChange={(e) => setNasc(e.target.value ? (usarDum ? somaDias(e.target.value, 280) : e.target.value) : "")}
-          className="mt-6 w-full rounded-2xl border-2 border-linha bg-surface px-4 py-4 text-[20px] font-bold shadow-macia outline-none focus:border-rosa-300"
-        />
+          onChange={(v) => setNasc(v ? (usarDum ? somaDias(v, 280) : v) : "")} /></div>
         <button onClick={() => { setUsarDum(!usarDum); setNasc(""); }} className="mt-3 text-sm font-bold text-rosa-600 underline">{comEmoji(usarDum ? "Sei a data prevista do parto" : "Não sei a data prevista")}</button>
         {nasc && <p className="mt-3 font-bold text-rosa-600">Você está com {comEmoji(gestacao(nasc).texto)} <Emoji e="💗" /></p>}
         <Botao className="mt-6 w-full text-lg" disabled={!nasc || gestacao(nasc).faltam < -21 || gestacao(nasc).faltam > 290} onClick={concluir}>Entrar no meu Aconchego <ArrowRight size={20} /></Botao>
@@ -63,10 +61,7 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
       <div key="2">
         <h1 className="text-[2rem] leading-[1.12]">Quando {comEmoji(nome.trim() || (sexo === "menina" ? "ela" : "ele"))} nasceu?</h1>
         <p className="mt-2 text-ink-soft">Com a idade, o app ajusta as janelas de sono, as vacinas e a fase certa.</p>
-        <input
-          type="date" value={nasc} max={hoje} onChange={(e) => setNasc(e.target.value)}
-          className="mt-6 w-full rounded-2xl border-2 border-linha bg-surface px-4 py-4 text-[20px] font-bold shadow-macia outline-none focus:border-rosa-300"
-        />
+        <div className="mt-6"><CampoData grande value={nasc} max={hoje} min={somaDias(hoje, -1100)} onChange={setNasc} titulo="Data de nascimento" /></div>
         {nasc && <p className="mt-3 font-bold text-rosa-600">{comEmoji(idadeTexto(nasc).startsWith("nasceu") ? `${nome.trim()} nasceu hoje! 💗` : `${nome.trim()} tem ${idadeTexto(nasc)} 💗`)}</p>}
         <Botao className="mt-6 w-full text-lg" disabled={!nasc || nasc > hoje} onClick={concluir}>Entrar no meu Aconchego <ArrowRight size={20} /></Botao>
       </div>

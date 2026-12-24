@@ -1,3 +1,5 @@
+import { confirmar } from "../ui";
+import { CampoData, CampoHora, Escolha } from "../campos";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -131,7 +133,7 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
             <div className="grid grid-cols-3 gap-2">
               <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { const e = { ...detalhe, feito: !detalhe.feito }; salvar(e); setDetalhe(e); }}><Check size={16} /> {comEmoji(detalhe.feito ? "Desfazer" : "Feito")}</Botao>
               <Botao variante="contorno" className="!px-2 !py-3 text-sm" onClick={() => { setForm(detalhe); setDetalhe(null); }}>Editar</Botao>
-              <Botao variante="contorno" className="!px-2 !py-3 text-sm text-rosa-600" onClick={() => { if (confirm("Excluir este compromisso?")) { remover(detalhe.id); setDetalhe(null); } }}><Trash2 size={16} /></Botao>
+              <Botao variante="contorno" className="!px-2 !py-3 text-sm text-rosa-600" onClick={async () => { if (await confirmar("Excluir este compromisso?")) { remover(detalhe.id); setDetalhe(null); } }}><Trash2 size={16} /></Botao>
             </div>
           </div>
         )}
@@ -159,20 +161,16 @@ function FormEvento({ ev, fechar, salvar, gest = false }: { ev: Evento | null; f
           </div>
           <Campo rot="O quê?"><input autoFocus value={e.titulo} onChange={(x) => up({ titulo: x.target.value })} placeholder={gest ? { consulta: "Pré-natal, Dr. Paulo", vacina: "Vacina dTpa", exame: "Ultrassom morfológico", remedio: "Ácido fólico", outro: "Visita à maternidade" }[e.tipo] : { consulta: "Pediatra, Dra. Ana", vacina: "Vacina dos 6 meses", exame: "Ultrassom", remedio: "Vitamina D", outro: "Teste do pezinho" }[e.tipo]} className={inputCls} /></Campo>
           <div className="grid grid-cols-2 gap-3">
-            <Campo rot="Dia"><input type="date" value={e.data} onChange={(x) => up({ data: x.target.value })} className={inputCls} /></Campo>
-            <Campo rot="Hora"><input type="time" value={e.hora} onChange={(x) => up({ hora: x.target.value })} className={inputCls} /></Campo>
+            <Campo rot="Dia"><CampoData curto value={e.data} onChange={(v) => up({ data: v })} className="gap-2 px-3" /></Campo>
+            <Campo rot="Hora"><CampoHora value={e.hora} onChange={(v) => up({ hora: v })} className="gap-2 px-3" /></Campo>
           </div>
           {e.tipo !== "remedio" && <Campo rot="Local (opcional)"><input value={e.local ?? ""} onChange={(x) => up({ local: x.target.value })} placeholder="Clínica, endereço" className={inputCls} /></Campo>}
           <div className="grid grid-cols-2 gap-3">
             <Campo rot="Lembrete">
-              <select value={e.lembrete} onChange={(x) => up({ lembrete: +x.target.value })} className={inputCls}>
-                <option value={0}>Na hora</option><option value={15}>15 min antes</option><option value={60}>1 hora antes</option><option value={180}>3 horas antes</option><option value={1440}>1 dia antes</option>
-              </select>
+              <Escolha titulo="Lembrete" value={e.lembrete} onChange={(v) => up({ lembrete: v })} opcoes={[{ v: 0, t: "Na hora" }, { v: 15, t: "15 min antes" }, { v: 60, t: "1 hora antes" }, { v: 180, t: "3 horas antes" }, { v: 1440, t: "1 dia antes" }]} />
             </Campo>
             <Campo rot="Repetir">
-              <select value={e.repetir ?? "nao"} onChange={(x) => up({ repetir: x.target.value as Evento["repetir"] })} className={inputCls}>
-                <option value="nao">Não repete</option><option value="diario">Todo dia</option><option value="semanal">Toda semana</option><option value="mensal">Todo mês</option>
-              </select>
+              <Escolha titulo="Repetir" value={(e.repetir ?? "nao") as NonNullable<Evento["repetir"]>} onChange={(v) => up({ repetir: v })} opcoes={[{ v: "nao", t: "Não repete" }, { v: "diario", t: "Todo dia" }, { v: "semanal", t: "Toda semana" }, { v: "mensal", t: "Todo mês" }]} />
             </Campo>
           </div>
           <Campo rot="Anotações (opcional)"><textarea rows={3} value={e.notas ?? ""} onChange={(x) => up({ notas: x.target.value })} placeholder="O que levar, o que perguntar…" className={cx(inputCls, "resize-none")} /></Campo>
@@ -225,7 +223,7 @@ function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; n
                 <p data-texto-livre className={cx("whitespace-pre-wrap", n.resolvida && "text-ink-mute line-through")}>{comEmoji(n.texto)}</p>
                 <p className="mt-1 text-xs text-ink-mute">{comEmoji(new Date(n.t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }))} · {comEmoji(new Date(n.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }))}</p>
               </div>
-              <button aria-label="Excluir" onClick={() => { if (confirm("Excluir?")) remover(n.id); }} className="text-ink-mute"><Trash2 size={16} /></button>
+              <button aria-label="Excluir" onClick={async () => { if (await confirmar("Excluir?")) remover(n.id); }} className="text-ink-mute"><Trash2 size={16} /></button>
             </motion.div>
           ))}
         </AnimatePresence>
