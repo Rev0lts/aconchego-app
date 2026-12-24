@@ -132,7 +132,7 @@ function Configurar({ ctx }: { ctx: Ctx }) {
           {passo === 5 && (
             <>
               <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">O plano de {nome}</p>
-              <h1 className="mt-2 text-[2.2rem] leading-[1.1]">{alvoIdade ? `${nome} vai dormir às ${alvo}.` : `${usarHoje ? "Hoje, a" : "Amanhã, a"} noite de ${nome} deve começar por volta das ${hhmm(previa.berco)}.`}</h1>
+              <h1 className="mt-2 text-[2.2rem] leading-[1.1]">{alvoIdade ? `${nome} vai dormir às ${alvo}.` : meses < 2 ? `Nas primeiras semanas, a noite de ${nome} começa no sono mais longo, entre 20h e 23h.` : `${usarHoje ? "Hoje, a" : "Amanhã, a"} noite de ${nome} deve começar por volta das ${hhmm(previa.berco)}.`}</h1>
               <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">
                 {!alvoIdade ? `Antes dos 4 meses o relógio do bebê ainda está se formando, então não forçamos horário. O app segue as janelas de sono: o tempo acordado entre um sono e outro é de no máximo ${dur(previa.janelaMax)}, e a rotina se ajusta a cada soneca registrada.`
                   : ajustes === 0 ? `${nome} já dorme num ótimo horário. O plano vai manter esse ritmo e organizar as sonecas.`
@@ -233,6 +233,8 @@ function Programa({ ctx }: { ctx: Ctx }) {
   const amanhaBerco = dormiuHoje ? previaDia(meses, horarios.acordar, plano.hora, ritualMin).berco : 0;
   const dek = dormiuHoje
     ? dia.novinho ? `Amanhã, a noite deve começar por volta das ${hhmm(amanhaBerco)}. Boa noite!` : `Amanhã o plano é dormir às ${hhmm(amanhaBerco)}. Boa noite!`
+    : dia.recem
+    ? `Nas primeiras semanas não existe horário certo: a noite começa no sono mais longo e vai adiantando sozinha por volta de 6 a 8 semanas. Entre um sono e outro, no máximo ${dur(dia.janelaMax)} acordado.`
     : dia.novinho
     ? `Antes dos 4 meses não forçamos horário. O tempo acordado entre um sono e outro é de no máximo ${dur(dia.janelaMax)}, e a rotina se refaz a cada soneca.`
     : plano.chegou
@@ -250,8 +252,8 @@ function Programa({ ctx }: { ctx: Ctx }) {
           {([["right-24 top-6", 0], ["right-10 top-24", 1], ["left-[45%] top-4", 1.8], ["right-36 bottom-8", 0.6]] as const).map(([p, d], i) => <Estrela key={i} className={`absolute h-3 w-3 animate-brilha ${p}`} cor="#fff3c4" style={{ animationDelay: `${d}s` }} />)}
           <Emoji e="🌙" className="absolute right-5 top-5 !h-14 !w-14" />
           <p className="relative text-[13px] font-extrabold opacity-80">Programa de sono</p>
-          <p className="relative mt-1 pr-16 text-[15px] font-bold">{dormiuHoje ? `${nome} dormiu hoje às` : dia.novinho ? `A noite de ${nome} começa por volta das` : `${nome} dorme hoje às`}</p>
-          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{hhmm(dormiuHoje ?? dia.berco)}</p>
+          <p className="relative mt-1 pr-16 text-[15px] font-bold">{dormiuHoje ? `${nome} dormiu hoje às` : dia.recem ? `A noite de ${nome} costuma começar entre` : dia.novinho ? `A noite de ${nome} começa por volta das` : `${nome} dorme hoje às`}</p>
+          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{dormiuHoje ? hhmm(dormiuHoje) : dia.recem ? "20h e 23h" : hhmm(dia.berco)}</p>
           <p className="relative mt-3 pr-4 text-[14px] leading-snug opacity-85">{dek}</p>
         </div>
       </header>
@@ -284,7 +286,7 @@ function Programa({ ctx }: { ctx: Ctx }) {
                 <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2d2660] via-[#3b3480] to-[#1c1a3d] p-6 text-[#f2efff]">
                   <p className="text-[13px] font-extrabold opacity-70">Esta noite</p>
                   <p className={`${SERIF} mt-1 text-[1.6rem] leading-tight`}>Se {nome} acordar, toque aqui primeiro.</p>
-                  <button onClick={abrirMadrugada} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> {nome} acordou</button>
+                  <button onClick={() => abrirMadrugada({ registrar: true })} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> {nome} acordou</button>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <button onClick={abrirSons} className="flex items-center justify-center gap-2 rounded-full bg-white/10 py-3 text-[15px] font-bold"><Music size={17} /> Sons</button>
                     <button onClick={abrirLuz} className="flex items-center justify-center gap-2 rounded-full bg-white/10 py-3 text-[15px] font-bold"><Lamp size={17} /> Luz noturna</button>
@@ -356,7 +358,7 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer, amanha, corrigirAc
             {dormindo ? (sit.desde ? `${nome} dorme desde ${hhmm(sit.desde)}, há ${dur((agora - sit.desde) / 6e4)}.` : "Que seja uma noite tranquila.") : `Acordou às ${hhmm(sit.desde)}. Luz baixa, voz baixinha e poucas palavras.`}
           </p>
           {dormindo ? (
-            <motion.button whileTap={{ scale: 0.97 }} onClick={abrirMadrugada} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> Acordou de madrugada</motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => abrirMadrugada({ registrar: true })} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> Acordou de madrugada</motion.button>
           ) : (
             <motion.button whileTap={{ scale: 0.97 }} onClick={() => onAcao({ id: "berco", tipo: "berco", titulo: "", ini: agora, real: false, estado: "agora" })} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><Moon size={19} /> Voltou a dormir</motion.button>
           )}
@@ -585,7 +587,7 @@ function Ferramentas({ abrir, refazer }: { abrir: (id: string) => void; refazer:
     <section>
       <h2 className="px-1 text-[1.4rem]">Ferramentas</h2>
       <ul className="mt-3 grid grid-cols-2 gap-2.5">
-        {FERRS.map((f) => (
+        {FERRS.filter((f) => f.id !== "colica" || (idadeMeses(ls.get<{ nasc?: string } | null>("ac_bebe", null)?.nasc) ?? 0) < 6).map((f) => (
           <li key={f.id}>
             <button onClick={() => (f.id === "sons" ? abrirSons() : f.id === "luz" ? abrirLuz() : abrir(f.id))} className="flex h-full w-full flex-col items-start gap-2 rounded-[24px] bg-surface p-4 text-left shadow-macia">
               <span className={cx("grid h-12 w-12 place-items-center rounded-2xl", f.tom)}><Emoji e={f.e} className="!h-7 !w-7" /></span>

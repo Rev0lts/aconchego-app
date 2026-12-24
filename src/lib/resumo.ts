@@ -25,7 +25,7 @@ export async function gerarResumo() {
   const notas = ls.get<Nota[]>("ac_notas", []);
   const meds = [...ls.get<Medida[]>("ac_medidas", [])].sort((a, b) => a.data.localeCompare(b.data));
   const rems = ls.get<Remedio[]>("ac_remedios", []).filter((r) => r.ativo && (!r.ate || r.ate >= hojeISO()));
-  const vacSus = ls.get<Record<string, { data: string }>>("ac_vac_sus", {});
+  const vacSus = ls.get<Record<string, { data: string; lote?: boolean }>>("ac_vac_sus", {});
   const vacExtra = ls.get<Vacina[]>("ac_vacinas", []);
   const checkins = ls.get<Record<string, { lat: number; desp: number }>>("ac_checkins", {});
 
@@ -231,12 +231,20 @@ export async function gerarResumo() {
 
   // 7. Vacinas
   titulo("Vacinas registradas");
+  // Vacinas marcadas de uma vez ("estão em dia?") não têm data real: entram como um resumo, sem datas
+  const emLote = Object.entries(vacSus).filter(([, v]) => v.lote).map(([id]) => VACINAS_CRIANCA.find((x) => x.id === id)).filter(Boolean) as typeof VACINAS_CRIANCA;
+  if (emLote.length) {
+    const ate = Math.max(...emLote.map((v) => v.meses));
+    const rotAte = ate === 0 ? "as do nascimento" : ate < 12 ? `até ${ate} ${ate === 1 ? "mês" : "meses"}` : ate % 12 === 0 ? `até ${ate / 12} ${ate === 12 ? "ano" : "anos"}` : `até ${ate} meses`;
+    texto(`Calendário do SUS em dia ${rotAte}, segundo os responsáveis (${emLote.length} doses, sem as datas de aplicação).`, { bold: true, tam: 10 });
+    y += 1;
+  }
   const aplicadas = [
-    ...Object.entries(vacSus).map(([id, v]) => { const d = VACINAS_CRIANCA.find((x) => x.id === id); return d ? { data: v.data, nome: d.nome, dose: d.dose, obs: "" } : null; }).filter(Boolean) as { data: string; nome: string; dose: string; obs: string }[],
+    ...Object.entries(vacSus).filter(([, v]) => !v.lote).map(([id, v]) => { const d = VACINAS_CRIANCA.find((x) => x.id === id); return d ? { data: v.data, nome: d.nome, dose: d.dose, obs: "" } : null; }).filter(Boolean) as { data: string; nome: string; dose: string; obs: string }[],
     ...vacExtra.map((v) => ({ data: v.data, nome: v.nome, dose: "-", obs: v.obs ?? "" })),
   ].sort((a, b) => b.data.localeCompare(a.data));
   if (aplicadas.length) tabela(["Data", "Vacina", "Dose", "Observação"], aplicadas.slice(0, 14).map((v) => [dataLonga(v.data), v.nome, v.dose.replace(/^./, (c) => c.toUpperCase()), v.obs ? v.obs.replace(/^./, (c) => c.toUpperCase()) : "-"]), [24, 52, 28, 36]);
-  else vazio("Nenhuma vacina registrada no app.");
+  else if (!emLote.length) vazio("Nenhuma vacina registrada no app.");
   texto("Informação registrada pelos responsáveis. Confirmar na caderneta de vacinação.", { cor: CINZA, tam: 8.5 });
   y += 4;
 

@@ -63,6 +63,8 @@ export function montarDia(opts: {
   const dur = duracoes(n);
   const win = janelasDoDia(meses, n);
   const novinho = meses < 4;
+  // Nas primeiras semanas (menos de 2 meses) a noite começa mais tarde: no sono mais longo, entre 20h e 23h
+  const recem = meses < 2;
   const alvoBerco = hm(dormirPlanejado);
   const est = (ini: number, fim: number): EstadoBloco => (agora > fim ? "passou" : agora >= ini - 15 * MIN ? "agora" : "proximo");
 
@@ -112,11 +114,23 @@ export function montarDia(opts: {
   if (novinho) {
     for (let i = blocos.length - 1; i >= 1; i--) {
       const b = blocos[i];
-      if (b.tipo === "soneca" && !b.real && b.ini > d0 + 19.25 * 60 * MIN) blocos.splice(i, 1);
+      if (b.tipo === "soneca" && !b.real && b.ini > d0 + (recem ? 20.5 : 19.25) * 60 * MIN) blocos.splice(i, 1);
     }
     const ultB = blocos.at(-1)!;
     if (ultB.tipo === "soneca") t = ultB.real ? (ultB.emCurso ? Math.max(agora, ultB.fim!) : ultB.fim!) : ultB.estado === "passou" ? Math.max(t, Math.min(agora, ultB.fim!)) : ultB.fim!;
     else t = Math.max(base, t);
+    // O dia de um bebê pequeno não tem um buraco de horas até a noite: as sonecas continuam
+    // no mesmo ritmo até perto do começo da noite.
+    const inicioNoite = d0 + (recem ? 20 : 19) * 60 * MIN;
+    let k = blocos.filter((b) => b.tipo === "soneca").length;
+    while (t + win[n] * MIN < inicioNoite - 15 * MIN && k < 9) {
+      const ini = arred5(t + win[n] * MIN), fim = ini + 45 * MIN;
+      if (fim + win[n] * MIN > inicioNoite + 60 * MIN) break;
+      const estado = est(ini, fim);
+      blocos.push({ id: `s${k}`, tipo: "soneca", titulo: `Soneca ${k + 1}`, ini, fim, real: false, estado });
+      t = estado === "passou" ? Math.max(t, Math.min(agora, fim)) : fim;
+      k++;
+    }
   }
   // Hora de dormir: o plano manda, mas o dia real pode pedir ajuste
   const naturalBerco = t + win[n] * MIN;
@@ -125,19 +139,48 @@ export function montarDia(opts: {
   const ultima = (blocos.filter((b) => b.tipo === "soneca").at(-1) ?? blocos[0])!;
   if (novinho) {
     // antes dos 4 meses não forçamos horário: a noite segue a janela natural, entre 19h e 22h30
-    berco = arred5(Math.min(Math.max(naturalBerco, d0 + 19 * 60 * MIN), d0 + 22 * 60 * MIN));
+    berco = recem
+      ? arred5(Math.min(Math.max(naturalBerco, d0 + 20 * 60 * MIN), d0 + 23 * 60 * MIN))
+      : arred5(Math.min(Math.max(naturalBerco, d0 + 19 * 60 * MIN), d0 + 22 * 60 * MIN));
   } else if (naturalBerco > alvoBerco + 20 * MIN && !ultima.real) {
+    // As sonecas atrasaram. Encurta ou troca a última soneca planejada por uma curta, sem nunca
+    // sobrepor a soneca anterior: se não couber, ela sai e a anterior é que se ajusta.
     const limite = arred5(alvoBerco - win[n] * MIN);
-    if (ultima.ini < limite - 20 * MIN) {
-      ultima.fim = Math.min(ultima.fim!, limite);
-      nota = `Acorde da última soneca até ${hhmmL(limite)} para manter a hora de dormir.`;
-    } else {
-      ultima.ini = limite - 30 * MIN; ultima.fim = limite; ultima.titulo = "Soneca curta";
-      ultima.estado = est(ultima.ini, ultima.fim);
-      nota = `As sonecas atrasaram. Uma soneca curta de 30 minutos, até ${hhmmL(limite)}, segura até a hora de dormir.`;
+    const folgaMin = janelaPara(meses).de * 0.8 * MIN;
+    for (;;) {
+      const sonecas = blocos.filter((b) => b.tipo === "soneca");
+      const u = sonecas.at(-1);
+      if (!u) break;
+      if (u.real) {
+        const fimU = u.emCurso ? Math.max(agora, u.fim ?? u.ini) : u.fim ?? u.ini;
+        if (limite - 30 * MIN - fimU >= folgaMin * 0.85) {
+          const ini = limite - 30 * MIN;
+          blocos.push({ id: "ponte", tipo: "soneca", titulo: "Soneca curta", ini, fim: limite, real: false, estado: est(ini, limite) });
+          nota = `Uma soneca curta de 30 minutos, até ${hhmmL(limite)}, segura até a hora de dormir.`;
+        } else if (fimU + win[n] * MIN < alvoBerco - 30 * MIN) {
+          berco = arred5(Math.max(fimU + win[n] * MIN, alvoBerco - 90 * MIN));
+          nota = `Hoje vale dormir um pouco mais cedo, às ${hhmmL(berco)}. Cedo demais não existe quando o bebê está cansado.`;
+        } else nota = "A soneca foi tarde hoje. Mantenha a hora de dormir: um dia mais curto não atrapalha.";
+        break;
+      }
+      const anterior = sonecas.at(-2) ?? blocos[0];
+      const fimAnterior = anterior.real && anterior.emCurso ? Math.max(agora, anterior.fim ?? anterior.ini) : anterior.fim ?? anterior.ini;
+      if (u.ini < limite - 20 * MIN) {
+        u.fim = Math.min(u.fim!, limite); u.estado = est(u.ini, u.fim);
+        nota = `Acorde da última soneca até ${hhmmL(limite)} para manter a hora de dormir.`;
+        break;
+      }
+      const ini = limite - 30 * MIN;
+      if (ini - fimAnterior >= folgaMin) {
+        u.ini = ini; u.fim = limite; u.titulo = "Soneca curta"; u.estado = est(u.ini, u.fim);
+        nota = `As sonecas atrasaram. Uma soneca curta de 30 minutos, até ${hhmmL(limite)}, segura até a hora de dormir.`;
+        break;
+      }
+      blocos.splice(blocos.indexOf(u), 1);
+      if (anterior.tipo !== "soneca") break;
     }
   } else if (naturalBerco > alvoBerco + 20 * MIN && ultima.real) {
-    nota = "A última soneca terminou tarde. Mantenha a hora de dormir: um dia mais curto não atrapalha.";
+    nota = "A soneca foi tarde hoje. Mantenha a hora de dormir: um dia mais curto não atrapalha.";
   } else if (naturalBerco < alvoBerco - 30 * MIN && !ultima.real) {
     // Enquanto a hora de dormir ainda está tarde, o dia fica mais longo. As janelas acordado podem crescer
     // só até o máximo da idade; o que sobrar vira uma soneca curtinha no fim da tarde, para o bebê não chegar exausto na noite.
@@ -176,6 +219,14 @@ export function montarDia(opts: {
     else if ((b.fim ?? 0) > limiteSoneca) { b.fim = limiteSoneca; b.estado = est(b.ini, b.fim); }
   }
 
+  // Soneca real ainda em curso que avançaria sobre o ritual: a previsão termina no começo do ritual
+  for (const b of blocos) {
+    if (b.tipo === "soneca" && b.real && b.emCurso && (b.fim ?? 0) > ritual) {
+      b.fim = Math.max(b.ini + 15 * MIN, ritual);
+      nota = `Se ainda estiver dormindo, acorde com calma até ${hhmmL(ritual)} para o ritual da noite.`;
+    }
+  }
+
   const ult = ev.at(-1);
   const noite = !!ult && ult.e === "dorme" && ult.t >= Math.min(ritual - 60 * MIN, d0 + 19 * 60 * MIN);
   blocos.push({ id: "ritual", tipo: "ritual", titulo: "Ritual da noite", ini: ritual, fim: berco, real: false, estado: noite ? "feito" : agora >= ritual - 10 * MIN && agora < berco + 30 * MIN ? "agora" : agora > berco + 30 * MIN ? "passou" : "proximo" });
@@ -202,7 +253,7 @@ export function montarDia(opts: {
   } else if (noite && h >= 17) {
     situacao = { tipo: "noite", desde: ult!.t };
   }
-  return { blocos, berco, nota, n, win, dur, situacao, antesDoInicio, novinho, janelaMax: win[n] };
+  return { blocos, berco, nota, n, win, dur, situacao, antesDoInicio, novinho, recem, janelaMax: win[n] };
 }
 
 function hhmmL(t: number) { const d = new Date(t); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }

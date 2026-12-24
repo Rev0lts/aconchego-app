@@ -28,9 +28,13 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setErro("");
+    // Corrige o que o teclado costuma fazer: acento, espaço e letra maiúscula
+    const limpo = email.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase();
+    if (limpo !== email) setEmail(limpo);
+    if (!/^[^@]+@[^@]+\.[a-z]{2,}$/.test(limpo)) { setErro("Confira o e-mail: ele precisa ter @ e terminar com algo como .com ou .com.br."); return; }
     setCarregando(true);
     try {
-      const r = await entrar(email);
+      const r = await entrar(limpo);
       if (r.token) {
         localStorage.setItem("ac_mae", JSON.stringify(r.nome || ""));
         aoEntrar(r.token);
@@ -64,7 +68,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
             <label className="flex items-center gap-3 rounded-2xl border-2 border-linha bg-surface-2 px-4 focus-within:border-rosa-300">
               <Mail className="text-ink-mute" size={20} strokeWidth={2} />
               <input
-                type="email" required inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                type="text" required inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)}
                 placeholder="seuemail@exemplo.com" className="w-full bg-transparent py-3.5 text-[17px] outline-none placeholder:text-ink-mute"
               />
             </label>

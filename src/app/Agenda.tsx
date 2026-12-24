@@ -14,6 +14,8 @@ import { BotaoResumo } from "./Saude";
 
 const ABAS = ["Calendário", "Anotações", "Dúvidas"] as const;
 
+const isoLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export default function Agenda({ ctx }: { ctx: Ctx }) {
   const [aba, setAba] = useState<(typeof ABAS)[number]>("Calendário");
   const gest = !!ctx.bebe?.gestante;
@@ -56,8 +58,15 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
     return Array.from({ length: 42 }, (_, k) => { const d = new Date(ini); d.setDate(ini.getDate() + k); return d; });
   }, [mes]);
   const doDia = eventos.filter((e) => ocorreEm(e, dia));
-  const proximaHora = () => { const d = new Date(); return dia === hojeISO() && d.getHours() < 23 ? `${String(d.getHours() + 1).padStart(2, "0")}:00` : "09:00"; };
-  const novo = (): Evento => ({ id: uid(), tipo: "consulta", titulo: "", data: dia, hora: proximaHora(), lembrete: 60, repetir: "nao" });
+  // Hoje, a próxima hora cheia. Depois das 20h (ou antes das 7h) ninguém marca consulta: sugere amanhã às 09:00.
+  const sugestao = () => {
+    const d = new Date(), h = d.getHours();
+    if (dia !== hojeISO()) return { data: dia, hora: "09:00" };
+    if (h >= 20) { const am = new Date(d); am.setDate(am.getDate() + 1); return { data: isoLocal(am), hora: "09:00" }; }
+    if (h < 7) return { data: dia, hora: "09:00" };
+    return { data: dia, hora: `${String(h + 1).padStart(2, "0")}:00` };
+  };
+  const novo = (): Evento => ({ id: uid(), tipo: "consulta", titulo: "", ...sugestao(), lembrete: 60, repetir: "nao" });
   useEffect(() => { if (abrirNovo) { setForm(novo()); history.replaceState(null, "", "/app/agenda"); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

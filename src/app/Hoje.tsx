@@ -109,6 +109,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const maxSoneca = (meses < 4 ? 150 : meses < 9 ? 150 : 180) * 6e4;
   const horaDormiu = ult ? new Date(ult.t).getHours() : 0;
   const sonoLongo = dorme && ult && conferido !== ult.t && agora - ult.t > maxSoneca && horaDormiu >= 6 && horaDormiu < 18 && h >= 6 && h < 22;
+  // Noite sem o "acordou" da manhã: já é dia e o último registro ainda é o sono da noite
+  const noiteEsquecida = !sonoLongo && dorme && ult && conferido !== ult.t && (horaDormiu >= 18 || horaDormiu < 6) && h >= 9 && h < 22 && agora - ult.t > 10 * 36e5;
   // Vacina tomada nas últimas 48 horas
   const vacRecente = (() => {
     const lim = hoje; const d2 = new Date(agora - 2 * 864e5); const ini2 = isoDe(d2);
@@ -149,13 +151,18 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         </button>
       </header>
 
-      {sonoLongo && ult && (
+      {(sonoLongo || noiteEsquecida) && ult && (
         <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia ring-2 ring-rosa-300">
-          <p className="font-extrabold">{bebe.nome} ainda está dormindo?</p>
-          <p className="text-[14px] text-ink-soft">Faz {dur((agora - ult.t) / 6e4)} que {bebe.nome} dormiu, às {hhmm(ult.t)}. Se acordou e o registro ficou para trás, é só corrigir.</p>
+          {noiteEsquecida ? (<>
+            <p className="font-extrabold">{bebe.nome} acordou de manhã?</p>
+            <p className="text-[14px] text-ink-soft">O último registro é da noite: dormiu {new Date(ult.t).getDate() === new Date(agora).getDate() ? "" : "ontem "}às {hhmm(ult.t)}. Se acordou e ficou sem marcar, diga a hora e o dia de hoje se arruma.</p>
+          </>) : (<>
+            <p className="font-extrabold">{bebe.nome} ainda está dormindo?</p>
+            <p className="text-[14px] text-ink-soft">Faz {dur((agora - ult.t) / 6e4)} que {bebe.nome} dormiu, às {hhmm(ult.t)}. Se acordou e o registro ficou para trás, é só corrigir.</p>
+          </>)}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button onClick={() => setConferido(ult.t)} className="rounded-full bg-surface-2 py-3 text-[14px] font-extrabold">Sim, ainda dorme</button>
-            <BotaoHora rotulo="Acordou às…" titulo={`${bebe.nome} acordou às`} className="rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3 text-[14px] font-extrabold text-white noite:text-[#17142b]"
+            <BotaoHora rotulo="Acordou às…" titulo={`${bebe.nome} acordou às`} inicial={noiteEsquecida ? horarios?.acordar ?? "07:00" : ""} className="rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3 text-[14px] font-extrabold text-white noite:text-[#17142b]"
               onChange={(v) => {
                 const [hh, mm] = v.split(":").map(Number); const d = new Date(agora); d.setHours(hh, mm, 0, 0);
                 const t = Math.min(Math.max(d.getTime(), ult.t + 6e4), agora);
@@ -268,7 +275,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           <p className="text-[13px] font-extrabold opacity-70">Esta noite</p>
           <p className="mt-0.5 font-serif text-[1.45rem] leading-tight">Se {bebe.nome} acordar, toque aqui primeiro</p>
           <div className="mt-4 grid grid-cols-3 gap-2">
-            {[{ e: "🌙", t: "Acordou", f: abrirMadrugada }, { e: "🎶", t: "Sons", f: abrirSons }, { e: "💡", t: "Luz", f: abrirLuz }].map(({ e, t, f }) => (
+            {[{ e: "🌙", t: "Acordou", f: () => abrirMadrugada({ registrar: true }) }, { e: "🎶", t: "Sons", f: abrirSons }, { e: "💡", t: "Luz", f: abrirLuz }].map(({ e, t, f }) => (
               <button key={t} onClick={() => f()} className="flex flex-col items-center gap-1 rounded-2xl bg-white/10 py-3 text-[14px] font-extrabold"><Emoji e={e} className="!h-7 !w-7" />{t}</button>
             ))}
           </div>
@@ -290,7 +297,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           : <Linha e={TIPOS_EVENTO[proximo.e.tipo].emoji} tom="bg-azul-t" t={proximo.e.titulo} s={`${quando(proximo.k, proximo.dia)} às ${proximo.e.hora}`} to="/app/agenda" />)}
         {!proximo && <Linha e="🗓️" tom="bg-azul-t" t="Agenda" s="marque a próxima consulta ou vacina" to="/app/agenda" />}
         {vacRecente && <Linha e="💉" tom="bg-salvia-t" t={`Tomou vacina${vacRecente.length > 1 ? "s" : ""} há pouco`} s="o que é normal nas próximas 48 horas" onClick={abrirPosVacina} />}
-        {vacProx.length > 0 && <Linha e="💉" tom="bg-salvia-t" t={`Vacinas dos ${vacProx[0].v.meses} meses`} s={`a partir de ${vacProx[0].d.toLocaleDateString("pt-BR")}`} to="/app/saude" />}
+        {vacProx.length > 0 && !eventos.some((x) => x.tipo === "vacina" && x.data >= hoje) && <Linha e="💉" tom="bg-salvia-t" t={`Vacinas dos ${vacProx[0].v.meses} meses`} s={`a partir de ${vacProx[0].d.toLocaleDateString("pt-BR")}`} to="/app/saude" />}
         <Linha e={nMes ? "🎂" : "📸"} tom="bg-lilas-t" t={nMes ? (nMes.dif === 0 ? `Hoje ${bebe.nome} faz ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!` : nMes.dif > 0 ? `Mesversário em ${nMes.dif} dia${nMes.dif > 1 ? "s" : ""}` : `${bebe.nome} fez ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!`) : "Memórias"} s={nMes ? "tire a foto e monte o card" : marcoAgora ? `Já ${marcoAgora.frase}? Guarde o momento` : "marcos e mesversários"} to="/app/memorias" />
       </section>
 

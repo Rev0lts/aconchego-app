@@ -7,12 +7,14 @@ import { Bloqueado, Cabecalho } from "./comum";
 import { useLocal } from "../lib/store";
 import { idadeMeses } from "../lib/sono";
 import { Cartao, cx } from "../ui";
+import { Emoji } from "../lib/emoji";
 
 export default function Fases({ ctx }: { ctx: Ctx }) {
   const bebe = ctx.bebe!;
   const meses = idadeMeses(bebe.nasc);
-  const atual = meses === null ? null : Math.min(12, Math.max(1, Math.floor(meses) + 1));
-  const [mes, setMes] = useState(atual ?? 1);
+  const passou12 = meses !== null && meses >= 12;
+  const atual = meses === null || passou12 ? null : Math.min(12, Math.max(1, Math.floor(meses) + 1));
+  const [mes, setMes] = useState(atual ?? (passou12 ? 12 : 1));
   const [vistos, setVistos] = useLocal<Record<string, boolean>>("ac_marcos", {});
   const trilho = useRef<HTMLDivElement>(null);
   useEffect(() => { trilho.current?.querySelector("[data-on='1']")?.scrollIntoView({ inline: "center", block: "nearest" }); }, [mes]);
@@ -39,6 +41,30 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <Cabecalho etiqueta="Guia das Fases" titulo={`${bebe.nome}, mês a mês`} />
+      {passou12 && (
+        <div className="mb-3 space-y-3 px-4">
+          <div className="rounded-[28px] bg-gradient-to-br from-salvia-t via-azul-t to-lilas-t p-5 text-ink">
+            <p className="text-[12px] font-extrabold text-ink-soft">{comEmoji(bebe.nome)} já passou do 1º aniversário <Emoji e="🎈" /></p>
+            <h2 className="mt-1 text-[1.4rem] font-semibold leading-tight">Depois do primeiro ano</h2>
+            <p className="mt-2 text-[15px] leading-relaxed">Este guia cobre de 0 a 12 meses, e os cartões abaixo continuam ótimos para relembrar. Daqui para frente, o que costuma acontecer até os 2 anos:</p>
+          </div>
+          {[
+            { t: "Sono", v: "De 11 a 14 horas por dia. Entre 12 e 18 meses, as duas sonecas costumam virar uma só, depois do almoço. Ritual e horário fixos continuam fazendo diferença.", Ic: Moon, bg: "bg-azul-t", cor: "text-azul-400" },
+            { t: "Alimentação", v: "Come a comida da família, em pedaços, e quer comer sozinho. É normal o apetite variar de um dia para o outro.", Ic: Utensils, bg: "bg-manteiga-t", cor: "text-manteiga-400" },
+            { t: "Comportamento", v: "Anda, sobe em tudo, imita os adultos e fala as primeiras palavras. As birras aparecem: são o jeito dele de lidar com o que ainda não sabe dizer.", Ic: Smile, bg: "bg-rosa-t", cor: "text-rosa-400" },
+          ].map(({ t, v, Ic, bg, cor }) => (
+            <div key={t} className={cx("flex gap-3 rounded-[24px] p-4", bg)}>
+              <div className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-surface", cor)}><Ic size={20} /></div>
+              <div><p className="text-xs font-extrabold uppercase tracking-[.06em] text-ink-soft">{t}</p><p className="mt-0.5">{v}</p></div>
+            </div>
+          ))}
+          <Cartao tom="manteiga" className="flex gap-3">
+            <HeartPulse className="shrink-0 text-rosa-400" />
+            <p className="text-sm"><b>Quando falar com o pediatra:</b> se aos 18 meses ainda não anda, não fala nenhuma palavra ou não aponta para mostrar algo, ou se perder habilidades que já tinha.</p>
+          </Cartao>
+          <p className="pt-2 text-[13px] font-extrabold text-ink-soft">Relembrar o primeiro ano, mês a mês</p>
+        </div>
+      )}
       <div ref={trilho} className="sem-barra flex gap-2 overflow-x-auto px-4 pb-4">
         {fases.map((x) => (
           <motion.button key={x.mes} data-on={x.mes === mes ? "1" : "0"} whileTap={{ scale: 0.93 }} onClick={() => setMes(x.mes)}

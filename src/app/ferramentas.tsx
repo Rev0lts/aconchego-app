@@ -7,6 +7,7 @@ import type { Ctx } from "./AppMae";
 import { useDiario } from "./comum";
 import { dur, hojeISO, hhmm, ls, useLocal } from "../lib/store";
 import { idadeMeses, janelaPara, sonoEntre } from "../lib/sono";
+import { montarDia } from "../lib/rotina";
 import {
   DESP, LAT, PASSOS_RITUAL, PRINCIPAL, QUARTO, RITUAL_PADRAO, SINAIS, abrirMadrugada, checkinsOrdenados, horaDeDormirHoje, hm, min,
   type Assoc, type Diag, type Horarios,
@@ -358,6 +359,7 @@ export function Escada({ ctx, concluir, feita }: P) {
       </div>
     );
 
+  const novinho = (idadeMeses(ctx.bebe?.nasc) ?? 6) < 4;
   const d = degraus[Math.min(degrau, total - 1)];
   const prox = degraus[degrau + 1];
   const boas = Math.min(2, noitesBoasSeguidas(desde));
@@ -366,6 +368,12 @@ export function Escada({ ctx, concluir, feita }: P) {
   return (
     <div className="space-y-4">
       <Confete ativo={festa} />
+      {novinho && (
+        <div className="rounded-3xl bg-manteiga-t p-4 text-sm">
+          <p className="font-bold">Sem pressa antes dos 4 meses</p>
+          <p className="mt-1 text-ink-soft">Até lá, ajudar {comEmoji(nome)} a dormir no colo ou mamando é o que ele precisa. Use a escada só como ideia de hábito, sem tirar ajuda. Os degraus de verdade começam por volta dos 4 meses.</p>
+        </div>
+      )}
       {/* Progresso na escada */}
       <div>
         <div className="flex items-end justify-between">
@@ -458,11 +466,17 @@ export function Escada({ ctx, concluir, feita }: P) {
 }
 
 /* ================= Dia 7: Modo madrugada ================= */
-export function Madrugada({ concluir, feita }: P) {
+export function Madrugada({ ctx, concluir, feita }: P) {
   const [cfg, setCfg] = useLocal<{ espera: number }>("ac_madru", { espera: 3 });
+  const novinho = (idadeMeses(ctx.bebe?.nasc) ?? 6) < 4;
   return (
     <div className="space-y-4">
-      <div>
+      {novinho ? (
+        <div className="rounded-3xl bg-manteiga-t p-5">
+          <p className="font-bold">Antes dos 4 meses, atenda sempre, sem esperar.</p>
+          <p className="mt-1 text-sm text-ink-soft">Acordar de madrugada é esperado nessa idade: quase sempre é fome, fralda ou vontade de colo. A pausa de alguns minutos antes de entrar só passa a valer depois dos 4 meses, e o app libera essa opção sozinho.</p>
+        </div>
+      ) : <div>
         <p className="mb-2 font-bold">Quanto tempo ouvir antes de entrar?</p>
         <div className="grid grid-cols-3 gap-2">
           {[2, 3, 5].map((m) => (
@@ -470,7 +484,7 @@ export function Madrugada({ concluir, feita }: P) {
           ))}
         </div>
         <p className="mt-2 text-xs text-ink-mute">Choro forte, você entra na hora. A pausa é para resmungos.</p>
-      </div>
+      </div>}
       <button onClick={() => { abrirMadrugada(); if (!feita) concluir(); }}
         className="flex w-full items-center justify-between rounded-3xl bg-gradient-to-br from-[#2d2660] to-[#3b3480] p-5 text-left text-[#f2efff]">
         <div><p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Testar agora</p><p className="font-serif text-2xl font-semibold">Abrir o modo madrugada</p></div>
@@ -525,20 +539,13 @@ export function Sonecas({ ctx, concluir, feita }: P) {
   const ultAcorda = (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const a = d0.getTime() + 4 * 36e5, b = d0.getTime() + 11 * 36e5; return [...ev].reverse().find((x) => x.e === "acorda" && x.t >= a && x.t <= b); })();
   const horarios = ls.get<Horarios | null>("ac_horarios", null);
   const [acordou, setAcordou] = useState(ultAcorda ? hhmm(ultAcorda.t) : horarios?.acordar ?? "07:00");
-  const n = parseInt(j.son, 10) || 2;
-  const dur0 = meses < 6 ? 60 : 75;
-  const plano = useMemo(() => {
-    let t = min(acordou);
-    const out: { tipo: string; ini: number; fim?: number }[] = [];
-    for (let k = 0; k < n; k++) {
-      const ini = t + (j.de + j.a) / 2;
-      const d = k === n - 1 && n > 2 ? 40 : dur0;
-      out.push({ tipo: `Soneca ${k + 1}`, ini, fim: ini + d });
-      t = ini + d;
-    }
-    out.push({ tipo: "Hora de dormir", ini: t + j.a });
-    return out;
-  }, [acordou, n, j.de, j.a, dur0]);
+  // Mesmo cálculo da rotina do plano: o planejador nunca contradiz a tela de Sono
+  const dormir = horaDeDormirHoje(horarios)?.hora ?? (meses < 4 ? "20:00" : meses < 12 ? "20:00" : "20:30");
+  const dia = useMemo(() => {
+    const amanha = new Date(); amanha.setHours(0, 0, 0, 0); amanha.setDate(amanha.getDate() + 1);
+    return montarDia({ agora: amanha.getTime() + 60000, meses, ev: [], acordarPlanejado: acordou, dormirPlanejado: dormir, ritualMin: 25 });
+  }, [acordou, dormir, meses]);
+  const blocos = dia.blocos.filter((b) => b.tipo === "soneca" || b.tipo === "berco");
   return (
     <div className="space-y-4">
       <div className="block text-sm font-bold">Acordou às
@@ -547,17 +554,21 @@ export function Sonecas({ ctx, concluir, feita }: P) {
       <div className="relative space-y-2 pl-6">
         <div className="absolute bottom-3 left-[11px] top-3 w-0.5 bg-linha" />
         <div className="relative flex items-center gap-3"><span className="absolute -left-6 h-3 w-3 rounded-full bg-manteiga-400" /><b className="w-14 tabular-nums">{comEmoji(acordou)}</b><span className="text-sm">Acordou <Emoji e="☀️" /></span></div>
-        {plano.map((p) => (
-          <div key={p.tipo} className="relative flex items-center gap-3">
-            <span className={cx("absolute -left-6 h-3 w-3 rounded-full", p.fim ? "bg-azul-400" : "bg-lilas-400")} />
-            <b className="w-14 tabular-nums">{comEmoji(hm(p.ini))}</b>
-            <span className={cx("flex-1 rounded-2xl p-3 text-sm font-bold", p.fim ? "bg-azul-t" : "bg-lilas-t")}>
-              {comEmoji(p.fim ? `${p.tipo} · até ${hm(p.fim)}` : `${p.tipo} 🌙`)}
+        {blocos.map((p) => (
+          <div key={p.id} className="relative flex items-center gap-3">
+            <span className={cx("absolute -left-6 h-3 w-3 rounded-full", p.tipo === "soneca" ? "bg-azul-400" : "bg-lilas-400")} />
+            <b className="w-14 tabular-nums">{comEmoji(hhmm(p.ini))}</b>
+            <span className={cx("flex-1 rounded-2xl p-3 text-sm font-bold", p.tipo === "soneca" ? "bg-azul-t" : "bg-lilas-t")}>
+              {comEmoji(p.tipo === "soneca" ? `${p.titulo} · até ${hhmm(p.fim!)}` : dia.novinho ? "Começo da noite 🌙" : horarios ? "Hora de dormir do seu plano 🌙" : "Hora de dormir 🌙")}
             </span>
           </div>
         ))}
       </div>
-      <p className="text-xs text-ink-mute">Um guia para a idade dele ({comEmoji(j.rot)}). Os sinais de sono continuam valendo mais que o relógio.</p>
+      <p className="text-xs text-ink-mute">
+        {dia.novinho
+          ? `Antes dos 4 meses, isto é só uma referência: o tempo acordado é de no máximo ${dur(j.a)}, e os sinais de sono valem mais que o relógio.`
+          : `Um guia para a idade (${j.rot}), com a mesma hora de dormir da rotina do plano. Os sinais de sono continuam valendo mais que o relógio.`}
+      </p>
       {!feita && <Botao className="w-full" onClick={concluir}>Usar este planejamento</Botao>}
     </div>
   );

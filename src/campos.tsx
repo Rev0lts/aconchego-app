@@ -21,6 +21,10 @@ export function dataExtensa(v: string) {
 const gatilho = "flex w-full min-w-0 items-center gap-3 rounded-2xl border-2 border-linha bg-surface px-4 py-3.5 text-left text-base text-ink outline-none transition-colors focus-visible:border-rosa-300";
 
 /* ---------------- Data ---------------- */
+const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** "14 nov 2026": cabe inteira em telas pequenas */
+const dataMedia = (v: string) => { const [a, m, d] = v.split("-").map(Number); return `${d} ${MESES_CURTOS[m - 1]} ${a}`; };
+
 export function CampoData({ value, onChange, min, max, placeholder = "Escolher data", titulo = "Escolha a data", className, grande, curto }: {
   value: string; onChange: (v: string) => void; min?: string; max?: string; placeholder?: string; titulo?: string; className?: string; grande?: boolean; curto?: boolean;
 }) {
@@ -29,7 +33,7 @@ export function CampoData({ value, onChange, min, max, placeholder = "Escolher d
     <>
       <button type="button" onClick={() => setAberto(true)} className={cx(gatilho, grande && "py-4 text-[19px] font-bold shadow-macia", className)}>
         <span className={cx("grid shrink-0 place-items-center rounded-xl bg-lilas-t text-rosa-600", curto ? "h-8 w-8" : "h-9 w-9")}><Calendar size={curto ? 16 : 18} /></span>
-        <span className={cx("flex-1 truncate", !value && "text-ink-mute", curto && "font-bold tabular-nums")}>{value ? (curto ? value.split("-").reverse().join("/") : dataExtensa(value)) : placeholder}</span>
+        <span className={cx("flex-1 truncate", !value && "text-ink-mute", curto && "font-bold tabular-nums")}>{value ? (curto ? value.split("-").reverse().join("/") : <><span className="max-[399px]:hidden">{dataExtensa(value)}</span><span className="min-[400px]:hidden">{dataMedia(value)}</span></>) : placeholder}</span>
         {!curto && <ChevronDown size={18} className="text-ink-mute" />}
       </button>
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo={titulo}>
@@ -191,13 +195,13 @@ function Relogio({ value, pronto }: { value: string; pronto: (v: string) => void
 }
 
 /** Botão livre que abre a roda de horário (para ações como "Acordou às…"). */
-export function BotaoHora({ rotulo, titulo, onChange, className }: { rotulo: ReactNode; titulo: string; onChange: (v: string) => void; className?: string }) {
+export function BotaoHora({ rotulo, titulo, onChange, className, inicial = "" }: { rotulo: ReactNode; titulo: string; onChange: (v: string) => void; className?: string; inicial?: string }) {
   const [aberto, setAberto] = useState(false);
   return (
     <>
       <button type="button" onClick={() => setAberto(true)} className={className}>{rotulo}</button>
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo={titulo}>
-        <Relogio value="" pronto={(v) => { onChange(v); setAberto(false); }} />
+        <Relogio value={inicial} pronto={(v) => { onChange(v); setAberto(false); }} />
       </Folha>
     </>
   );

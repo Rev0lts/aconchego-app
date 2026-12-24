@@ -46,7 +46,9 @@ export function prontaParaSubir() {
 export const hojeTemCheckin = () => !!checkins()[hojeISO()];
 
 /** Abre o modo madrugada de qualquer tela. */
-export const abrirMadrugada = () => window.dispatchEvent(new CustomEvent("ac-madrugada"));
+/** Abre o modo madrugada. Com registrar, a mãe disse que o bebê acordou: o despertar entra no diário na hora. */
+export const abrirMadrugada = (opts?: { registrar?: boolean } | unknown) =>
+  window.dispatchEvent(new CustomEvent("ac-madrugada", { detail: { registrar: !!(opts && typeof opts === "object" && (opts as { registrar?: boolean }).registrar === true) } }));
 
 /* ---------- Biblioteca do ritual ---------- */
 export const PASSOS_RITUAL: Record<string, { nome: string; min: number; emoji: string; dica: string }> = {

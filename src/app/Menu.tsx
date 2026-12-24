@@ -11,6 +11,7 @@ import {
 import { abrirRegistro } from "./Registrar";
 import { abrirInstalar } from "./Passos";
 import { abrirMadrugada } from "./metodo";
+import { idadeMeses } from "../lib/sono";
 import { abrirLuz, abrirSons } from "../lib/sons";
 import { compartilharResumo } from "../lib/resumo";
 import { ls } from "../lib/store";
@@ -114,7 +115,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
       { rot: "Sons para dormir", Ic: Music, acao: abrirSons },
       { rot: "Luz noturna", Ic: Lamp, acao: abrirLuz },
       { rot: "Modo madrugada", Ic: MoonStar, acao: abrirMadrugada },
-      { rot: "Choro e cólica", Ic: MoonStar, acao: abrirColica },
+      ...((idadeMeses(ls.get<{ nasc?: string } | null>("ac_bebe", null)?.nasc) ?? 0) < 6 ? [{ rot: "Choro e cólica", Ic: MoonStar, acao: abrirColica }] : []),
     ] },
   ];
   grupos.push({ titulo: "Conta", itens: [
