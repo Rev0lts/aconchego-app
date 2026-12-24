@@ -148,3 +148,9 @@ h1, h2, h3 { font-family: var(--font-serif); font-variation-settings: "SOFT" 100
 .sem-barra { scrollbar-width: none; } .sem-barra::-webkit-scrollbar { display: none; }
 input[type="date"], input[type="time"] { min-height: 52px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* barra de ajuste (brilho da luz noturna) no estilo do app */
+.faixa { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; outline: none;
+  background: linear-gradient(to right, #fff var(--p, 50%), rgba(255,255,255,.22) var(--p, 50%)); }
+.faixa::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; }
+.faixa::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; }

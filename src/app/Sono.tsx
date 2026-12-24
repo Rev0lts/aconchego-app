@@ -267,7 +267,7 @@ function Programa({ ctx }: { ctx: Ctx }) {
                 </section>
               )}
 
-              {h >= 5 && h < 12 && <CheckinManha nome={nome} />}
+              {h >= 5 && h < 12 && horarios.inicio !== hojeISO() && <CheckinManha nome={nome} />}
 
               {proxAula && (
                 <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-manteiga-t to-rosa-t p-5">

@@ -62,8 +62,8 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
         <Cartao className="space-y-2">
           <button onClick={abrirInstalar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold"><Smartphone size={20} /> Colocar na tela inicial</button>
           <button onClick={tema.alternar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold">
-            {tema.noite ? <Sun size={20} /> : <Moon size={20} />} {comEmoji(tema.noite ? "Usar modo dia" : "Usar modo noite")}
-            <span className="ml-auto text-xs font-semibold text-ink-mute">o app escurece automaticamente das 20h às 6h</span>
+            {tema.noite ? <Sun size={20} className="shrink-0" /> : <Moon size={20} className="shrink-0" />}
+            <span><span className="block">{tema.noite ? "Usar modo dia" : "Usar modo noite"}</span><span className="block text-xs font-semibold text-ink-mute">O app escurece sozinho das 20h às 6h</span></span>
           </button>
           <button onClick={() => { ["ac_token", "ac_cache"].forEach((k) => ls.del(k)); location.href = "/app"; }} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold text-rosa-600">
             <LogOut size={20} /> Sair

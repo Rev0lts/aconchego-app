@@ -130,7 +130,7 @@ export function LuzNoturna() {
                 <div className="flex items-center justify-between"><p className="font-bold">Luz noturna</p><button aria-label="Fechar luz" onClick={() => setAberta(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/15"><X size={18} /></button></div>
                 <div className="mt-3 grid grid-cols-3 gap-2">{CORES.map((x) => <button key={x.id} onClick={() => setCfg({ ...cfg, cor: x.id })} className={cx("flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold", cfg.cor === x.id ? "border-white" : "border-white/20")}><span className="h-4 w-4 shrink-0 rounded-full" style={{ background: x.c }} />{comEmoji(x.nome)}</button>)}</div>
                 <label className="mt-4 block text-sm font-bold">Brilho</label>
-                <input type="range" min={0.08} max={1} step={0.02} value={cfg.brilho} onChange={(e) => setCfg({ ...cfg, brilho: +e.target.value })} className="mt-2 w-full accent-white" />
+                <input type="range" min={0.08} max={1} step={0.02} value={cfg.brilho} onChange={(e) => setCfg({ ...cfg, brilho: +e.target.value })} className="faixa mt-3 w-full" style={{ ["--p" as string]: `${((cfg.brilho - 0.08) / 0.92) * 100}%` }} />
                 <div className="mt-3 flex items-center justify-between text-xs opacity-80"><span>A tela fica acesa enquanto a luz estiver aberta.</span><button onClick={abrirSons} className="font-bold underline">Sons</button></div>
               </motion.div>
             )}

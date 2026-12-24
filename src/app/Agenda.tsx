@@ -56,7 +56,8 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
     return Array.from({ length: 42 }, (_, k) => { const d = new Date(ini); d.setDate(ini.getDate() + k); return d; });
   }, [mes]);
   const doDia = eventos.filter((e) => ocorreEm(e, dia));
-  const novo = (): Evento => ({ id: uid(), tipo: "consulta", titulo: "", data: dia, hora: "09:00", lembrete: 60, repetir: "nao" });
+  const proximaHora = () => { const d = new Date(); return dia === hojeISO() && d.getHours() < 23 ? `${String(d.getHours() + 1).padStart(2, "0")}:00` : "09:00"; };
+  const novo = (): Evento => ({ id: uid(), tipo: "consulta", titulo: "", data: dia, hora: proximaHora(), lembrete: 60, repetir: "nao" });
   useEffect(() => { if (abrirNovo) { setForm(novo()); history.replaceState(null, "", "/app/agenda"); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

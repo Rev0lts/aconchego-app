@@ -12,10 +12,10 @@ export function CeuIlustrado({ className = "" }: { className?: string }) {
         <Lua className="h-20 w-20" />
       </motion.div>
       {[["left-6 top-6", 0], ["left-28 top-0", 0.8], ["right-2 top-24", 1.6], ["left-2 top-28", 2.2]].map(([p, d], i) => (
-        <Estrela key={i} className={`absolute h-4 w-4 animate-brilha ${p}`} cor={["#e8909f", "#7fb0d1", "#8dbd9b", "#a797dc"][i]} style={{ animationDelay: `${d}s` }} />
+        <Estrela key={i} className={`absolute h-4 w-4 animate-brilha ${p}`} cor={["#ffab8f", "#63b3f5", "#5fc79e", "#9b8cff"][i]} style={{ animationDelay: `${d}s` }} />
       ))}
-      <Nuvem className="absolute bottom-2 left-4 w-56 animate-flutua drop-shadow-[0_12px_20px_rgba(232,144,159,.25)]" cor="#fbe1e5" />
-      <Nuvem className="absolute bottom-10 right-0 w-24 animate-flutua [animation-delay:1.5s]" cor="#e3f0f8" />
+      <Nuvem className="absolute bottom-2 left-4 w-56 animate-flutua drop-shadow-[0_12px_20px_rgba(108,92,231,.25)]" cor="#ffffff" />
+      <Nuvem className="absolute bottom-10 right-0 w-24 animate-flutua [animation-delay:1.5s]" cor="#dcebff" />
     </div>
   );
 }

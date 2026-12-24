@@ -92,6 +92,15 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const marcoAgora = MARCOS.find((m) => !mem[m.id] && (m.ate ?? 99) > meses && (m.ate ?? 99) - meses < 4);
   const quando = (k: number, iso: string) => (k === 0 ? "hoje" : k === 1 ? "amanhã" : dataBonita(iso).split(",")[0].toLowerCase());
 
+  // Sem nenhum sono registrado: usa o despertar estimado do plano ou o último registro, em vez de um "Olá!" parado
+  const ha = (ms: number) => (ms < 6e4 ? "agora mesmo" : `há ${dur(ms / 6e4)}`);
+  const acordarEst = dia && dia.blocos[0]?.tipo === "acordar" && dia.blocos[0].estimado && agora >= dia.blocos[0].ini ? dia.blocos[0].ini : null;
+  const ultReg = [...regs].sort((x, y) => y.t - x.t)[0];
+  const heroSemSono = acordarEst
+    ? { rot: "Acordado há", v: dur((agora - acordarEst) / 6e4), chip: `desde ~${hhmm(acordarEst)}` }
+    : ultReg ? { rot: `${ultReg.tipo === "mamada" ? "Última mamada" : "Último registro"}${agora - ultReg.t < 6e4 ? "" : " há"}`, v: agora - ultReg.t < 6e4 ? "agora" : dur((agora - ultReg.t) / 6e4), chip: agora - ultReg.t < 6e4 ? "" : `às ${hhmm(ultReg.t)}` }
+    : null;
+
   type Item = { t: number; e: string; titulo: string; sub?: string };
   const itens: Item[] = [];
   for (const [i, f, aberto] of ses) { if (f < a) continue; itens.push({ t: i, e: "😴", titulo: aberto ? "Dormindo agora" : "Soninho", sub: aberto ? `há ${dur((agora - i) / 6e4)}` : `até ${hhmm(f)}, ${dur((f - i) / 6e4)}` }); }
@@ -136,11 +145,12 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         className="relative mt-5 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#b4a8ff] via-[#9fb2ff] to-[#8fd0ff] p-6 text-white shadow-[0_20px_40px_-20px_rgba(111,95,224,.7)] noite:from-[#3b3480] noite:via-[#3a3f8f] noite:to-[#24497e]">
         <Nuvem className="pointer-events-none absolute -bottom-6 -right-6 w-44 opacity-25" />
         <Lua className="pointer-events-none absolute right-5 top-5 h-12 w-12 opacity-90" cor="#fff3c4" />
-        <p className="relative text-[14px] font-extrabold opacity-90">{!ult ? "Vamos começar?" : dorme ? "Dormindo há" : dia?.situacao.tipo === "madrugada" || (!dia && h < 5) ? "Acordou de madrugada há" : "Acordado há"}</p>
-        <p className="relative font-serif text-[3rem] leading-none">{ult ? dur((agora - ult.t) / 6e4) : "Olá!"}</p>
+        <p className="relative text-[14px] font-extrabold opacity-90">{ult ? (dorme ? "Dormindo há" : dia?.situacao.tipo === "madrugada" || (!dia && h < 5) ? "Acordou de madrugada há" : "Acordado há") : heroSemSono ? heroSemSono.rot : "Vamos começar?"}</p>
+        <p className="relative font-serif text-[3rem] leading-none">{ult ? dur((agora - ult.t) / 6e4) : heroSemSono ? heroSemSono.v : "Olá!"}</p>
         <div className="relative mt-3 flex flex-wrap gap-2 text-[13px] font-extrabold">
           {!dorme && soneca && h >= 6 && h < 20 && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">💤 soneca às {hhmm(soneca)}</span>}
           {dorme && ult && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">desde {hhmm(ult.t)}</span>}
+          {!ult && heroSemSono?.chip && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">{heroSemSono.chip}</span>}
           {berco && !(dia && dia.situacao.tipo !== "dia") && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">🌙 {dia?.novinho ? "noite por volta das" : "dorme às"} {berco}</span>}
         </div>
         <motion.button whileTap={{ scale: 0.97 }} onClick={() => { const t = registrar(); toast(t === "dorme" ? `${bebe.nome} dormiu. Bom soninho!` : `${bebe.nome} acordou!`); }}
@@ -226,14 +236,14 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
       )}
 
       <div className="mt-4 space-y-4 empty:hidden">
-        {ctx.tem("sono") && h >= 5 && h < 12 && localStorage.getItem("ac_diag") && <CheckinManha nome={bebe.nome} compacto />}
+        {ctx.tem("sono") && h >= 5 && h < 12 && localStorage.getItem("ac_diag") && horarios?.inicio !== hoje && <CheckinManha nome={bebe.nome} compacto />}
         <PrimeirosPassos ctx={ctx} />
         <AvisoIphone />
       </div>
 
       <section className={cx(card, "mt-4 overflow-hidden py-2")}>
         <h2 className="px-5 pb-1 pt-3 text-[1.3rem]">Para ficar de olho</h2>
-        {ultMam && <Linha e={ultMam.dados.modo === "peito" ? "🤱" : "🍼"} tom="bg-manteiga-t" t={`Última mamada há ${dur((agora - ultMam.t) / 6e4)}`} s={ultPeito ? `a próxima começa pelo peito ${ladoSugerido(regs)}` : ultMam.dados.modo === "mamadeira" ? `mamadeira de ${ultMam.dados.ml} ml` : undefined} onClick={() => abrirRegistro("mamada")} />}
+        {ultMam && <Linha e={ultMam.dados.modo === "peito" ? "🤱" : "🍼"} tom="bg-manteiga-t" t={`Última mamada ${ha(agora - ultMam.t)}`} s={ultPeito ? `a próxima começa pelo peito ${ladoSugerido(regs)}` : ultMam.dados.modo === "mamadeira" ? `mamadeira de ${ultMam.dados.ml} ml` : undefined} onClick={() => abrirRegistro("mamada")} />}
         {proxDose && <Linha e="💊" tom="bg-rosa-t" t={proxDose.r.nome} s={proxDose.t ? (proxDose.t < agora ? "a dose já passou do horário" : `próxima dose às ${hhmm(proxDose.t)}`) : "registre a primeira dose"} to="/app/saude" />}
         {proximo && (proximo.k <= 2 && proximo.e.tipo === "consulta"
           ? <Linha e="🩺" tom="bg-azul-t" t={proximo.e.titulo} s={`${quando(proximo.k, proximo.dia)} às ${proximo.e.hora}. Toque para gerar o resumo`} onClick={async () => { try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF"); } }} />
