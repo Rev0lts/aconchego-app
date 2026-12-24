@@ -59,7 +59,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/sono" element={<Landing angulo="sono" />} />
             <Route path="/gestante" element={<Landing angulo="gestante" />} />
             <Route path="/rotina" element={<Landing angulo="rotina" />} />
-            <Route path="*" element={<Landing />} />
+            <Route path="*" element={<Landing angulo="geral" />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

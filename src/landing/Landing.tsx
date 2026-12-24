@@ -54,7 +54,7 @@ function Celular({ className = "" }: { className?: string }) {
             <div className="rounded-[18px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-3 text-white"><p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">Esta noite</p><p className="font-serif text-[20px] font-semibold leading-none">20:15 <span className="text-[10px] font-sans font-bold opacity-80">no berço · ritual às 19:50</span></p></div>
           </div>
           <div className="mx-3 mt-3 flex items-center justify-around rounded-[18px] border border-[#f1dfd8] bg-white py-1.5 text-[9px] font-extrabold text-ameixa-soft">
-            {["Hoje", "Agenda", "+", "Saúde", "Sono"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{comEmoji(t)}</span>)}
+            {["Hoje", "Sono", "+", "Agenda", "Menu"].map((t, i) => t === "+" ? <span key={t} className="grid h-7 w-7 place-items-center rounded-full bg-rosa-400 text-white"><Plus size={14} strokeWidth={3} /></span> : <span key={t} className={i === 0 ? "rounded-xl bg-rosa-100 px-2 py-1 text-ameixa" : "px-2 py-1"}>{comEmoji(t)}</span>)}
           </div>
         </div>
       </div>
@@ -178,16 +178,33 @@ function CelularGestante({ className = "" }: { className?: string }) {
 }
 
 /* ---------- Ângulos de venda: um produto, três dores ---------- */
-type Angulo = "sono" | "gestante" | "rotina";
+type Angulo = "geral" | "sono" | "gestante" | "rotina";
 const ANG: Record<Angulo, {
   titulo: string; kicker: string; h1a: string; h1b: string; sub: string; link: [string, string];
   doresKicker: string; doresH2: string; dores: string[]; fecho: ReactNode; paraQuem: string[];
 }> = {
+  geral: {
+    titulo: "Aconchego — o app do bebê: rotina, sono e saúde num lugar só",
+    kicker: "O app do bebê, da gravidez aos 2 anos",
+    h1a: "Tudo do seu bebê num lugar só.", h1b: "Até as noites mais tranquilas.",
+    sub: "Registre mamada, fralda e sono em um toque. O app monta a rotina do dia com a hora certa de cada soneca, lembra dos remédios e das vacinas e prepara o resumo para o pediatra. E quando o sono complica, o programa de sono guia você noite a noite, sem deixar o bebê chorando sozinho.",
+    link: ["#recursos", "Ver tudo o que vem"],
+    doresKicker: "Talvez seja o seu dia", doresH2: "Cuidar de um bebê é lembrar de mil coisas ao mesmo tempo.",
+    dores: [
+      "Você não lembra de que lado foi a última mamada nem se já deu o remédio.",
+      "As sonecas viraram um mistério e a hora de dormir, uma batalha.",
+      "A receita sumiu bem na hora da farmácia.",
+      "Na consulta, metade das dúvidas ficou para trás.",
+      "Qual é a próxima vacina? Cada coisa está anotada num lugar diferente.",
+    ],
+    fecho: <>Não é falta de jeito: é <b>coisa demais para uma pessoa só</b>. O Aconchego guarda tudo, lembra por você, organiza a rotina e ajuda o bebê a dormir melhor.</>,
+    paraQuem: ["tem um bebê de 0 a 2 anos e quer a rotina organizada no celular", "quer saber a hora certa das sonecas e de dormir", "dá remédio no horário e tem medo de esquecer uma dose", "quer chegar na consulta com tudo na mão", "está grávida e quer começar organizada desde já"],
+  },
   sono: {
     titulo: "Aconchego — o bebê dormindo melhor, sem choro sozinho",
     kicker: "Sono do bebê, sem choro sozinho",
     h1a: "Seu bebê pode dormir melhor.", h1b: "E você também.",
-    sub: "Um assistente no seu celular que calcula a hora de dormir, guia o ritual e te acompanha de madrugada. E ainda vem junto: ruído branco, registro de mamadas, vacinas, receitas em foto e o resumo para o pediatra.",
+    sub: "Um programa de sono no seu celular que calcula a hora de dormir, guia o ritual e te acompanha de madrugada. E ainda vem junto: ruído branco, registro de mamadas, vacinas, receitas em foto e o resumo para o pediatra.",
     link: ["#quiz", "Fazer o teste grátis"],
     doresKicker: "Talvez seja a sua noite", doresH2: "Se você se reconhece aqui, foi feito para você.",
     dores: [
@@ -221,7 +238,7 @@ const ANG: Record<Angulo, {
     titulo: "Aconchego — a rotina do bebê num app só",
     kicker: "Para mães de bebês de 0 a 2 anos",
     h1a: "Mamadas, remédios, vacinas e consultas.", h1b: "Tudo num lugar só.",
-    sub: "Registre mamada, fralda e sono em um toque. Veja qual peito oferecer, quando é a próxima dose do remédio e quais vacinas vêm por aí. Na consulta, mostre o resumo em PDF. E se o sono complicar, o assistente de sono já está lá.",
+    sub: "Registre mamada, fralda e sono em um toque. Veja qual peito oferecer, quando é a próxima dose do remédio e quais vacinas vêm por aí. Na consulta, mostre o resumo em PDF. E se o sono complicar, o programa de sono já está lá.",
     link: ["#recursos", "Ver tudo o que vem"],
     doresKicker: "Talvez seja o seu dia", doresH2: "Quem cuida de bebê não tem cabeça para lembrar de tudo.",
     dores: [
@@ -237,7 +254,7 @@ const ANG: Record<Angulo, {
 };
 
 /* ---------- Página ---------- */
-export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
+export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
   const A = ANG[angulo];
   const [rolou, setRolou] = useState(false);
   useEffect(() => {
@@ -276,6 +293,14 @@ export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
               <CTA />
               <a href={A.link[0]} className="font-extrabold text-rosa-600 underline-offset-4 hover:underline">{A.link[1]}</a>
             </div>
+            {angulo !== "geral" && (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm font-bold lg:justify-start">
+                <span className="text-ameixa-soft">Também no app:</span>
+                {(angulo === "sono" ? ["🍼 Mamadas", "💉 Vacinas do SUS", "📄 Resumo para o pediatra", "📸 Memórias"] : angulo === "rotina" ? ["🌙 Programa de sono", "🎶 Ruído branco", "📸 Memórias", "🤰 Modo gestante"] : ["🌙 Programa de sono", "🍼 Mamadas", "💉 Vacinas do bebê", "📸 Memórias"]).map((t) => (
+                  <span key={t} className="rounded-full bg-white/80 px-3 py-1.5 shadow-[0_6px_16px_-12px_rgba(186,120,135,.7)]">{comEmoji(t)}</span>
+                ))}
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-bold text-ameixa-soft lg:justify-start">
               <span className="flex items-center gap-1.5"><Check size={16} className="text-salvia-400" strokeWidth={3} /> Acesso imediato</span>
               <span className="flex items-center gap-1.5"><Check size={16} className="text-salvia-400" strokeWidth={3} /> Pagamento único</span>
@@ -360,8 +385,8 @@ export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
           <div className="mt-12 grid gap-5 md:grid-cols-6">
             <motion.div {...sobe} className="rounded-[32px] bg-gradient-to-br from-[#5a4d72] to-[#7a5065] p-7 text-white md:col-span-4">
               <Moon size={32} className="text-manteiga-200" />
-              <h3 className="mt-4 text-2xl font-semibold">Assistente de sono</h3>
-              <p className="mt-2 max-w-md opacity-90">Em 5 minutos o app entende o sono do seu bebê e monta o plano: hora de dormir calculada, ritual guiado na tela, escada da autonomia sem choro sozinho e um guia para cada vez que ele acordar de madrugada.</p>
+              <h3 className="mt-4 text-2xl font-semibold">Programa de sono</h3>
+              <p className="mt-2 max-w-md opacity-90">Em 1 minuto o app entende o sono do seu bebê e monta o plano: hora de dormir calculada, ritual guiado na tela, escada da autonomia sem choro sozinho e um guia para cada vez que ele acordar de madrugada.</p>
               <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">{["⏰ Hora de dormir", "🛁 Ritual guiado", "🪜 Escada", "🌙 Modo madrugada", "📈 Relatório"].map((t) => <span key={t} className="rounded-full bg-white/15 px-3 py-1.5">{comEmoji(t)}</span>)}</div>
             </motion.div>
             <motion.div {...sobe} className="rounded-[32px] bg-rosa-100 p-7 md:col-span-2">
@@ -432,7 +457,7 @@ export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
           <motion.div {...sobe}>
             <Kicker><HandHeart size={14} /> Sem choro sozinho</Kicker>
             <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">Você continua do lado dele. Só ajuda um pouco menos a cada noite.</h2>
-            <p className="mt-5 text-lg text-ameixa-soft">O assistente usa o método da presença: você fica ao lado do berço, acalma com a voz e a mão, e o bebê aprende aos poucos a pegar no sono, com você ali.</p>
+            <p className="mt-5 text-lg text-ameixa-soft">O programa de sono usa o método da presença: você fica ao lado do berço, acalma com a voz e a mão, e o bebê aprende aos poucos a pegar no sono, com você ali.</p>
           </motion.div>
           <div className="grid gap-4">
             {[
@@ -525,7 +550,7 @@ export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
             <p className="text-center font-serif text-7xl font-semibold"><span className="align-super text-2xl">R$</span>{comEmoji(PRECO)}</p>
             <p className="text-center text-ameixa-soft">pagamento único · acesso imediato</p>
             <ul className="my-7 space-y-3">
-              {["Assistente de sono com plano personalizado", "Ruído branco e luz noturna", "Registro de mamadas, fraldas, sono e remédios", "Agenda, vacinas do SUS e lembretes no celular", "Resumo em PDF para o pediatra", "Receitas e exames em foto", "Memórias e cards de mesversário", "Modo gestante, iPhone e Android, sem loja"].map((t) => (
+              {["Programa de sono com plano personalizado", "Ruído branco e luz noturna", "Registro de mamadas, fraldas, sono e remédios", "Agenda, vacinas do SUS e lembretes no celular", "Resumo em PDF para o pediatra", "Receitas e exames em foto", "Memórias e cards de mesversário", "Modo gestante, iPhone e Android, sem loja"].map((t) => (
                 <li key={t} className="flex gap-3 border-b border-[#f1dfd8] pb-3 last:border-0"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-salvia-100 text-salvia-600"><Check size={14} strokeWidth={3} /></span>{comEmoji(t)}</li>
               ))}
             </ul>
@@ -547,7 +572,7 @@ export default function Landing({ angulo = "sono" }: { angulo?: Angulo }) {
             <h2 className="mt-4 text-4xl font-semibold">Perguntas frequentes</h2>
           </motion.div>
           <div className="mt-10 space-y-3 [--line:#f1dfd8] [--surface:#fff]">
-            <Pergunta q="Preciso deixar meu bebê chorar?">Não. O assistente de sono usa o método da presença: você fica ao lado e ajuda cada vez menos. Se ele chorar forte, você pega, acalma e tenta de novo.</Pergunta>
+            <Pergunta q="Preciso deixar meu bebê chorar?">Não. O programa de sono usa o método da presença: você fica ao lado e ajuda cada vez menos. Se ele chorar forte, você pega, acalma e tenta de novo.</Pergunta>
             <Pergunta q="Vou ficar presa a horários rígidos?">Não. As janelas de sono são um guia para você não perder o ponto, mas os sinais do bebê vêm primeiro. A ideia é uma rotina que cabe na vida real.</Pergunta>
             <Pergunta q="Serve para quem está grávida?">Sim. Na gestação o app mostra as semanas, organiza o pré-natal, os exames, as vacinas, a mala da maternidade e tem um cronômetro de contrações. Quando o bebê nasce, ele vira o app do bebê, sem perder nada.</Pergunta>
             <Pergunta q="Funciona para recém-nascido?">Para bebês com menos de 4 meses, o app indica só a parte de rotina (janelas, ambiente, ritual e horários), que é o que faz sentido nessa idade.</Pergunta>
