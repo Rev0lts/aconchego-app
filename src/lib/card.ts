@@ -85,7 +85,7 @@ export async function desenharCard(d: DadosCard): Promise<Blob> {
   if (d.extras?.length) { c.font = `700 30px ${SANS}`; c.fillStyle = "#7d6a74"; c.fillText(d.extras.slice(0, 3).join("   ·   "), 80, y); }
 
   // marca discreta
-  try { const logo = await imagem("/icon-192.png"); c.save(); arred(c, W - 80 - 44 - 190, H - 78, 44, 44, 12); c.clip(); c.drawImage(logo, W - 80 - 44 - 190, H - 78, 44, 44); c.restore(); } catch { /* sem logo */ }
+  try { const logo = await imagem("/icone-192.png"); c.save(); arred(c, W - 80 - 44 - 190, H - 78, 44, 44, 12); c.clip(); c.drawImage(logo, W - 80 - 44 - 190, H - 78, 44, 44); c.restore(); } catch { /* sem logo */ }
   c.fillStyle = "#a8949e"; c.font = `700 28px ${SANS}`; c.textAlign = "right"; c.fillText("Aconchego", W - 80, H - 46);
   return await new Promise<Blob>((ok) => cv.toBlob((b) => ok(b!), "image/jpeg", 0.92));
 }

@@ -34,7 +34,7 @@ class Protecao extends Component<{ children: ReactNode }, { erro: boolean }> {
     return (
       <div className="grid min-h-dvh place-items-center bg-fundo p-8 text-center">
         <div>
-          <img src="/icon-192.png" alt="" className="mx-auto h-20 w-20 rounded-[30%]" />
+          <img src="/icone-192.png" alt="" className="mx-auto h-20 w-20 rounded-[30%]" />
           <h1 className="mt-4 text-2xl font-semibold">Atualizando o Aconchego…</h1>
           <p className="mt-2 text-ink-soft">Se a tela não mudar em alguns segundos, toque no botão abaixo.</p>
           <button className="mt-6 rounded-full bg-btn px-6 py-3 font-extrabold text-btn-ink" onClick={() => { sessionStorage.removeItem("ac_recarregou"); location.reload(); }}>Recarregar</button>

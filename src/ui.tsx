@@ -32,7 +32,7 @@ export function Estrela({ className = "", cor = "#fff", style }: { className?: s
 
 /** Logo do Aconchego (nuvem + lua). */
 export function Logo({ tamanho = 40 }: { tamanho?: number }) {
-  return <img src="/icon-192.png" alt="" width={tamanho} height={tamanho} className="rounded-[30%] shadow-macia" />;
+  return <img src="/icone-192.png" alt="" width={tamanho} height={tamanho} className="rounded-[30%] shadow-macia" />;
 }
 
 /* ---------- Básicos ---------- */

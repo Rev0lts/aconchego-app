@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,
-      includeAssets: ["icon-192.png", "icon-512.png"],
+      includeAssets: ["icone-192.png", "icone-512.png", "favicon-64.png", "apple-touch-icon.png"],
       manifest: {
         name: "Aconchego — o app da mamãe",
         short_name: "Aconchego",
@@ -23,8 +23,8 @@ export default defineConfig({
         background_color: "#f5f2ff",
         theme_color: "#f5f2ff",
         icons: [
-          { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+          { src: "/icone-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
         ],
       },
       workbox: {

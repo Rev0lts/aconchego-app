@@ -131,7 +131,7 @@ function Carregando({ erro }: { erro: boolean }) {
   return (
     <div className="grid min-h-dvh place-items-center bg-fundo p-8 text-center">
       <div>
-        <motion.img src="/icon-192.png" className="mx-auto h-20 w-20 rounded-[30%]" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 2 }} />
+        <motion.img src="/icone-192.png" className="mx-auto h-20 w-20 rounded-[30%]" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 2 }} />
         <p className="mt-4 text-ink-soft">{comEmoji(erro ? "Sem conexão. Conecte-se à internet na primeira vez que abrir o app." : "Preparando seu cantinho…")}</p>
       </div>
     </div>

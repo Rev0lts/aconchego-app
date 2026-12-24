@@ -100,7 +100,7 @@ export async function tocar(tipo: TipoSom, minutos: number | null) {
   estado = { tipo, tocando: true, fimEm };
   const s = SONS.find((x) => x.id === tipo)!;
   if ("mediaSession" in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: s.nome, artist: "Aconchego", artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.nome, artist: "Aconchego", artwork: [{ src: "/icone-512.png", sizes: "512x512", type: "image/png" }] });
     navigator.mediaSession.setActionHandler("pause", parar);
     navigator.mediaSession.setActionHandler("stop", parar);
   }
