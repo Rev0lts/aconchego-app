@@ -119,7 +119,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
     { rot: "Perfil e ajustes", Ic: Settings2, ir: "/app/perfil" },
     { rot: "Cópia de segurança", Ic: CloudUpload, ir: "/app/perfil" },
     { rot: "Colocar na tela inicial", Ic: Smartphone, acao: abrirInstalar },
-    { rot: "Sair", Ic: LogOut, acao: async () => { if (await confirmar("Sair da sua conta neste celular? Seus registros continuam guardados aqui.")) { ls.del("ac_token"); ls.del("ac_cache"); location.href = "/app"; } } },
+    { rot: "Sair", Ic: LogOut, acao: async () => { if (await confirmar("Sair da sua conta neste celular? Seus registros continuam guardados aqui.", { ok: "Sair" })) { ls.del("ac_token"); ls.del("ac_cache"); location.href = "/app"; } } },
   ] });
   return (
     <Folha aberta={aberto} fechar={fechar}>

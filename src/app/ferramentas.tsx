@@ -522,7 +522,7 @@ export function Sonecas({ ctx, concluir, feita }: P) {
   const meses = idadeMeses(ctx.bebe?.nasc) ?? 6;
   const j = janelaPara(meses);
   const { ev } = useDiario();
-  const ultAcorda = ev.filter((x) => x.e === "acorda" && new Date(x.t).getHours() < 10 && x.t > Date.now() - 864e5).at(-1);
+  const ultAcorda = (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const a = d0.getTime() + 4 * 36e5, b = d0.getTime() + 11 * 36e5; return [...ev].reverse().find((x) => x.e === "acorda" && x.t >= a && x.t <= b); })();
   const horarios = ls.get<Horarios | null>("ac_horarios", null);
   const [acordou, setAcordou] = useState(ultAcorda ? hhmm(ultAcorda.t) : horarios?.acordar ?? "07:00");
   const n = parseInt(j.son, 10) || 2;

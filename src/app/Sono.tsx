@@ -568,7 +568,7 @@ function Ferramentas({ abrir, refazer }: { abrir: (id: string) => void; refazer:
           </li>
         ))}
       </ul>
-      <button onClick={async () => { if (await confirmar("Refazer o plano de sono? Os registros continuam guardados.")) refazer(); }} className="mx-auto mt-5 flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-[14px] font-bold text-ink-soft shadow-macia"><RotateCcw size={16} /> Refazer o plano e os horários</button>
+      <button onClick={async () => { if (await confirmar("Refazer o plano de sono? Os registros continuam guardados.", { ok: "Refazer" })) refazer(); }} className="mx-auto mt-5 flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-[14px] font-bold text-ink-soft shadow-macia"><RotateCcw size={16} /> Refazer o plano e os horários</button>
     </section>
   );
 }

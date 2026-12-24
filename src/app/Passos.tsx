@@ -67,7 +67,7 @@ export function CartaoBackup() {
       </div>
       <input ref={arq} type="file" accept="application/json,.json" className="hidden" onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
-        if (!(await confirmar("Restaurar esta cópia? O que está no app agora será substituído pelo que estiver na cópia."))) return;
+        if (!(await confirmar("Restaurar esta cópia? O que está no app agora será substituído pelo que estiver na cópia.", { ok: "Restaurar" }))) return;
         try { const r = await restaurarBackup(f); toast(`Restaurado: ${r.n} itens e ${r.f} fotos`); setTimeout(() => location.reload(), 900); }
         catch (err) { toast((err as Error).message || "Arquivo inválido"); }
       }} />
