@@ -4,7 +4,7 @@ import { ls, hojeISO, hhmm } from "../lib/store";
 export type Assoc = "peito" | "colo" | "movimento" | "nenhuma";
 export type Diag = { assoc: Assoc; principal: number; lat: number; desp: number; data: string };
 export type Checkin = { lat: number; desp: number; mae: number; mamadas?: number };
-export type Horarios = { acordar: string; dormeReal: string; alvo: string; inicio: string };
+export type Horarios = { acordar: string; dormeReal: string; alvo: string; inicio: string; inicioT?: number };
 
 export const LAT = ["Até 15 min", "15 a 30 min", "30 a 60 min", "Mais de 1h"];
 export const DESP = ["Nenhuma", "1 vez", "2 vezes", "3 vezes", "4 ou mais"];

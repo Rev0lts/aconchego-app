@@ -72,8 +72,8 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
 
 const TOM = ["bg-lilas-t", "bg-azul-t", "bg-rosa-t", "bg-salvia-t", "bg-manteiga-t"];
 const EMO_MENU: Record<string, string> = {
-  "Visão geral": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Saúde, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
-  "Mala da maternidade": "🧳", "Cronômetro de contrações": "⏱️", "Assistente de sono": "💤", "Memórias e mesversários": "📸",
+  "Hoje": "🏡", "Agenda": "🗓️", "Agenda do pré-natal": "🗓️", "Saúde, remédios e vacinas": "🩺", "Exames, vacinas e remédios": "🩺",
+  "Mala da maternidade": "🧳", "Cronômetro de contrações": "⏱️", "Programa de sono": "💤", "Memórias e mesversários": "📸",
   "Fases do desenvolvimento": "🌱", "Resumo para o pediatra": "📋", "Sons para dormir": "🎶", "Luz noturna": "💡", "Modo madrugada": "🌙",
   "Perfil e ajustes": "🧸", "Cópia de segurança": "💾", "Colocar na tela inicial": "📱", "Sair": "👋",
 };
@@ -87,7 +87,7 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
   const temFases = !!cache?.modulos?.includes("fases");
   const grupos: { titulo: string; itens: Item[] }[] = gestante ? [
     { titulo: "Gestação", itens: [
-      { rot: "Visão geral", Ic: Home, ir: "/app" },
+      { rot: "Hoje", Ic: Home, ir: "/app" },
       { rot: "Agenda do pré-natal", Ic: CalendarHeart, ir: "/app/agenda" },
       { rot: "Exames, vacinas e remédios", Ic: HeartPulse, ir: "/app/saude" },
       { rot: "Mala da maternidade", Ic: Luggage, ir: "/app/preparo" },
@@ -99,10 +99,10 @@ function MenuFolha({ aberto, fechar, gestante }: { aberto: boolean; fechar: () =
     ] },
   ] : [
     { titulo: "O bebê", itens: [
-      { rot: "Visão geral", Ic: Home, ir: "/app" },
+      { rot: "Hoje", Ic: Home, ir: "/app" },
       { rot: "Agenda", Ic: CalendarHeart, ir: "/app/agenda" },
       { rot: "Saúde, remédios e vacinas", Ic: HeartPulse, ir: "/app/saude" },
-      { rot: "Assistente de sono", Ic: Moon, ir: "/app/sono" },
+      { rot: "Programa de sono", Ic: Moon, ir: "/app/sono" },
       { rot: "Memórias e mesversários", Ic: Camera, ir: "/app/memorias" },
       { rot: "Fases do desenvolvimento", Ic: Sprout, ir: "/app/fases", trava: !temFases },
     ] },

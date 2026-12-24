@@ -7,7 +7,7 @@ import { AvisoIphone, LembreteBackup, PrimeirosPassos } from "./Passos";
 import { MARCOS, diaMesversario, useMemorias } from "./Memorias";
 import { CheckinManha } from "./ferramentas";
 import { PASSOS_RITUAL, RITUAL_PADRAO, abrirMadrugada, horaDeDormirHoje, type Horarios } from "./metodo";
-import { abrirRegistro } from "./Registrar";
+import { abrirRegistro, ladoSugerido } from "./Registrar";
 import { FotoBebe } from "./Perfil";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, useAgenda, useRegistros, useRemedios, type Registro } from "../lib/dados";
 import { abrirLuz, abrirSons } from "../lib/sons";
@@ -69,7 +69,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
 
   const plano = horaDeDormirHoje(horarios);
   const ritualMin = Math.max(15, Math.min(40, ritual.reduce((s, p) => s + (PASSOS_RITUAL[p]?.min ?? 4), 0)));
-  const dia = horarios && plano && setup >= 3 ? montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin }) : null;
+  const dia = horarios && plano && setup >= 3 ? montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin, inicioT: horarios.inicioT }) : null;
   const proxSoneca = dia ? dia.blocos.find((b) => b.tipo === "soneca" && !b.real && b.estado !== "passou") : null;
   const proxJanela = !dorme && ult ? ult.t + j.de * 6e4 : null;
   const soneca = proxSoneca ? proxSoneca.ini : proxJanela && proxJanela > agora ? proxJanela : null;
@@ -128,12 +128,12 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         className="relative mt-5 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#b4a8ff] via-[#9fb2ff] to-[#8fd0ff] p-6 text-white shadow-[0_20px_40px_-20px_rgba(111,95,224,.7)] noite:from-[#3b3480] noite:via-[#3a3f8f] noite:to-[#24497e]">
         <Nuvem className="pointer-events-none absolute -bottom-6 -right-6 w-44 opacity-25" />
         <Lua className="pointer-events-none absolute right-5 top-5 h-12 w-12 opacity-90" cor="#fff3c4" />
-        <p className="relative text-[14px] font-extrabold opacity-90">{!ult ? "Vamos começar?" : dorme ? "Dormindo há" : "Acordado há"}</p>
+        <p className="relative text-[14px] font-extrabold opacity-90">{!ult ? "Vamos começar?" : dorme ? "Dormindo há" : dia?.situacao.tipo === "madrugada" || (!dia && h < 5) ? "Acordou de madrugada há" : "Acordado há"}</p>
         <p className="relative font-serif text-[3rem] leading-none">{ult ? dur((agora - ult.t) / 6e4) : "Olá!"}</p>
         <div className="relative mt-3 flex flex-wrap gap-2 text-[13px] font-extrabold">
-          {!dorme && soneca && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">💤 soneca às {hhmm(soneca)}</span>}
+          {!dorme && soneca && h >= 6 && h < 20 && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">💤 soneca às {hhmm(soneca)}</span>}
           {dorme && ult && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">desde {hhmm(ult.t)}</span>}
-          {berco && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">🌙 dorme às {berco}</span>}
+          {berco && !(dia && dia.situacao.tipo !== "dia") && <span className="rounded-full bg-white/25 px-3 py-1.5 backdrop-blur">🌙 {dia?.novinho ? "noite por volta das" : "dorme às"} {berco}</span>}
         </div>
         <motion.button whileTap={{ scale: 0.97 }} onClick={() => { const t = registrar(); toast(t === "dorme" ? `${bebe.nome} dormiu. Bom soninho!` : `${bebe.nome} acordou!`); }}
           className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-4 text-[17px] font-extrabold text-[#5a4bd6] shadow-[0_10px_24px_-12px_rgba(40,30,120,.6)] noite:bg-[#f2efff] noite:text-[#2a2459]">
@@ -149,6 +149,17 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         ))}
       </div>
 
+      {ev.length === 0 && regs.length === 0 ? (
+        <section className="relative mt-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-manteiga-t to-rosa-t p-5">
+          <Emoji e="✨" className="absolute right-4 top-4 !h-10 !w-10" />
+          <h2 className="pr-12 text-[1.35rem] leading-tight">O dia de {bebe.nome} começa aqui</h2>
+          <p className="mt-1.5 text-[15px] leading-snug text-ink-soft">Registre a primeira mamada, fralda ou soninho e eu monto o resumo do dia pra você.</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button onClick={() => abrirRegistro("mamada")} className="flex items-center justify-center gap-2 rounded-full bg-surface py-3 text-[15px] font-extrabold shadow-macia"><Emoji e="🍼" /> Mamada</button>
+            <button onClick={() => abrirRegistro("sono")} className="flex items-center justify-center gap-2 rounded-full bg-surface py-3 text-[15px] font-extrabold shadow-macia"><Emoji e="😴" /> Soninho</button>
+          </div>
+        </section>
+      ) : (
       <div className="mt-4 grid grid-cols-3 gap-2.5">
         {[["😴", sonoHoje ? dur(sonoHoje) : "0", "de sono"], ["🍼", String(mamHoje), mamHoje === 1 ? "mamada" : "mamadas"], ["🧷", String(fraHoje), fraHoje === 1 ? "fralda" : "fraldas"]].map(([e, v, r]) => (
           <div key={r} className={cx(card, "px-3 py-4 text-center")}>
@@ -158,6 +169,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           </div>
         ))}
       </div>
+      )}
 
       {ctx.tem("sono") && (
         <section className={cx(card, "mt-4 p-5")}>
@@ -165,7 +177,13 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
             <h2 className="text-[1.3rem]">A rotina de hoje</h2>
             <Link to="/app/sono" className="flex items-center gap-0.5 text-[14px] font-extrabold text-rosa-600">Ver tudo <ChevronRight size={16} /></Link>
           </div>
-          {dia ? (
+          {dia && dia.situacao.tipo !== "dia" ? (
+            <Link to="/app/sono" className="mt-3 flex items-center gap-3 rounded-[20px] bg-lilas-t p-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface"><Emoji e="🌙" className="!h-6 !w-6" /></span>
+              <span className="flex-1"><span className="block font-bold">{dia.situacao.tipo === "noite" ? "Noite de sono" : "Acordou de madrugada"}</span>{dia.situacao.desde && <span className="text-[14px] text-ink-soft">desde {hhmm(dia.situacao.desde)}</span>}</span>
+              <ChevronRight className="text-ink-mute" size={18} />
+            </Link>
+          ) : dia ? (
             <div className="mt-3 space-y-1.5">
               {dia.blocos.filter((b) => b.estado === "agora" || b.estado === "proximo").slice(0, 4).map((b) => (
                 <Link key={b.id} to="/app/sono" className={cx("flex items-center gap-3 rounded-[20px] p-2.5", b.estado === "agora" ? "bg-lilas-t" : "")}>
@@ -207,7 +225,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
 
       <section className={cx(card, "mt-4 overflow-hidden py-2")}>
         <h2 className="px-5 pb-1 pt-3 text-[1.3rem]">Para ficar de olho</h2>
-        {ultMam && <Linha e={ultMam.dados.modo === "peito" ? "🤱" : "🍼"} tom="bg-manteiga-t" t={`Última mamada há ${dur((agora - ultMam.t) / 6e4)}`} s={ultPeito ? `a próxima começa pelo peito ${ultPeito.dados.lado === "esquerdo" ? "direito" : "esquerdo"}` : ultMam.dados.modo === "mamadeira" ? `mamadeira de ${ultMam.dados.ml} ml` : undefined} onClick={() => abrirRegistro("mamada")} />}
+        {ultMam && <Linha e={ultMam.dados.modo === "peito" ? "🤱" : "🍼"} tom="bg-manteiga-t" t={`Última mamada há ${dur((agora - ultMam.t) / 6e4)}`} s={ultPeito ? `a próxima começa pelo peito ${ladoSugerido(regs)}` : ultMam.dados.modo === "mamadeira" ? `mamadeira de ${ultMam.dados.ml} ml` : undefined} onClick={() => abrirRegistro("mamada")} />}
         {proxDose && <Linha e="💊" tom="bg-rosa-t" t={proxDose.r.nome} s={proxDose.t ? (proxDose.t < agora ? "a dose já passou do horário" : `próxima dose às ${hhmm(proxDose.t)}`) : "registre a primeira dose"} to="/app/saude" />}
         {proximo && (proximo.k <= 2 && proximo.e.tipo === "consulta"
           ? <Linha e="🩺" tom="bg-azul-t" t={proximo.e.titulo} s={`${quando(proximo.k, proximo.dia)} às ${proximo.e.hora}. Toque para gerar o resumo`} onClick={async () => { try { await compartilharResumo(); } catch { toast("Não deu para gerar o PDF"); } }} />

@@ -109,9 +109,10 @@ function FormSono({ nome, pronto }: { nome: string; pronto: () => void }) {
 }
 
 function FormMamada({ pronto }: { pronto: () => void }) {
-  const { add } = useRegistros();
+  const { add, regs } = useRegistros();
   const toast = useToast();
-  const [atual, setAtual] = useLocal<{ lado: string; ini: number } | null>("ac_mamada_atual", null);
+  const [atual, setAtual] = useLocal<{ lado: string; ini: number; primeiro?: string } | null>("ac_mamada_atual", null);
+  const sugerido = ladoSugerido(regs);
   const agora = useAgora(1000);
   const [modo, setModo] = useState<"peito" | "mamadeira" | "comida">("peito");
   const [ml, setMl] = useState(120);
@@ -122,11 +123,13 @@ function FormMamada({ pronto }: { pronto: () => void }) {
     return (
       <div className="space-y-4 text-center">
         <div className="rounded-[26px] bg-gradient-to-br from-manteiga-t to-rosa-t p-6 text-ink">
-          <p className="font-bold opacity-70">Mamando no peito {comEmoji(atual.lado)}</p>
-          <p className="font-serif text-6xl font-semibold tabular-nums">{comEmoji(Math.floor(s / 60))}:{comEmoji(String(s % 60).padStart(2, "0"))}</p>
+          <p className="font-bold opacity-70">Mamando no peito {atual.lado}</p>
+          <p className="font-serif text-6xl font-semibold tabular-nums">{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</p>
+          {atual.primeiro && atual.primeiro !== atual.lado && <p className="mt-1 text-[13px] font-bold opacity-60">começou pelo {atual.primeiro}</p>}
         </div>
+        <button onClick={() => setAtual({ ...atual, primeiro: atual.primeiro ?? atual.lado, lado: atual.lado === "esquerdo" ? "direito" : "esquerdo" })} className="w-full rounded-full bg-surface py-3.5 text-[16px] font-extrabold shadow-macia">Trocar para o {atual.lado === "esquerdo" ? "direito" : "esquerdo"}</button>
         <Botao className="w-full text-lg" onClick={() => {
-          add({ t: atual.ini, tipo: "mamada", dados: { modo: "peito", lado: atual.lado, min: Math.max(1, Math.round(s / 60)) } });
+          add({ t: atual.ini, tipo: "mamada", dados: { modo: "peito", lado: atual.primeiro ?? atual.lado, fim: atual.lado, min: Math.max(1, Math.round(s / 60)) } });
           setAtual(null); toast("Mamada registrada 🍼"); pronto();
         }}>Terminar mamada</Botao>
         <button className="text-sm font-bold text-ink-mute underline" onClick={() => setAtual(null)}>Cancelar</button>
@@ -148,8 +151,10 @@ function FormMamada({ pronto }: { pronto: () => void }) {
           <div className="grid grid-cols-2 gap-3">
             {["esquerdo", "direito"].map((l) => (
               <motion.button key={l} whileTap={{ scale: 0.95 }} onClick={() => setAtual({ lado: l, ini: Date.now() })}
-                className="rounded-[26px] bg-gradient-to-br from-manteiga-t to-rosa-t py-8 text-xl font-extrabold capitalize text-ink">
-                {comEmoji(l === "esquerdo" ? "◀ " : "")}{comEmoji(l)}{comEmoji(l === "direito" ? " ▶" : "")}
+                className={cx("relative flex flex-col items-center gap-1 rounded-[26px] pb-6 pt-7 text-ink", l === "esquerdo" ? "bg-gradient-to-br from-rosa-t to-manteiga-t" : "bg-gradient-to-br from-lilas-t to-azul-t", sugerido === l && "ring-2 ring-rosa-300")}>
+                {sugerido === l && <span className="absolute -top-2.5 rounded-full bg-rosa-400 px-2.5 py-0.5 text-[11px] font-extrabold text-white noite:text-[#17142b]">⭐ comece por aqui</span>}
+                <Emoji e="🤱" className="!h-9 !w-9" />
+                <span className="font-serif text-[1.5rem] leading-none">{l === "esquerdo" ? "Esquerdo" : "Direito"}</span>
               </motion.button>
             ))}
           </div>
@@ -267,4 +272,12 @@ function FormNota({ pronto, quem = "pediatra" }: { pronto: () => void; quem?: st
       <Botao className="w-full" disabled={!txt.trim()} onClick={() => { add({ texto: txt.trim(), pergunta }); ls.set("ac_ultima_nota", Date.now()); toast(pergunta ? "Dúvida guardada para a consulta 🩺" : "Anotação salva 📝"); pronto(); }}>Salvar</Botao>
     </div>
   );
+}
+
+/** Por qual peito começar: o lado em que terminou, se trocou; senão, o outro lado da última mamada. */
+export function ladoSugerido(regs: { t: number; tipo: string; dados: Record<string, any> }[]): string | null {
+  const u = [...regs].filter((r) => r.tipo === "mamada" && r.dados.modo === "peito").sort((a, b) => b.t - a.t)[0];
+  if (!u) return null;
+  const outro = (l: string) => (l === "esquerdo" ? "direito" : "esquerdo");
+  return u.dados.fim && u.dados.fim !== u.dados.lado ? u.dados.fim : outro(u.dados.lado);
 }

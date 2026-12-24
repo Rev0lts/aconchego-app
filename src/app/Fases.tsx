@@ -43,14 +43,14 @@ export default function Fases({ ctx }: { ctx: Ctx }) {
         {fases.map((x) => (
           <motion.button key={x.mes} data-on={x.mes === mes ? "1" : "0"} whileTap={{ scale: 0.93 }} onClick={() => setMes(x.mes)}
             className={cx("shrink-0 rounded-full border px-4 py-2 text-sm font-extrabold", x.mes === mes ? "border-rosa-400 bg-rosa-t" : "border-linha bg-surface text-ink-soft")}>
-            {comEmoji(x.mes === atual && "● ")}{comEmoji(x.mes)}º mês
+            {comEmoji(x.mes === atual && "● ")}{x.mes - 1}–{x.mes} {x.mes === 1 ? "mês" : "meses"}
           </motion.button>
         ))}
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={mes} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="space-y-3 px-4">
           <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-lilas-t via-rosa-t to-azul-t p-6 text-ink">
-            <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-lilas-400">{comEmoji(mes)}º mês{comEmoji(mes === atual ? ` · fase atual de ${bebe.nome}` : "")}</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-[.08em] text-lilas-400">{mes === atual ? mes === 1 ? "Primeiro mês de vida" : `${mes - 1} ${mes - 1 === 1 ? "mês completo" : "meses completos"} · vivendo o ${mes}º mês` : `${mes}º mês · de ${mes - 1} a ${mes} ${mes === 1 ? "mês" : "meses"}`}</span>
             <h2 className="mt-1 text-[1.7rem] font-semibold leading-tight">{comEmoji(f.titulo)}</h2>
             <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-surface/40" />
           </div>

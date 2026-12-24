@@ -66,11 +66,14 @@ function Configurar({ ctx }: { ctx: Ctx }) {
   const dormeM = min(dorme) < 12 * 60 ? min(dorme) + 1440 : min(dorme);
   const alvo = !alvoIdade || dormeM <= min(alvoIdade) ? dorme : alvoIdade;
   const ajustes = alvoIdade ? Math.max(0, Math.round((dormeM - min(alvo)) / 15)) : 0;
-  const total = 5;
+  const total = 4;
+  const hojeReal = montarDia({ agora: Date.now(), meses, ev: ls.get<Evento[]>("ac_diario", []), acordarPlanejado: acordar, dormirPlanejado: dorme, ritualMin: 25, inicioT: Date.now() });
+  const usarHoje = hojeReal.situacao.tipo === "dia" && Date.now() < hojeReal.berco - 30 * 6e4;
+  const previa = usarHoje ? hojeReal : previaDia(meses, acordar, dorme);
   const voltar = () => setPasso((p) => Math.max(0, p - 1));
 
   const comecar = () => {
-    ls.set("ac_horarios", { acordar, dormeReal: dorme, alvo, inicio: hojeISO() } satisfies Horarios);
+    ls.set("ac_horarios", { acordar, dormeReal: dorme, alvo, inicio: hojeISO(), inicioT: Date.now() } satisfies Horarios);
     ls.set("ac_diag", { assoc: assoc ?? "colo", principal: principal ?? 0, lat: 1, desp: 2, data: hojeISO() } satisfies Diag);
     if (!localStorage.getItem("ac_ritual")) ls.set("ac_ritual", RITUAL_PADRAO);
     ls.set("ac_sono_aba", "Rotina");
@@ -100,8 +103,8 @@ function Configurar({ ctx }: { ctx: Ctx }) {
     <Pagina>
       <div className="flex items-center gap-3">
         {passo > 0 && <button onClick={voltar} className="rounded-full bg-surface px-3 py-1.5 text-[14px] font-bold text-ink-soft shadow-macia">Voltar</button>}
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><motion.div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-azul-400" animate={{ width: `${(passo / total) * 100}%` }} /></div>
-        <span className="text-[13px] tabular-nums text-ink-mute">{Math.min(passo, total)}/{total}</span>
+        {passo > 0 && <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><motion.div className="h-full rounded-full bg-gradient-to-r from-rosa-300 to-azul-400" animate={{ width: `${(Math.min(passo, total) / total) * 100}%` }} /></div>}
+        {passo > 0 && <span className="text-[13px] font-bold tabular-nums text-ink-mute">{passo <= total ? `${passo} de ${total}` : "Seu plano ✨"}</span>}
       </div>
       <AnimatePresence mode="wait">
         <motion.section key={passo} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }} className="pt-10">
@@ -119,20 +122,20 @@ function Configurar({ ctx }: { ctx: Ctx }) {
               <Botao className="mt-8 w-full text-[17px]" onClick={() => setPasso(1)}>Começar <ArrowRight size={18} /></Botao>
             </>
           )}
-          {passo === 1 && (<><Titulo k="Pergunta 1" t={`A que horas ${nome} costuma acordar de manhã?`} d="Escolha o horário mais comum. É ele que vai ancorar o dia." />{opcoes(ACORDAR, acordar, setAcordar)}</>)}
-          {passo === 2 && (<><Titulo k="Pergunta 2" t={`E a que horas ${nome} pega no sono à noite, hoje?`} d="A hora em que ele realmente dorme, não a hora em que você começa a tentar." />{opcoes(DORME, dorme, setDorme)}</>)}
-          {passo === 3 && (<><Titulo k="Pergunta 3" t={`Como ${nome} pega no sono hoje?`} d="Sem certo ou errado. Isso define o primeiro degrau da escada." />{lista(ASSOC, assoc, setAssoc)}</>)}
-          {passo === 4 && (<><Titulo k="Pergunta 4" t="O que mais cansa vocês hoje?" d="Vamos começar por aí." />{lista(PRINCIPAL.map((t, i) => ({ id: i, t })), principal, setPrincipal)}</>)}
+          {passo === 1 && (<><Titulo k="Pergunta 1 de 4" t={`A que horas ${nome} costuma acordar de manhã?`} d="Escolha o horário mais comum. É ele que vai ancorar o dia." />{opcoes(ACORDAR, acordar, setAcordar)}</>)}
+          {passo === 2 && (<><Titulo k="Pergunta 2 de 4" t={`E a que horas ${nome} pega no sono à noite, hoje?`} d="A hora em que ele realmente dorme, não a hora em que você começa a tentar." />{opcoes(DORME, dorme, setDorme)}</>)}
+          {passo === 3 && (<><Titulo k="Pergunta 3 de 4" t={`Como ${nome} pega no sono hoje?`} d="Sem certo ou errado. Isso define o primeiro degrau da escada." />{lista(ASSOC, assoc, setAssoc)}</>)}
+          {passo === 4 && (<><Titulo k="Pergunta 4 de 4" t="O que mais cansa vocês hoje?" d="Vamos começar por aí." />{lista(PRINCIPAL.map((t, i) => ({ id: i, t })), principal, setPrincipal)}</>)}
           {passo === 5 && (
             <>
               <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">O plano de {nome}</p>
-              <h1 className="mt-2 text-[2.2rem] leading-[1.1]">{alvoIdade ? `${nome} vai dormir às ${alvo}.` : `${nome} dorme às ${dorme}, e tudo bem.`}</h1>
+              <h1 className="mt-2 text-[2.2rem] leading-[1.1]">{alvoIdade ? `${nome} vai dormir às ${alvo}.` : `${usarHoje ? "Hoje, a" : "Amanhã, a"} noite de ${nome} deve começar por volta das ${hhmm(previa.berco)}.`}</h1>
               <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">
-                {!alvoIdade ? "Antes dos 4 meses o relógio do bebê ainda está se formando. O plano foca em janelas de sono, ritual e sono seguro, sem forçar horário."
+                {!alvoIdade ? `Antes dos 4 meses o relógio do bebê ainda está se formando, então não forçamos horário. O app segue as janelas de sono: o tempo acordado entre um sono e outro é de no máximo ${dur(previa.janelaMax)}, e a rotina se ajusta a cada soneca registrada.`
                   : ajustes === 0 ? `${nome} já dorme num ótimo horário. O plano vai manter esse ritmo e organizar as sonecas.`
                   : `Hoje começamos às ${dorme}. A cada 2 noites em que ${nome} pegar no sono em até 15 minutos, o app antecipa 15 minutos. São ${ajustes} ajustes até ${alvo}.`}
               </p>
-              <PrevisaoDia meses={meses} acordar={acordar} dormir={dorme} />
+              <PrevisaoDia meses={meses} acordar={acordar} dormir={dorme} blocos={previa.blocos.filter((b) => b.estado !== "passou" && !(b.tipo === "acordar" && b.estimado))} titulo={usarHoje ? "O resto de hoje" : "O plano de amanhã"} />
               <Botao className="mt-8 w-full text-[17px]" onClick={comecar}>Começar o plano hoje</Botao>
             </>
           )}
@@ -146,12 +149,17 @@ function Titulo({ k, t, d }: { k: string; t: string; d: string }) {
   return (<><p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">{k}</p><h1 className="mt-3 text-[2rem] leading-[1.12]">{t}</h1><p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{d}</p></>);
 }
 
-function PrevisaoDia({ meses, acordar, dormir }: { meses: number; acordar: string; dormir: string }) {
+/** O dia "ideal", sem nenhum registro: usado para mostrar o plano antes de começar e o plano de amanhã. */
+function previaDia(meses: number, acordar: string, dormir: string, ritualMin = 25) {
   const amanha = new Date(); amanha.setHours(0, 0, 0, 0); amanha.setDate(amanha.getDate() + 1);
-  const { blocos } = montarDia({ agora: amanha.getTime() + 60000, meses, ev: [], acordarPlanejado: acordar, dormirPlanejado: dormir, ritualMin: 25 });
+  return montarDia({ agora: amanha.getTime() + 60000, meses, ev: [], acordarPlanejado: acordar, dormirPlanejado: dormir, ritualMin });
+}
+
+function PrevisaoDia({ meses, acordar, dormir, titulo = "Um dia do plano", ritualMin = 25, blocos: dados }: { meses: number; acordar: string; dormir: string; titulo?: string; ritualMin?: number; blocos?: Bloco[] }) {
+  const blocos = dados ?? previaDia(meses, acordar, dormir, ritualMin).blocos;
   return (
     <div className="mt-6 rounded-[26px] bg-surface p-5 shadow-macia">
-      <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">O primeiro dia do plano</p>
+      <p className="inline-block rounded-full bg-lilas-t px-3 py-1 text-[12px] font-extrabold text-rosa-600">{titulo}</p>
       <div className="mt-2 divide-y divide-linha">
         {blocos.map((b) => (
           <div key={b.id} className="flex items-center gap-3 py-2.5">
@@ -183,7 +191,9 @@ function Programa({ ctx }: { ctx: Ctx }) {
   const toast = useToast();
   const plano = horaDeDormirHoje(horarios)!;
   const ritualMin = Math.max(15, Math.min(40, ritual.reduce((a, p) => a + (PASSOS_RITUAL[p]?.min ?? 4), 0)));
-  const dia = montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin });
+  const dia = montarDia({ agora, meses, ev, acordarPlanejado: horarios.acordar, dormirPlanejado: plano.hora, ritualMin, inicioT: horarios.inicioT });
+  const diaPlano = Math.max(1, Math.round((new Date(hojeISO() + "T12:00:00").getTime() - new Date(horarios.inicio + "T12:00:00").getTime()) / 864e5) + 1);
+  const seguidasNoHorario = (() => { let c = 0; for (const x of noites(ev, 7, agora).reverse()) { if (x.t === null) { if (c === 0) continue; break; } const d = new Date(x.t); const m = d.getHours() * 60 + d.getMinutes() + (d.getHours() < 12 ? 1440 : 0); if (m <= min(plano.hora) + 20) c++; else break; } return c; })();
   const semana = Math.max(1, Math.floor((new Date(hojeISO()).getTime() - new Date(horarios.inicio).getTime()) / (7 * 864e5)) + 1);
   const proxAula = AULAS.find((a) => !lidas.includes(a.id));
   const h = new Date(agora).getHours();
@@ -192,9 +202,19 @@ function Programa({ ctx }: { ctx: Ctx }) {
   const add = (e: "dorme" | "acorda", msg: string) => { setEv([...ls.get<Evento[]>("ac_diario", []), { t: Date.now(), e }]); toast(msg); };
   const desfazer = () => { const l = [...ls.get<Evento[]>("ac_diario", [])].sort((a, b) => a.t - b.t); if (!l.length) return; setEv(l.slice(0, -1)); toast("Último registro desfeito"); };
 
-  const dek = plano.chegou
-    ? `${nome} chegou ao horário ideal. Agora o trabalho é manter.`
-    : `Semana ${semana} do plano. ${plano.faltam} ${plano.faltam === 1 ? "ajuste" : "ajustes"} de 15 minutos até ${horarios.alvo}, com ${plano.boas} ${plano.boas === 1 ? "noite boa" : "noites boas"} até agora.`;
+  void semana;
+  const sit = dia.situacao;
+  const dormiuHoje = sit.tipo === "noite" && sit.desde && h >= 12 ? sit.desde : null;
+  const amanhaBerco = dormiuHoje ? previaDia(meses, horarios.acordar, plano.hora, ritualMin).berco : 0;
+  const dek = dormiuHoje
+    ? dia.novinho ? `Amanhã, a noite deve começar por volta das ${hhmm(amanhaBerco)}. Boa noite!` : `Amanhã o plano é dormir às ${hhmm(amanhaBerco)}. Boa noite!`
+    : dia.novinho
+    ? `Antes dos 4 meses não forçamos horário. O tempo acordado entre um sono e outro é de no máximo ${dur(dia.janelaMax)}, e a rotina se refaz a cada soneca.`
+    : plano.chegou
+      ? seguidasNoHorario >= 3 ? "Chegou! Agora o trabalho é manter 🎉" : `Este já é o horário certo para a idade. Agora é manter por 3 noites seguidas: ${seguidasNoHorario} de 3.`
+      : diaPlano <= 2 && plano.boas === 0
+        ? `Dia ${diaPlano} do plano. A cada 2 noites boas, o horário adianta 15 minutos até ${horarios.alvo}.`
+        : `Faltam ${plano.faltam} ${plano.faltam === 1 ? "ajuste" : "ajustes"} de 15 minutos para chegar às ${horarios.alvo}. ${plano.boas} ${plano.boas === 1 ? "noite boa" : "noites boas"} até agora.`;
 
   return (
     <div className="pb-8">
@@ -203,9 +223,9 @@ function Programa({ ctx }: { ctx: Ctx }) {
           {([["right-24 top-6", 0], ["right-10 top-24", 1], ["left-[45%] top-4", 1.8], ["right-36 bottom-8", 0.6]] as const).map(([p, d], i) => <Estrela key={i} className={`absolute h-3 w-3 animate-brilha ${p}`} cor="#fff3c4" style={{ animationDelay: `${d}s` }} />)}
           <Emoji e="🌙" className="absolute right-5 top-5 !h-14 !w-14" />
           <p className="relative text-[13px] font-extrabold opacity-80">Programa de sono</p>
-          <p className="relative mt-1 text-[15px] font-bold">{nome} dorme hoje às</p>
-          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{hhmm(dia.berco)}</p>
-          <p className="relative mt-3 text-[14px] leading-snug opacity-85">{dek}</p>
+          <p className="relative mt-1 pr-16 text-[15px] font-bold">{dormiuHoje ? `${nome} dormiu hoje às` : dia.novinho ? `A noite de ${nome} começa por volta das` : `${nome} dorme hoje às`}</p>
+          <p className="relative font-serif text-[3.4rem] leading-none tabular-nums">{hhmm(dormiuHoje ?? dia.berco)}</p>
+          <p className="relative mt-3 pr-4 text-[14px] leading-snug opacity-85">{dek}</p>
         </div>
       </header>
 
@@ -224,14 +244,16 @@ function Programa({ ctx }: { ctx: Ctx }) {
         <motion.div key={abaAtual} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="px-4 pt-3">
           {abaAtual === "Rotina" && (
             <div className="space-y-5">
-              <Rotina dia={dia} agora={agora} nome={nome} ritual={ritual} desfazer={desfazer} onAcao={(b) => {
+              <Rotina dia={dia} agora={agora} nome={nome} ritual={ritual} desfazer={desfazer} amanha={<PrevisaoDia meses={meses} acordar={horarios.acordar} dormir={horaDeDormirHoje(horarios)!.hora} ritualMin={ritualMin} titulo={dia.situacao.tipo === "noite" && new Date(agora).getHours() >= 12 ? "O plano de amanhã" : "O plano de hoje"} />}
+                corrigirAcordar={(hora: string) => { const [hh, mm] = hora.split(":").map(Number); const d = new Date(agora); d.setHours(hh, mm, 0, 0); setEv([...ls.get<Evento[]>("ac_diario", []), { t: d.getTime(), e: "acorda" as const }].sort((x, y) => x.t - y.t)); toast(`Anotado: ${nome} acordou às ${hora}.`); }}
+                onAcao={(b) => {
                 if (b.tipo === "acordar") add("acorda", `Bom dia! A rotina de ${nome} foi recalculada.`);
                 else if (b.tipo === "soneca") b.emCurso ? add("acorda", "Acordou da soneca. A próxima já foi calculada.") : add("dorme", "Soneca registrada. Bom descanso!");
                 else if (b.tipo === "ritual") setTocando(true);
                 else add("dorme", `Boa noite, ${nome}!`);
               }} />
 
-              {(h >= 18 || h < 6) && (
+              {(h >= 18 || h < 6) && dia.situacao.tipo === "dia" && (
                 <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2d2660] via-[#3b3480] to-[#1c1a3d] p-6 text-[#f2efff]">
                   <p className="text-[13px] font-extrabold opacity-70">Esta noite</p>
                   <p className={`${SERIF} mt-1 text-[1.6rem] leading-tight`}>Se {nome} acordar, toque aqui primeiro.</p>
@@ -279,43 +301,83 @@ function Programa({ ctx }: { ctx: Ctx }) {
 }
 
 /* ---------- A rotina de hoje ---------- */
-function Rotina({ dia, agora, nome, ritual, onAcao, desfazer }: { dia: ReturnType<typeof montarDia>; agora: number; nome: string; ritual: string[]; onAcao: (b: Bloco) => void; desfazer: () => void }) {
+function Rotina({ dia, agora, nome, ritual, onAcao, desfazer, amanha, corrigirAcordar }: { dia: ReturnType<typeof montarDia>; agora: number; nome: string; ritual: string[]; onAcao: (b: Bloco) => void; desfazer: () => void; amanha: React.ReactNode; corrigirAcordar: (hora: string) => void }) {
+  const [corrigindo, setCorrigindo] = useState(false);
+  const sit = dia.situacao;
   const detalhe = (b: Bloco) => {
-    if (b.tipo === "acordar") return b.real ? "início do dia" : "abra as cortinas e deixe a luz entrar";
+    if (b.tipo === "acordar") return b.real ? "início do dia" : b.estimado ? `por volta das ${hhmm(b.ini)} (estimado). Toque para corrigir` : "abra as cortinas e deixe a luz entrar";
     if (b.tipo === "soneca") {
       if (b.emCurso) return `dormindo há ${dur((agora - b.ini) / 6e4)}`;
       if (b.real && b.fim) return `dormiu ${dur((b.fim - b.ini) / 6e4)}`;
-      if (b.estado === "passou") return "não registrada";
+      if (b.estado === "passou") return "sem registro, tudo bem 💙";
       return `até ${hhmm(b.fim!)}, cerca de ${dur((b.fim! - b.ini) / 6e4)}`;
     }
     if (b.tipo === "ritual") return ritual.slice(0, 4).map((p) => PASSOS_RITUAL[p]?.nome.toLowerCase()).filter(Boolean).join(", ");
     return b.real ? "boa noite" : "sonolento, ainda de olhos abertos";
   };
-  const acao = (b: Bloco) => b.tipo === "acordar" ? `${nome} acordou` : b.tipo === "soneca" ? (b.emCurso ? "Acordou da soneca" : "Começou a soneca") : b.tipo === "ritual" ? "Começar o ritual guiado" : `${nome} dormiu`;
-  const icone = (b: Bloco): LucideIcon => b.tipo === "acordar" ? Sun : b.tipo === "soneca" ? Moon : b.tipo === "ritual" ? Sparkles : MoonStar;
+  const acao = (b: Bloco) => b.tipo === "acordar" ? `${nome} acordou` : b.tipo === "soneca" ? (b.emCurso ? `${nome} acordou` : "Começou a soneca") : b.tipo === "ritual" ? "Começar o ritual guiado" : `${nome} dormiu`;
+
+  if (sit.tipo !== "dia") {
+    const dormindo = sit.tipo === "noite";
+    return (
+      <section className="space-y-4">
+        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2d2660] via-[#3b3480] to-[#1c1a3d] p-6 text-[#f2efff] shadow-[0_18px_36px_-18px_rgba(40,30,120,.8)]">
+          {([["right-8 top-6", 0], ["right-24 top-14", 0.8], ["left-[55%] top-5", 1.6], ["right-12 bottom-24", 1.1]] as const).map(([p, d], i) => <Estrela key={i} className={`absolute h-3 w-3 animate-brilha ${p}`} cor="#fff3c4" style={{ animationDelay: `${d}s` }} />)}
+          <Emoji e={dormindo ? "🌙" : "🍼"} className="!block !h-12 !w-12" />
+          <p className={`${SERIF} mt-3 text-[1.7rem] leading-tight`}>{dormindo ? "Noite de sono" : "Acordou de madrugada"}</p>
+          <p className="mt-1 text-[15px] opacity-80">
+            {dormindo ? (sit.desde ? `${nome} dorme desde ${hhmm(sit.desde)}, há ${dur((agora - sit.desde) / 6e4)}.` : "Que seja uma noite tranquila.") : `Acordou às ${hhmm(sit.desde)}. Luz baixa, voz baixinha e poucas palavras.`}
+          </p>
+          {dormindo ? (
+            <motion.button whileTap={{ scale: 0.97 }} onClick={abrirMadrugada} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><MoonStar size={19} /> Acordou de madrugada</motion.button>
+          ) : (
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => onAcao({ id: "berco", tipo: "berco", titulo: "", ini: agora, real: false, estado: "agora" })} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#f2efff] py-4 text-[16px] font-extrabold text-[#2a2459]"><Moon size={19} /> Voltou a dormir</motion.button>
+          )}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={abrirSons} className="flex items-center justify-center gap-2 rounded-full bg-white/10 py-3 text-[15px] font-bold"><Music size={17} /> Sons</button>
+            <button onClick={abrirLuz} className="flex items-center justify-center gap-2 rounded-full bg-white/10 py-3 text-[15px] font-bold"><Lamp size={17} /> Luz noturna</button>
+          </div>
+        </div>
+        {amanha}
+        <button onClick={desfazer} className="mx-auto flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[13px] font-bold text-ink-mute shadow-macia"><Undo2 size={14} /> desfazer o último registro</button>
+      </section>
+    );
+  }
+
   return (
     <section>
       <div className="flex items-center justify-between px-1">
         <h2 className="text-[1.4rem]">A rotina de hoje</h2>
         <button onClick={desfazer} className="flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[13px] font-bold text-ink-mute shadow-macia"><Undo2 size={14} /> desfazer</button>
       </div>
+      {dia.antesDoInicio > 0 && (
+        <p className="mt-3 flex items-center gap-2.5 rounded-[20px] bg-surface-2 px-4 py-3 text-[14px] text-ink-soft"><Emoji e="💤" className="!h-5 !w-5 shrink-0" />Antes de você começar ficou para trás. O plano conta a partir de agora.</p>
+      )}
       <ol className="relative mt-3 space-y-2.5">
         {dia.blocos.map((b) => {
           const ativo = b.estado === "agora";
-          const feito = b.estado === "feito" || b.estado === "passou";
+          const feito = b.estado === "feito";
+          const podeCorrigir = b.tipo === "acordar" && b.estimado;
           return (
-            <li key={b.id} className={cx("rounded-[24px] bg-surface p-4 transition-colors", ativo ? "shadow-[0_16px_34px_-16px_rgba(111,95,224,.55)] ring-2 ring-rosa-300" : "shadow-macia", feito && "opacity-60")}>
-              <div className="flex items-center gap-3.5">
+            <li key={b.id} className={cx("rounded-[24px] bg-surface p-4 transition-colors", ativo ? "shadow-[0_16px_34px_-16px_rgba(111,95,224,.55)] ring-2 ring-rosa-300" : "shadow-macia", feito && "opacity-70")}>
+              <button disabled={!podeCorrigir} onClick={() => setCorrigindo((v) => !v)} className="flex w-full items-center gap-3.5 text-left disabled:cursor-default">
                 <span className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", b.tipo === "acordar" ? "bg-manteiga-t" : b.tipo === "soneca" ? "bg-azul-t" : b.tipo === "ritual" ? "bg-rosa-t" : "bg-lilas-t")}><Emoji e={EMO[b.tipo]} className="!h-7 !w-7" /></span>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-[17px] font-extrabold leading-tight">{b.titulo}{b.estado === "feito" && <Check size={16} className="text-salvia-600" strokeWidth={3} />}</p>
-                  <p className="mt-0.5 text-[14px] leading-snug text-ink-soft">{detalhe(b)}</p>
-                </div>
-                <div className="text-right">
-                  <p className={`${SERIF} text-[1.35rem] leading-none tabular-nums`}>{hhmm(b.ini)}</p>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[17px] font-extrabold leading-tight">{b.titulo}{feito && <Check size={16} className="text-salvia-600" strokeWidth={3} />}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-ink-soft">{detalhe(b)}</span>
+                </span>
+                <span className="text-right">
+                  <span className={`${SERIF} block text-[1.35rem] leading-none tabular-nums`}>{b.estimado ? "~" : ""}{hhmm(b.ini)}</span>
                   {ativo && <span className="mt-1 inline-block rounded-full bg-rosa-400 px-2 py-0.5 text-[11px] font-extrabold text-white noite:text-[#17142b]">agora</span>}
+                </span>
+              </button>
+              {podeCorrigir && corrigindo && (
+                <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 p-3">
+                  <span className="text-[14px] font-bold text-ink-soft">{nome} acordou às</span>
+                  <input type="time" defaultValue={hhmm(b.ini)} id="corrigir-acordar" className="flex-1 rounded-xl border-2 border-linha bg-surface px-3 py-2 text-[16px] font-bold outline-none focus:border-rosa-300" />
+                  <button onClick={() => { const v = (document.getElementById("corrigir-acordar") as HTMLInputElement)?.value; if (v) { corrigirAcordar(v); setCorrigindo(false); } }} className="rounded-xl bg-rosa-400 px-3.5 py-2 text-[14px] font-extrabold text-white noite:text-[#17142b]">Salvar</button>
                 </div>
-              </div>
+              )}
               {ativo && (
                 <motion.button whileTap={{ scale: 0.97 }} onClick={() => onAcao(b)} className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3.5 text-[16px] font-extrabold text-white shadow-[0_12px_24px_-12px_rgba(111,95,224,.8)] noite:text-[#17142b]">
                   {b.tipo === "ritual" ? <Play size={17} fill="currentColor" /> : null}{acao(b)}
@@ -326,7 +388,7 @@ function Rotina({ dia, agora, nome, ritual, onAcao, desfazer }: { dia: ReturnTyp
         })}
       </ol>
       {dia.nota && <p className="mt-3 flex gap-3 rounded-[22px] bg-manteiga-t p-4 text-[15px] leading-snug text-ink"><Emoji e="💡" className="!h-6 !w-6 shrink-0" />{dia.nota}</p>}
-      <p className="mt-3 px-1 text-[13px] leading-relaxed text-ink-mute">A rotina usa as janelas de sono da idade e se refaz sozinha a cada sono que você registra aqui ou no botão +.</p>
+      <p className="mt-3 px-1 text-[13px] leading-relaxed text-ink-mute">{dia.novinho ? "Antes dos 4 meses a rotina segue as janelas de sono da idade" : "A rotina usa as janelas de sono da idade"} e se refaz sozinha a cada sono que você registra aqui ou no botão +.</p>
     </section>
   );
 }
@@ -406,16 +468,39 @@ function Progresso({ ctx, ev, horarios, plano, abrir }: { ctx: Ctx; ev: Evento[]
   const pts = ns.map((x, i) => ({ x: 16 + (i * (W - 32)) / 13, m: x.t ? (() => { const d = new Date(x.t); let m = d.getHours() * 60 + d.getMinutes(); if (m < 12 * 60) m += 1440; return m; })() : null }));
   const alvoM = min(horarios.alvo);
   const comDados = pts.filter((p) => p.m !== null);
+  const novinho = (idadeMeses(ctx.bebe?.nasc) ?? 6) < 4;
+  const nNoites = comDados.length;
+  if (nNoites < 3) {
+    return (
+      <section className="space-y-4">
+        <div className="rounded-[28px] bg-gradient-to-br from-[#2d2660] via-[#3b3480] to-[#1c1a3d] p-6 text-center text-[#f2efff]">
+          <div className="flex justify-center gap-4">
+            {[0, 1, 2].map((i) => <span key={i} className={cx("transition-opacity", i < nNoites ? "opacity-100" : "opacity-25 grayscale")}><Emoji e="🌙" className="!h-12 !w-12" /></span>)}
+          </div>
+          <p className={`${SERIF} mt-4 text-[1.5rem] leading-tight`}>O progresso de {nome} aparece aqui em 3 noites</p>
+          <p className="mt-2 text-[15px] opacity-80">{nNoites} de 3 noites registradas</p>
+        </div>
+        <p className="flex gap-3 rounded-[22px] bg-manteiga-t p-4 text-[15px] leading-snug"><Emoji e="💡" className="!h-6 !w-6 shrink-0" />Toque em "dormiu" quando {nome} pegar no sono à noite. Com 3 noites, o app mostra a hora de dormir e os despertares de cada noite.</p>
+        {degraus && (
+          <div className="rounded-[28px] bg-surface p-5 shadow-macia">
+            <div className="flex items-center justify-between"><h2 className="text-[1.35rem]">A escada <Emoji e="🪜" /></h2><button onClick={() => abrir("escada")} className="rounded-full bg-lilas-t px-3.5 py-1.5 text-[14px] font-extrabold text-rosa-600">Abrir</button></div>
+            <p className="mt-2 text-[1.05rem] font-extrabold leading-tight">Degrau {degrau + 1}: {degraus[degrau]?.titulo}</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{degraus[degrau]?.como}</p>
+          </div>
+        )}
+      </section>
+    );
+  }
   return (
     <section className="space-y-4">
       <div className="rounded-[28px] bg-surface p-5 shadow-macia">
-        <h2 className="text-[1.35rem]">Rumo às {horarios.alvo} <Emoji e="🌙" /></h2>
+        <h2 className="text-[1.35rem]">{novinho ? "Que horas dormiu" : `Rumo às ${horarios.alvo}`} <Emoji e="🌙" /></h2>
         <p className="mt-1 text-[14px] text-ink-soft">A hora em que {nome} pegou no sono em cada noite das últimas duas semanas.</p>
         {comDados.length ? (
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="img" aria-label="Gráfico da hora de dormir nas últimas duas semanas">
             {[18, 19, 20, 21, 22, 23].map((hh) => <g key={hh}><line x1={16} x2={W - 16} y1={y(hh * 60)} y2={y(hh * 60)} stroke="var(--line)" /><text x={W - 14} y={y(hh * 60) - 3} textAnchor="end" fontSize="10" fill="var(--ink-mute)">{hh}h</text></g>)}
-            <line x1={16} x2={W - 16} y1={y(alvoM)} y2={y(alvoM)} stroke="var(--color-rosa-400)" strokeWidth={2} strokeDasharray="5 5" />
-            <text x={16} y={y(alvoM) - 5} fontSize="10" fill="var(--color-rosa-400)" fontWeight="800">meta {horarios.alvo}</text>
+            {!novinho && <><line x1={16} x2={W - 16} y1={y(alvoM)} y2={y(alvoM)} stroke="var(--color-rosa-400)" strokeWidth={2} strokeDasharray="5 5" />
+            <text x={16} y={y(alvoM) - 5} fontSize="10" fill="var(--color-rosa-400)" fontWeight="800">meta {horarios.alvo}</text></>}
             <polyline fill="none" stroke="var(--color-azul-400)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" points={comDados.map((p) => `${p.x},${y(p.m!)}`).join(" ")} />
             {comDados.map((p, i) => <circle key={i} cx={p.x} cy={y(p.m!)} r={4.5} fill="var(--surface)" stroke="var(--color-azul-400)" strokeWidth={2.5} />)}
             <text x={16} y={H - 4} fontSize="10" fill="var(--ink-mute)">há 14 dias</text>
@@ -425,8 +510,8 @@ function Progresso({ ctx, ev, horarios, plano, abrir }: { ctx: Ctx; ev: Evento[]
       </div>
 
       <div>
-        <div className="grid grid-cols-3 gap-2.5">
-          {[["🌟", String(seguidas), "noites boas seguidas", "bg-manteiga-t"], ["🪜", plano.chegou ? "0" : String(plano.faltam), "ajustes até a meta", "bg-lilas-t"], ["🌙", desp === null ? "–" : desp.toFixed(1).replace(".", ","), "despertares por noite", "bg-azul-t"]].map(([e, v, r, tom]) => (
+        <div className="flex gap-2.5 [&>*]:flex-1">
+          {([["🌟", String(seguidas), "noites boas seguidas", "bg-manteiga-t"], ...(novinho ? [] : [["🪜", plano.chegou ? "0" : String(plano.faltam), "ajustes até a meta", "bg-lilas-t"]]), ...(desp === null ? [] : [["🌙", desp.toFixed(1).replace(".", ","), "despertares por noite", "bg-azul-t"]])] as string[][]).map(([e, v, r, tom]) => (
             <div key={r} className={cx("rounded-[24px] p-3.5", tom)}>
               <Emoji e={e} className="!h-6 !w-6" />
               <p className={`${SERIF} mt-1 text-[2rem] leading-none`}>{v}</p>
@@ -434,7 +519,7 @@ function Progresso({ ctx, ev, horarios, plano, abrir }: { ctx: Ctx; ev: Evento[]
             </div>
           ))}
         </div>
-        <p className="mt-3 px-1 text-[13px] text-ink-mute">Hoje a hora de dormir é {hm(min(plano.hora))}. Noite boa é quando ele pega no sono em até 15 minutos, marcado no check-in da manhã.</p>
+        <p className="mt-3 px-1 text-[13px] text-ink-mute">{novinho ? "" : `Hoje a hora de dormir é ${hm(min(plano.hora))}. `} Noite boa é quando ele pega no sono em até 15 minutos, marcado no check-in da manhã.</p>
       </div>
 
       {degraus && (

@@ -132,10 +132,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {msg && (
           <motion.div
             key={msg.id}
-            initial={{ opacity: 0, y: 20, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: 10, x: "-50%" }}
-            className="fixed bottom-[calc(108px+env(safe-area-inset-bottom))] left-1/2 z-50 whitespace-nowrap rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-fundo shadow-lg"
+            initial={{ opacity: 0, y: -24, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: -16, x: "-50%" }}
+            className="pointer-events-none fixed left-1/2 top-[calc(12px+env(safe-area-inset-top))] z-[60] max-w-[92vw] rounded-full bg-surface px-5 py-2.5 text-center text-sm font-extrabold text-ink shadow-[0_12px_30px_-10px_rgba(108,92,231,.55)] ring-1 ring-linha"
           >
-            {comEmoji(msg.t)}
+            {comEmoji("💗")} {comEmoji(msg.t)}
           </motion.div>
         )}
       </AnimatePresence>

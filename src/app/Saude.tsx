@@ -344,9 +344,29 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
   const proxima = pendentes.find((v) => iso(dataSugerida(nasc, v.meses)) >= hoje) ?? null;
   const passaram = pendentes.filter((v) => iso(dataSugerida(nasc, v.meses)) < hoje);
   const total = VACINAS_CRIANCA.length, feitas = total - pendentes.length;
-  const aberto = (m: number) => abertos[m] ?? (m === proxima?.meses || passaram.some((v) => v.meses === m));
+  const [resposta, setResposta] = useLocal<"sim" | "algumas" | "naosei" | null>("ac_vac_resposta", null);
+  const atrasadas = passaram.filter((v) => (new Date(hoje).getTime() - dataSugerida(nasc, v.meses).getTime()) / 864e5 > 30);
+  const aberto = (m: number) => abertos[m] ?? (m === proxima?.meses || (resposta === "algumas" && passaram.some((v) => v.meses === m)));
+  const emDia = () => {
+    const novo = { ...tomadas };
+    for (const v of passaram) novo[v.id] = { data: iso(dataSugerida(nasc, v.meses)) };
+    setTomadas(novo); setResposta("sim"); toast("Prontinho! Vacinas marcadas em dia 💉");
+  };
   return (
     <Secao titulo="Vacinas" emoji="💉">
+      {resposta === null && passaram.length > 0 ? (
+        <div className="rounded-[24px] bg-gradient-to-br from-salvia-t to-azul-t p-5">
+          <p className="text-[1.15rem] font-extrabold leading-tight">As vacinas de {nome} estão em dia?</p>
+          <p className="mt-1 text-[14px] text-ink-soft">Assim o app já mostra só o que vem pela frente.</p>
+          <div className="mt-4 space-y-2">
+            <button onClick={emDia} className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#a79bff] to-[#7f6ff0] py-3.5 text-[15px] font-extrabold text-white noite:text-[#17142b]"><Emoji e="✅" /> Sim, estão em dia</button>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => setResposta("algumas")} className="rounded-full bg-surface py-3 text-[14px] font-bold shadow-macia">Algumas faltando</button>
+              <button onClick={() => setResposta("naosei")} className="rounded-full bg-surface py-3 text-[14px] font-bold shadow-macia">Não sei, vou conferir</button>
+            </div>
+          </div>
+        </div>
+      ) : (
       <Cartao tom="salvia" className="!p-4">
         <div className="flex items-center gap-3">
           <div className="relative h-14 w-14 shrink-0">
@@ -355,10 +375,12 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
           </div>
           <div className="min-w-0 text-sm">
             {proxima ? <><p className="font-bold">Próxima: {comEmoji(proxima.nome)}</p><p className="text-ink-soft">{comEmoji(proxima.dose)} · a partir de {comEmoji(dataSugerida(nasc, proxima.meses).toLocaleDateString("pt-BR"))}</p></> : <p className="font-bold">Calendário até 4 anos completo <Emoji e="🎉" /></p>}
-            {passaram.length > 0 && <p className="mt-1 font-bold text-rosa-600 noite:text-rosa-200">{comEmoji(passaram.length)} dose{comEmoji(passaram.length > 1 ? "s" : "")} com data sugerida já passada: confira a caderneta e marque aqui.</p>}
+            {resposta === "naosei" && passaram.length > 0 && <p className="mt-1 text-ink-soft">Confira a caderneta quando puder <Emoji e="💙" /></p>}
+            {resposta !== "naosei" && atrasadas.length > 0 && <p className="mt-1 text-ink-soft">{atrasadas.length === 1 ? `${atrasadas[0].nome} ainda não foi marcada.` : `${atrasadas.length} doses ainda não foram marcadas.`} Vale confirmar no posto <Emoji e="💙" /></p>}
           </div>
         </div>
       </Cartao>
+      )}
       <div className="mt-2.5 space-y-2">
         {grupos.map((m) => {
           const doses = VACINAS_CRIANCA.filter((v) => v.meses === m);

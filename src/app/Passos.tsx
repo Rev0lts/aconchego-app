@@ -78,13 +78,17 @@ export function CartaoBackup() {
 export function LembreteBackup() {
   const [ult] = useLocal<number | null>("ac_ultimo_backup", null);
   const [adiado, setAdiado] = useLocal<number>("ac_backup_adiado", 0);
-  const temDados = ls.get<unknown[]>("ac_regs", []).length > 20 || ls.get<unknown[]>("ac_docs", []).length > 0;
+  const [desde] = useLocal<number>("ac_desde", Date.now());
+  useEffect(() => { if (!localStorage.getItem("ac_desde")) ls.set("ac_desde", Date.now()); }, []);
+  const usoDias = (Date.now() - desde) / 864e5;
+  const temDados = ls.get<unknown[]>("ac_regs", []).length + ls.get<unknown[]>("ac_diario", []).length > 0 || ls.get<unknown[]>("ac_docs", []).length > 0;
   const dias = ult ? (Date.now() - ult) / 864e5 : 999;
-  if (!temDados || dias < 14 || Date.now() - adiado < 3 * 864e5) return null;
+  if (!temDados || usoDias < 7 || dias < 14 || Date.now() - adiado < 3 * 864e5) return null;
+  const nome = ls.get<{ nome?: string } | null>("ac_bebe", null)?.nome ?? "seu bebê";
   return (
     <Cartao tom="azul" className="flex items-center gap-3">
       <CloudUpload className="shrink-0 text-azul-400" />
-      <p className="flex-1 text-sm"><b>{comEmoji(ult ? `Faz ${Math.floor(dias)} dias da última cópia.` : "Você ainda não fez uma cópia.")}</b> Salve para não perder fotos e registros.</p>
+      <p className="flex-1 text-sm">{ult ? <><b>Faz {Math.floor(dias)} dias da última cópia.</b> Salve de novo para não perder fotos e registros.</> : <><b>Você já tem {Math.floor(usoDias / 7) <= 1 ? "1 semana" : `${Math.floor(usoDias / 7)} semanas`} de memórias de {nome}.</b> Que tal guardar uma cópia? <Emoji e="💾" /></>}</p>
       <div className="flex flex-col items-end gap-1">
         <button onClick={() => salvarBackup()} className="rounded-full bg-surface px-3 py-1.5 text-xs font-extrabold">Salvar</button>
         <button onClick={() => setAdiado(Date.now())} className="text-[11px] font-bold text-ink-mute">depois</button>
@@ -110,7 +114,7 @@ export function PrimeirosPassos({ ctx }: { ctx: Ctx }) {
   const [ok, setOk] = useLocal("ac_passos_ok", false);
   const foto = useFoto("bebe");
   const navigate = useNavigate();
-  useLocal("ac_regs", []); useLocal("ac_agenda", []); useLocal("ac_vac_sus", {}); useLocal("ac_ultimo_backup", null); useLocal("ac_sono_setup", 0); useLocal("ac_docs", []); useLocal("ac_mala", {});
+  useLocal("ac_regs", []); useLocal("ac_agenda", []); useLocal("ac_vac_sus", {}); useLocal("ac_ultimo_backup", null); useLocal("ac_sono_setup", 0); useLocal("ac_docs", []); useLocal("ac_mala", {}); useLocal("ac_vac_resposta", null);
   if (ok) return null;
   const gest = !!ctx.bebe?.gestante;
   const tem = (k: string) => { const v = ls.get<unknown>(k, null); return Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.keys(v).length > 0 : !!v; };
@@ -119,14 +123,11 @@ export function PrimeirosPassos({ ctx }: { ctx: Ctx }) {
     { f: tem("ac_agenda"), t: "Marcar a próxima consulta do pré-natal", acao: () => navigate("/app/agenda") },
     { f: tem("ac_docs"), t: "Fotografar um exame ou ultrassom", acao: () => navigate("/app/saude") },
     { f: tem("ac_mala"), t: "Começar a mala da maternidade", acao: () => navigate("/app/preparo") },
-    { f: tem("ac_ultimo_backup"), t: "Fazer a primeira cópia de segurança", acao: () => navigate("/app/perfil") },
   ] : [
     { f: instalado(), t: "Colocar o app na tela inicial", acao: abrirInstalar },
     { f: !!foto, t: `Pôr uma foto de ${ctx.bebe?.nome}`, acao: () => navigate("/app/perfil") },
-    { f: tem("ac_regs") || tem("ac_diario"), t: "Registrar a primeira mamada ou soneca", acao: () => window.dispatchEvent(new CustomEvent("ac-registrar", { detail: null })) },
-    { f: tem("ac_vac_sus"), t: "Marcar as vacinas que já tomou", acao: () => navigate("/app/saude") },
-    ...(ctx.tem("sono") ? [{ f: ls.get<number>("ac_sono_setup", 0) >= 3, t: "Montar o plano de sono (5 min)", acao: () => navigate("/app/sono") }] : []),
-    { f: tem("ac_ultimo_backup"), t: "Fazer a primeira cópia de segurança", acao: () => navigate("/app/perfil") },
+    ...(ctx.tem("sono") ? [{ f: ls.get<number>("ac_sono_setup", 0) >= 3, t: "Montar o plano de sono (1 min)", acao: () => navigate("/app/sono") }] : []),
+    { f: tem("ac_vac_resposta") || tem("ac_vac_sus"), t: "Conferir as vacinas", acao: () => navigate("/app/saude") },
   ];
   const feitos = passos.filter((p) => p.f).length;
   if (feitos === passos.length) return null;
