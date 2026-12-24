@@ -122,7 +122,7 @@ function Configurar({ ctx }: { ctx: Ctx }) {
               <Botao className="mt-8 w-full text-[17px]" onClick={() => setPasso(1)}>Começar <ArrowRight size={18} /></Botao>
             </>
           )}
-          {passo === 1 && (<><Titulo k="Pergunta 1 de 4" t={`A que horas ${nome} costuma acordar de manhã?`} d="Escolha o horário mais comum. É ele que vai ancorar o dia." />{opcoes(ACORDAR, acordar, setAcordar)}</>)}
+          {passo === 1 && (<><Titulo k="Pergunta 1 de 4" t={`A que horas ${nome} costuma acordar de manhã?`} d="Escolha o horário mais comum. Esse horário vai ancorar o dia." />{opcoes(ACORDAR, acordar, setAcordar)}</>)}
           {passo === 2 && (<><Titulo k="Pergunta 2 de 4" t={`E a que horas ${nome} pega no sono à noite, hoje?`} d="A hora em que ele realmente dorme, não a hora em que você começa a tentar." />{opcoes(DORME, dorme, setDorme)}</>)}
           {passo === 3 && (<><Titulo k="Pergunta 3 de 4" t={`Como ${nome} pega no sono hoje?`} d="Sem certo ou errado. Isso define o primeiro degrau da escada." />{lista(ASSOC, assoc, setAssoc)}</>)}
           {passo === 4 && (<><Titulo k="Pergunta 4 de 4" t="O que mais cansa vocês hoje?" d="Vamos começar por aí." />{lista(PRINCIPAL.map((t, i) => ({ id: i, t })), principal, setPrincipal)}</>)}

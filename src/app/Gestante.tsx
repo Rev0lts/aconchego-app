@@ -1,3 +1,5 @@
+import { SexoEscolha } from "./Boas";
+import type { Sexo } from "../lib/genero";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -120,6 +122,7 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
 
 function Nasceu({ aberta, fechar, nomeAtual, dpp }: { aberta: boolean; fechar: () => void; nomeAtual: string; dpp: string }) {
   const [nome, setNome] = useState(nomeAtual);
+  const [sexoN, setSexoN] = useState<Sexo | undefined>(ls.get<{ sexo?: Sexo } | null>("ac_bebe", null)?.sexo);
   const [data, setData] = useState(hojeISO() < dpp ? hojeISO() : hojeISO());
   const [festa, setFesta] = useState(false);
   return (
@@ -127,18 +130,19 @@ function Nasceu({ aberta, fechar, nomeAtual, dpp }: { aberta: boolean; fechar: (
       <div className="space-y-4 text-center">
         <Confete ativo={festa} />
         <p className="text-5xl"><Emoji e="🎉" /></p>
-        <h2 className="text-2xl font-semibold">Parabéns! Bem-vindo ao mundo{comEmoji(nome ? `, ${nome}` : "")}!</h2>
+        <h2 className="text-2xl font-semibold">Parabéns! {sexoN === "menina" ? "Bem-vinda" : "Bem-vindo"} ao mundo{comEmoji(nome ? `, ${nome}` : "")}!</h2>
         <p className="text-ink-soft">Agora o Aconchego vira o app do bebê: registro de mamadas, sono, vacinas e memórias. Suas consultas, fotos e anotações continuam aqui.</p>
         <div className="space-y-3 text-left">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome ou apelido" className={inputCls} /></Campo>
           <Campo rot="Data de nascimento"><input type="date" max={hojeISO()} value={data} onChange={(e) => setData(e.target.value)} className={inputCls} /></Campo>
+          <div><p className="mb-1.5 text-sm font-bold text-ink-soft">É menina ou menino?</p><SexoEscolha valor={sexoN} mudar={setSexoN} /></div>
         </div>
-        <Botao className="w-full text-lg" disabled={!nome.trim() || !data} onClick={() => {
+        <Botao className="w-full text-lg" disabled={!nome.trim() || !data || !sexoN} onClick={() => {
           setFesta(true);
           const mem = ls.get<Record<string, unknown>>("ac_memorias", {});
           ls.set("ac_memorias", { ...mem, nasceu: { data, nota: undefined } });
           ls.set("ac_gestacao_fim", { dpp, nasceu: data });
-          setTimeout(() => { ls.set("ac_bebe", { nome: nome.trim(), nasc: data }); location.href = "/app"; }, 1400);
+          setTimeout(() => { ls.set("ac_bebe", { nome: nome.trim(), nasc: data, sexo: sexoN }); location.href = "/app"; }, 1400);
         }}>Começar o app do bebê</Botao>
       </div>
     </Folha>

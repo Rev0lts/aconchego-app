@@ -1,3 +1,5 @@
+import { SexoEscolha } from "./Boas";
+import type { Sexo } from "../lib/genero";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useRef, useState } from "react";
 import { Camera, ChevronRight, LogOut, Moon, Smartphone, Sun } from "lucide-react";
@@ -21,7 +23,8 @@ export function FotoBebe({ tamanho = 64, className = "" }: { tamanho?: number; c
 }
 
 export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; alternar: () => void } }) {
-  const [bebe, setBebe] = useLocal<{ nome: string; nasc: string; gestante?: boolean } | null>("ac_bebe", null);
+  const [bebe, setBebe] = useLocal<{ nome: string; nasc: string; gestante?: boolean; sexo?: Sexo } | null>("ac_bebe", null);
+  const [sexo, setSexo] = useState<Sexo | undefined>(bebe?.sexo);
   const gest = !!bebe?.gestante;
   const [nome, setNome] = useState(bebe?.nome ?? "");
   const [nasc, setNasc] = useState(bebe?.nasc ?? "");
@@ -44,8 +47,9 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
         </Cartao>
         <Cartao className="space-y-3">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder={gest ? "Ainda sem nome? Tudo bem" : ""} className={inputCls} /></Campo>
+          <div><p className="mb-1.5 text-sm font-bold text-ink-soft">{gest ? "Menina ou menino?" : "Sexo"}</p><SexoEscolha valor={sexo} mudar={setSexo} gest={gest} /></div>
           <Campo rot={gest ? "Data prevista do parto" : "Data de nascimento"}><input type="date" {...(gest ? { min: hojeISO() } : { max: hojeISO() })} value={nasc} onChange={(e) => setNasc(e.target.value)} className={inputCls} /></Campo>
-          <Botao className="w-full" disabled={(!gest && !nome.trim()) || !nasc} onClick={() => { setBebe(gest ? { nome: nome.trim(), nasc, gestante: true } : { nome: nome.trim(), nasc }); toast("Dados salvos"); }}>Salvar</Botao>
+          <Botao className="w-full" disabled={(!gest && !nome.trim()) || !nasc} onClick={() => { setBebe(gest ? { nome: nome.trim(), nasc, gestante: true, sexo } : { nome: nome.trim(), nasc, sexo }); toast("Dados salvos"); }}>Salvar</Botao>
         </Cartao>
         {!gest && (
           <Link to="/app/memorias" className="block">
@@ -58,7 +62,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
           <button onClick={abrirInstalar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold"><Smartphone size={20} /> Colocar na tela inicial</button>
           <button onClick={tema.alternar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold">
             {tema.noite ? <Sun size={20} /> : <Moon size={20} />} {comEmoji(tema.noite ? "Usar modo dia" : "Usar modo noite")}
-            <span className="ml-auto text-xs font-semibold text-ink-mute">o app escurece sozinho das 20h às 6h</span>
+            <span className="ml-auto text-xs font-semibold text-ink-mute">o app escurece automaticamente das 20h às 6h</span>
           </button>
           <button onClick={() => { ["ac_token", "ac_cache"].forEach((k) => ls.del(k)); location.href = "/app"; }} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left font-bold text-rosa-600">
             <LogOut size={20} /> Sair

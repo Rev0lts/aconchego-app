@@ -118,11 +118,11 @@ function Calendario({ nome, novo: abrirNovo = false, gest = false }: { nome: str
             <div className="space-y-1.5 px-1 text-sm">
               <p><Emoji e="📅" /> {comEmoji(dataBonita(detalhe.data))} às {comEmoji(detalhe.hora)}</p>
               {detalhe.local && <p className="flex items-center gap-1.5"><MapPin size={14} /> {comEmoji(detalhe.local)}</p>}
-              {detalhe.notas && <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3">{comEmoji(detalhe.notas)}</p>}
+              {detalhe.notas && <p data-texto-livre className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3">{comEmoji(detalhe.notas)}</p>}
             </div>
             <div className="rounded-[24px] bg-lilas-t p-4">
               <p className="font-bold"><Emoji e="⏰" /> Receber o lembrete no celular</p>
-              <p className="mt-1 text-sm text-ink-soft">Adicione ao calendário do seu celular e ele avisa {comEmoji(detalhe.lembrete ? `${detalhe.lembrete >= 1440 ? `${detalhe.lembrete / 1440} dia antes` : `${detalhe.lembrete >= 60 ? `${detalhe.lembrete / 60}h` : `${detalhe.lembrete} min`} antes`}` : "na hora")}, mesmo com o app fechado.</p>
+              <p className="mt-1 text-sm text-ink-soft">Adicione ao calendário do seu celular e o celular avisa {comEmoji(detalhe.lembrete ? `${detalhe.lembrete >= 1440 ? `${detalhe.lembrete / 1440} dia antes` : `${detalhe.lembrete >= 60 ? `${detalhe.lembrete / 60}h` : `${detalhe.lembrete} min`} antes`}` : "na hora")}, mesmo com o app fechado.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Botao variante="claro" className="!py-3 text-sm" onClick={() => baixarICS(detalhe, nome)}><CalendarPlus size={16} /> iPhone / outros</Botao>
                 <Botao variante="claro" className="!py-3 text-sm" href={linkGoogle(detalhe, nome)} alvo="_blank">Google Agenda</Botao>
@@ -222,7 +222,7 @@ function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; n
                 </button>
               )}
               <div className="min-w-0 flex-1">
-                <p className={cx("whitespace-pre-wrap", n.resolvida && "text-ink-mute line-through")}>{comEmoji(n.texto)}</p>
+                <p data-texto-livre className={cx("whitespace-pre-wrap", n.resolvida && "text-ink-mute line-through")}>{comEmoji(n.texto)}</p>
                 <p className="mt-1 text-xs text-ink-mute">{comEmoji(new Date(n.t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }))} · {comEmoji(new Date(n.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }))}</p>
               </div>
               <button aria-label="Excluir" onClick={() => { if (confirm("Excluir?")) remover(n.id); }} className="text-ink-mute"><Trash2 size={16} /></button>

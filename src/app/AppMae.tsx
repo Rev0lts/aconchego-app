@@ -1,3 +1,4 @@
+import { vigiarGenero, type Sexo } from "../lib/genero";
 import { comEmoji } from "../lib/emoji";
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -22,7 +23,7 @@ import { GuiaInstalar } from "./Passos";
 import { Navegacao } from "./Menu";
 import ModoMadrugada from "./Madrugada";
 
-export type Bebe = { nome: string; nasc: string; gestante?: boolean };
+export type Bebe = { nome: string; nasc: string; gestante?: boolean; sexo?: Sexo };
 export type Ctx = { sessao: Sessao; bebe: Bebe | null; tem: (m: string) => boolean; itens: (m: string) => any[]; checkout: (m: string) => string };
 
 function useTemaNoite() {
@@ -50,6 +51,7 @@ export default function AppMae() {
   const [token, setToken] = useLocal<string | null>("ac_token", null);
   const [sessao, setSessao] = useLocal<Sessao | null>("ac_cache", null);
   const [bebe] = useLocal<Bebe | null>("ac_bebe", null);
+  useEffect(() => vigiarGenero(bebe?.sexo), [bebe?.sexo]);
   const [erroRede, setErroRede] = useState(false);
   const tema = useTemaNoite();
   useEffect(() => { const t = setTimeout(() => sessionStorage.removeItem("ac_recarregou"), 5000); return () => clearTimeout(t); }, []);

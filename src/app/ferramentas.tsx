@@ -267,7 +267,7 @@ export function HoraDormir({ ctx, concluir, feita }: P) {
             )))}
           </div>
           <p className="mt-3 text-sm text-ink-soft">
-            {comEmoji(hoje.chegou ? `Chegou ao horário ideal. Agora é manter ${h.alvo}.` : `Faltam ${hoje.faltam} ajustes de 15 minutos. Cada 2 noites em que ${nome} dormir em até 15 minutos, o app antecipa sozinho. Noites boas até agora: ${hoje.boas}.`)}
+            {comEmoji(hoje.chegou ? `Chegou ao horário ideal. Agora é manter ${h.alvo}.` : `Faltam ${hoje.faltam} ajustes de 15 minutos. Cada 2 noites em que ${nome} dormir em até 15 minutos, o app antecipa automaticamente. Noites boas até agora: ${hoje.boas}.`)}
           </p>
         </div>
         {!feita && <Botao className="w-full" onClick={concluir}>Entendi o meu horário</Botao>}
@@ -428,7 +428,7 @@ export function Escada({ ctx, concluir, feita }: P) {
             </div>
             <div className="flex-1">
               <p className="font-bold">{comEmoji(pronta ? `${nome} conquistou este degrau!` : `${boas} de 2 noites boas`)}</p>
-              <p className="text-sm text-ink-soft">{comEmoji(pronta ? `Próximo: ${prox.titulo.toLowerCase()}.` : "Uma noite boa é dormir em até 15 minutos. O check-in da manhã conta sozinho.")}</p>
+              <p className="text-sm text-ink-soft">{comEmoji(pronta ? `Próximo: ${prox.titulo.toLowerCase()}.` : "Uma noite boa é dormir em até 15 minutos. O check-in da manhã conta automaticamente.")}</p>
             </div>
           </div>
           {pronta ? (

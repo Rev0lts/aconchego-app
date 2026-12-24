@@ -9,12 +9,13 @@ import { CheckinManha } from "./ferramentas";
 import { PASSOS_RITUAL, RITUAL_PADRAO, abrirMadrugada, horaDeDormirHoje, type Horarios } from "./metodo";
 import { abrirRegistro, ladoSugerido } from "./Registrar";
 import { FotoBebe } from "./Perfil";
+import { SexoEscolha } from "./Boas";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, useAgenda, useRegistros, useRemedios, type Registro } from "../lib/dados";
 import { abrirLuz, abrirSons } from "../lib/sons";
 import { compartilharResumo } from "../lib/resumo";
 import { montarDia, type Bloco } from "../lib/rotina";
 import { VACINAS_CRIANCA, dataSugerida } from "../lib/vacinas";
-import { dur, hhmm, hojeISO, useAgora, useLocal } from "../lib/store";
+import { dur, hhmm, hojeISO, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses, idadeTexto, janelaPara, sessoes } from "../lib/sono";
 import { Emoji } from "../lib/emoji";
 import { Estrela, Lua, Nuvem, cx, useToast } from "../ui";
@@ -123,6 +124,14 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           {tema.noite ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </header>
+
+      {!bebe.sexo && (
+        <section className="relative mt-4 rounded-[24px] bg-surface p-4 shadow-macia">
+          <p className="font-extrabold">{bebe.nome} é menina ou menino?</p>
+          <p className="text-[13px] text-ink-soft">Para o app falar do jeito certo com você.</p>
+          <SexoEscolha valor={undefined} mudar={(sx) => { if (sx) { ls.set("ac_bebe", { ...bebe, sexo: sx }); toast("Anotado!"); } }} />
+        </section>
+      )}
 
       <motion.section initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         className="relative mt-5 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#b4a8ff] via-[#9fb2ff] to-[#8fd0ff] p-6 text-white shadow-[0_20px_40px_-20px_rgba(111,95,224,.7)] noite:from-[#3b3480] noite:via-[#3a3f8f] noite:to-[#24497e]">

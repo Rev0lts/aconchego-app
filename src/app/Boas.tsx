@@ -7,19 +7,22 @@ import { idadeTexto } from "../lib/sono";
 import { Botao, Logo } from "../ui";
 import { gestacao } from "./Gestante";
 import { CeuIlustrado } from "./Login";
+import type { Sexo } from "../lib/genero";
+import { cx } from "../ui";
 
 /** Boas-vindas: personaliza o app com o nome e a idade do bebê. */
 export default function Boas({ nomeMae }: { nomeMae: string }) {
   const [passo, setPasso] = useState(0);
   const [gest, setGest] = useState(false);
   const [nome, setNome] = useState("");
+  const [sexo, setSexo] = useState<Sexo | undefined>(undefined);
   const [nasc, setNasc] = useState("");
   const [usarDum, setUsarDum] = useState(false);
   const primeiro = (nomeMae || "").split(" ")[0];
   const hoje = hojeISO();
   const somaDias = (iso: string, d: number) => { const x = new Date(iso + "T12:00:00"); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
 
-  const concluir = () => ls.set("ac_bebe", gest ? { nome: nome.trim(), nasc, gestante: true } : { nome: nome.trim(), nasc });
+  const concluir = () => ls.set("ac_bebe", gest ? { nome: nome.trim(), nasc, gestante: true, sexo } : { nome: nome.trim(), nasc, sexo });
 
   const telas = [
     <div key="0">
@@ -38,7 +41,10 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
         autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome ou apelido"
         className="mt-6 w-full rounded-2xl border-2 border-linha bg-surface px-4 py-4 text-[20px] font-bold shadow-macia outline-none focus:border-rosa-300"
       />
-      <Botao className="mt-6 w-full text-lg" disabled={!gest && !nome.trim()} onClick={() => setPasso(2)}>Continuar <ArrowRight size={20} /></Botao>
+      <p className="mt-6 font-bold">{gest ? "Já sabe se é menina ou menino?" : "É menina ou menino?"}</p>
+      <p className="text-sm text-ink-soft">Para o app falar do jeito certo: “ela dormiu” ou “ele dormiu”.</p>
+      <SexoEscolha valor={sexo} mudar={setSexo} gest={gest} />
+      <Botao className="mt-6 w-full text-lg" disabled={!gest && (!nome.trim() || !sexo)} onClick={() => setPasso(2)}>Continuar <ArrowRight size={20} /></Botao>
     </div>,
     gest ? (
       <div key="2g">
@@ -56,7 +62,7 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
       </div>
     ) : (
       <div key="2">
-        <h1 className="text-[2rem] leading-[1.12]">Quando {comEmoji(nome.trim() || "ele")} nasceu?</h1>
+        <h1 className="text-[2rem] leading-[1.12]">Quando {comEmoji(nome.trim() || (sexo === "menina" ? "ela" : "ele"))} nasceu?</h1>
         <p className="mt-2 text-ink-soft">Com a idade, o app ajusta as janelas de sono, as vacinas e a fase certa.</p>
         <input
           type="date" value={nasc} max={hoje} onChange={(e) => setNasc(e.target.value)}
@@ -84,6 +90,21 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
           </motion.div>
         </AnimatePresence>
       </div>
+    </div>
+  );
+}
+
+/** Menina, menino e, na gestação, "ainda não sei". */
+export function SexoEscolha({ valor, mudar, gest }: { valor?: Sexo; mudar: (s: Sexo | undefined) => void; gest?: boolean }) {
+  const ops: [Sexo | undefined, string, string][] = [["menina", "👧", "Menina"], ["menino", "👦", "Menino"], ...(gest ? [[undefined, "🤍", "Ainda não sei"] as [undefined, string, string]] : [])];
+  return (
+    <div className={cx("mt-3 grid gap-2", gest ? "grid-cols-3" : "grid-cols-2")}>
+      {ops.map(([v, e, t]) => (
+        <button key={t} type="button" onClick={() => mudar(v)}
+          className={cx("flex flex-col items-center gap-1 rounded-[20px] py-3.5 text-[15px] font-extrabold shadow-macia transition-colors", valor === v && (v || gest) ? "bg-lilas-t ring-2 ring-rosa-300" : "bg-surface")}>
+          <Emoji e={e} className="!h-8 !w-8" />{t}
+        </button>
+      ))}
     </div>
   );
 }
