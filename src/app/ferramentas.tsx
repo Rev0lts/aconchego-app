@@ -343,9 +343,16 @@ export function Escada({ ctx, concluir, feita }: P) {
   const ir = (k: number) => { setDegrau(k); setDesde(hojeISO()); };
 
   // Primeira vez: pergunta como ele pega no sono hoje para definir o ponto de partida.
+  const pequeno = (idadeMeses(ctx.bebe?.nasc) ?? 6) < 4;
   if (!desde)
     return (
       <div>
+        {pequeno && (
+          <div className="mb-4 rounded-3xl bg-manteiga-t p-4 text-sm">
+            <p className="font-bold">Sem pressa antes dos 4 meses</p>
+            <p className="mt-1 text-ink-soft">Até lá, ajudar {comEmoji(nome)} a dormir no colo ou mamando é o que ele precisa. Os degraus de verdade começam por volta dos 4 meses.</p>
+          </div>
+        )}
         <h3 className="text-xl font-semibold leading-snug">Hoje, como {comEmoji(nome)} pega no sono?</h3>
         <p className="mt-1 text-sm text-ink-soft">Escolha o que mais parece com a noite de vocês. É daqui que a escada começa.</p>
         <div className="mt-4 grid gap-2">
