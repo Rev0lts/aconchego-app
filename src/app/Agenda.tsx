@@ -212,7 +212,7 @@ function Notas({ pergunta, nomeBebe, quem = "pediatra" }: { pergunta: boolean; n
         </Cartao>
       )}
       <div className="flex gap-2">
-        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={pergunta ? "Ex.: posso dar água antes dos 6 meses?" : "Escreva uma anotação…"}
+        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={pergunta ? (quem === "obstetra" ? "Ex.: posso pintar o cabelo na gravidez?" : "Ex.: posso dar água antes dos 6 meses?") : "Escreva uma anotação…"}
           onKeyDown={(e) => { if (e.key === "Enter" && txt.trim()) { add({ texto: txt.trim(), pergunta }); setTxt(""); } }} className={inputCls} />
         <Botao className="!px-4" disabled={!txt.trim()} onClick={() => { add({ texto: txt.trim(), pergunta }); setTxt(""); toast(pergunta ? "Dúvida guardada 🩺" : "Anotação salva 📝"); }}><Plus size={20} /></Botao>
       </div>
