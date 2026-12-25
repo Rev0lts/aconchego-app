@@ -457,7 +457,7 @@ export default function Landing({ angulo = "geral" }: { angulo?: Angulo }) {
           <Lua className="absolute -right-4 -top-4 h-28 w-28 opacity-60" />
           <Kicker className="bg-white">Feito por pais</Kicker>
           <blockquote className="mx-auto mt-6 max-w-3xl font-serif text-2xl leading-snug sm:text-3xl">
-            “Nós passamos por essas madrugadas. O Aconchego é o que gostaríamos de ter tido no celular naquela época.”
+            “Fizemos o Aconchego pensando nas madrugadas que toda mãe e todo pai atravessam: o que a gente gostaria de ter no celular quando o bebê chegar.”
           </blockquote>
           <p className="mx-auto mt-6 max-w-2xl text-ameixa-soft">Reunimos num app simples a rotina que funciona, organizada a partir das recomendações da Sociedade Brasileira de Pediatria. Sem promessa milagrosa: tudo organizado num lugar só, um caminho claro para o sono e você no controle. O pai também usa: é só entrar com o mesmo e-mail no celular dele.</p>
         </motion.div>
