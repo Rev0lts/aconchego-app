@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { motion } from "motion/react";
 import { ChevronRight, Moon, Sun } from "lucide-react";
 import type { Ctx } from "./AppMae";
@@ -12,7 +13,7 @@ import { abrirRegistro, ladoSugerido } from "./Registrar";
 import { FotoBebe } from "./Perfil";
 import { SexoEscolha } from "./Boas";
 import { abrirColica } from "./Colica";
-import { BotaoHora } from "../campos";
+import { BotaoHora, CampoHora } from "../campos";
 import { abrirPosVacina } from "./PosVacina";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, useAgenda, useRegistros, useRemedios, type Registro } from "../lib/dados";
 import { abrirLuz, abrirSons } from "../lib/sons";
@@ -22,7 +23,7 @@ import { VACINAS_CRIANCA, dataSugerida } from "../lib/vacinas";
 import { dur, hhmm, hojeISO, ls, useAgora, useLocal } from "../lib/store";
 import { idadeMeses, idadeTexto, janelaPara, sessoes } from "../lib/sono";
 import { Emoji, comEmoji } from "../lib/emoji";
-import { Estrela, Lua, Nuvem, cx, useToast } from "../ui";
+import { Estrela, Folha, Lua, Nuvem, confirmar, cx, useToast, Botao } from "../ui";
 
 function descReg(r: Registro) {
   const d = r.dados;
@@ -56,6 +57,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const saud = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
   const { ev, dorme, registrar } = useDiario();
   const { regs } = useRegistros();
+  const navigate = useNavigate();
+  const [editando, setEditando] = useState<{ t: number; titulo: string; e: string; reg?: Registro; sono?: [number, number, boolean] } | null>(null);
   const { eventos } = useAgenda();
   const [rems] = useRemedios();
   const [horarios] = useLocal<Horarios | null>("ac_horarios", null);
@@ -117,7 +120,8 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const sonoLongo = dorme && ult && conferido !== ult.t && agora - ult.t > maxSoneca && horaDormiu >= 6 && horaDormiu < 18 && h >= 6 && h < 22;
   // Noite sem o "acordou" da manhã: já é dia e o último registro ainda é o sono da noite
   // De noite, com o bebê dormindo, o botão grande abre o guia da madrugada (é nele que a mãe toca no reflexo)
-  const madrugadaAgora = !!dorme && dia?.situacao.tipo === "noite" && (h >= 19 || h < 5);
+  // sem plano de sono, vale o relógio: dormindo entre 19h e 5h é noite
+  const madrugadaAgora = !!dorme && (dia ? dia.situacao.tipo === "noite" : !!ult && (new Date(ult.t).getHours() >= 18 || new Date(ult.t).getHours() < 5)) && (h >= 19 || h < 5);
   const noiteEsquecida = !sonoLongo && dorme && ult && conferido !== ult.t && (horaDormiu >= 18 || horaDormiu < 6) && h >= 9 && h < 22 && agora - ult.t > 10 * 36e5;
   // Vacina tomada nas últimas 48 horas
   const vacRecente = (() => {
@@ -126,11 +130,11 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
     return ids.length ? ids : null;
   })();
 
-  type Item = { t: number; e: string; titulo: string; sub?: string };
+  type Item = { t: number; e: string; titulo: string; sub?: string; reg?: Registro; sono?: [number, number, boolean]; evento?: boolean };
   const itens: Item[] = [];
-  for (const [i, f, aberto] of ses) { if (f < a) continue; itens.push({ t: i, e: "😴", titulo: aberto ? "Dormindo agora" : "Soninho", sub: aberto ? (agora - i < 6e4 ? "agora mesmo" : `há ${dur((agora - i) / 6e4)}`) : `até ${hhmm(f)}, ${dur((f - i) / 6e4)}` }); }
-  for (const r of regsHoje) { const d = descReg(r); itens.push({ t: r.t, e: d.e, titulo: d.t, sub: d.s }); }
-  for (const e of eventos.filter((x) => ocorreEm(x, hoje))) { const [hh, mm] = (e.hora || "09:00").split(":").map(Number); const t = new Date(a); t.setHours(hh, mm); itens.push({ t: t.getTime(), e: TIPOS_EVENTO[e.tipo].emoji, titulo: e.titulo, sub: e.local || TIPOS_EVENTO[e.tipo].nome }); }
+  for (const [i, f, aberto] of ses) { if (f < a) continue; itens.push({ t: i, e: "😴", titulo: aberto ? "Dormindo agora" : "Soninho", sub: aberto ? (agora - i < 6e4 ? "agora mesmo" : `há ${dur((agora - i) / 6e4)}`) : `até ${hhmm(f)}, ${dur((f - i) / 6e4)}`, sono: [i, f, aberto] }); }
+  for (const r of regsHoje) { const d = descReg(r); itens.push({ t: r.t, e: d.e, titulo: d.t, sub: d.s, reg: r }); }
+  for (const e of eventos.filter((x) => ocorreEm(x, hoje))) { const [hh, mm] = (e.hora || "09:00").split(":").map(Number); const t = new Date(a); t.setHours(hh, mm); itens.push({ t: t.getTime(), e: TIPOS_EVENTO[e.tipo].emoji, titulo: e.titulo, sub: e.local || TIPOS_EVENTO[e.tipo].nome, evento: true }); }
   itens.sort((x, y) => x.t - y.t);
 
   const ATALHOS = [
@@ -331,18 +335,65 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           <div className="relative mt-3">
             <div className="absolute bottom-4 left-[78px] top-4 w-0.5 rounded-full bg-linha" />
             {itens.map((it, k) => (
-              <div key={k} className="relative flex items-center gap-3 py-2">
+              <button key={k} onClick={() => (it.evento ? navigate("/app/agenda") : setEditando(it))} className="relative flex w-full items-center gap-3 py-2 text-left">
                 <span className="w-12 shrink-0 text-right text-[13px] font-extrabold tabular-nums text-ink-mute">{hhmm(it.t)}</span>
                 <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 ring-4 ring-surface"><Emoji e={it.e} className="!h-5 !w-5" /></span>
-                <div className="min-w-0"><p className="truncate font-bold leading-tight">{it.titulo}</p>{it.sub && <p className="truncate text-[13px] text-ink-mute">{it.sub}</p>}</div>
-              </div>
+                <div className="min-w-0 flex-1"><p className="truncate font-bold leading-tight">{it.titulo}</p>{it.sub && <p className="truncate text-[13px] text-ink-mute">{it.sub}</p>}</div>
+                <ChevronRight size={16} className="shrink-0 text-ink-mute" />
+              </button>
             ))}
           </div>
         ) : <p className="mt-2 text-ink-soft">Nada registrado hoje ainda. Os botões acima registram tudo em um toque.</p>}
+        {itens.length > 0 && <p className="mt-2 text-[12px] text-ink-mute">Registrou errado? Toque no item para mudar o horário ou apagar.</p>}
+        <EditarItem item={editando} fechar={() => setEditando(null)} />
       </section>
 
       <div className="mt-4"><LembreteBackup /></div>
       <p className="mt-6 px-6 text-center text-[12px] text-ink-mute">O Aconchego não substitui o acompanhamento do pediatra.</p>
     </div>
+  );
+}
+
+
+/** Corrige um item do dia: muda o horário ou apaga (mamada, fralda, remédio, nota, sono). */
+function EditarItem({ item, fechar }: { item: { t: number; titulo: string; e: string; reg?: Registro; sono?: [number, number, boolean] } | null; fechar: () => void }) {
+  const toast = useToast();
+  const [, setRegs] = useLocal<Registro[]>("ac_regs", []);
+  const [, setEv] = useLocal<{ t: number; e: "dorme" | "acorda" }[]>("ac_diario", []);
+  const comHora = (base: number, v: string) => { const d = new Date(base); const [h, m] = v.split(":").map(Number); d.setHours(h, m, 0, 0); return d.getTime(); };
+  if (!item) return <Folha aberta={false} fechar={fechar}>{null}</Folha>;
+  const { reg, sono } = item;
+  const mudarInicio = (v: string) => {
+    const t = Math.min(comHora(item.t, v), Date.now());
+    if (reg) setRegs((p) => p.map((x) => (x.id === reg.id ? { ...x, t } : x)));
+    if (sono) setEv((p) => p.map((x) => (x.t === sono[0] && x.e === "dorme" ? { ...x, t: Math.min(t, sono[2] ? Date.now() : sono[1] - 60000) } : x)));
+    toast("Horário corrigido"); fechar();
+  };
+  const mudarFim = (v: string) => {
+    if (!sono || sono[2]) return;
+    const t = Math.min(Math.max(comHora(sono[1], v), sono[0] + 60000), Date.now());
+    setEv((p) => p.map((x) => (x.t === sono[1] && x.e === "acorda" ? { ...x, t } : x)));
+    toast("Horário corrigido"); fechar();
+  };
+  const apagar = async () => {
+    if (!(await confirmar(`Apagar "${item.titulo}" das ${hhmm(item.t)}?`, { ok: "Apagar", perigo: true }))) return;
+    if (reg) setRegs((p) => p.filter((x) => x.id !== reg.id));
+    if (sono) setEv((p) => p.filter((x) => !(x.t === sono[0] && x.e === "dorme") && !(!sono[2] && x.t === sono[1] && x.e === "acorda")));
+    toast("Apagado"); fechar();
+  };
+  return (
+    <Folha aberta fechar={fechar} titulo={item.titulo}>
+      <div className="space-y-4">
+        <div className="block text-sm font-bold">{sono ? "Dormiu às" : "Horário"}
+          <div className="mt-1"><CampoHora value={hhmm(item.t)} onChange={mudarInicio} /></div>
+        </div>
+        {sono && !sono[2] && (
+          <div className="block text-sm font-bold">Acordou às
+            <div className="mt-1"><CampoHora value={hhmm(sono[1])} onChange={mudarFim} /></div>
+          </div>
+        )}
+        <Botao variante="contorno" className="w-full text-rosa-600" onClick={apagar}>Apagar este registro</Botao>
+      </div>
+    </Folha>
   );
 }

@@ -1,11 +1,12 @@
 import { CampoData } from "../campos";
+import { restaurarBackup } from "../lib/backup";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Baby, Cake } from "lucide-react";
 import { ls, hojeISO } from "../lib/store";
 import { idadeTexto } from "../lib/sono";
-import { Botao, Logo } from "../ui";
+import { Botao, Logo, useToast } from "../ui";
 import { gestacao } from "./Gestante";
 import { CeuIlustrado } from "./Login";
 import type { Sexo } from "../lib/genero";
@@ -13,6 +14,7 @@ import { cx } from "../ui";
 
 /** Boas-vindas: personaliza o app com o nome e a idade do bebê. */
 export default function Boas({ nomeMae }: { nomeMae: string }) {
+  const toast = useToast();
   const [passo, setPasso] = useState(0);
   const [gest, setGest] = useState(false);
   const [nome, setNome] = useState("");
@@ -34,6 +36,14 @@ export default function Boas({ nomeMae }: { nomeMae: string }) {
         <Botao className="w-full text-lg" onClick={() => { setGest(false); setPasso(1); }}><Emoji e="👶" /> Meu bebê já nasceu</Botao>
         <Botao variante="claro" className="w-full text-lg" onClick={() => { setGest(true); setPasso(1); }}><Emoji e="🤰" /> Estou grávida</Botao>
       </div>
+      <label className="mt-8 block cursor-pointer text-center text-[15px] font-bold text-rosa-600 underline underline-offset-4">
+        Trocou de celular? Restaurar uma cópia de segurança
+        <input type="file" accept="application/json,.json" className="hidden" onChange={async (e) => {
+          const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+          try { await restaurarBackup(f); window.location.reload(); }
+          catch (err) { toast((err as Error).message || "Não foi possível ler esse arquivo."); }
+        }} />
+      </label>
     </div>,
     <div key="1">
       <h1 className="text-[2rem] leading-[1.12]">{comEmoji(gest ? "O bebê já tem nome?" : "Como se chama o seu bebê?")}</h1>
