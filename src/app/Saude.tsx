@@ -107,15 +107,15 @@ function Miniatura({ d, onClick }: { d: Documento; onClick: () => void }) {
 /** Foto escolhida no botão + que ainda vai ganhar título e tipo aqui na pasta de saúde. */
 export const fotoPendente: { blob: Blob | null } = { blob: null };
 
-export function Documentos() {
+export function Documentos({ tipoPadrao = "receita" }: { tipoPadrao?: Documento["tipo"] } = {}) {
   const [docs, setDocs] = useDocs();
   const arq = useRef<HTMLInputElement>(null);
   const [novo, setNovo] = useState<Novo | null>(null);
   useEffect(() => {
     const b = fotoPendente.blob; fotoPendente.blob = null;
-    if (b) prepararNovo(b).then((n) => { setNovo(n); setMeta({ titulo: "", tipo: "receita", data: hojeISO() }); });
+    if (b) prepararNovo(b).then((n) => { setNovo(n); setMeta({ titulo: "", tipo: tipoPadrao, data: hojeISO() }); });
   }, []);
-  const [meta, setMeta] = useState<Omit<Documento, "id" | "t">>({ titulo: "", tipo: "receita", data: hojeISO() });
+  const [meta, setMeta] = useState<Omit<Documento, "id" | "t">>({ titulo: "", tipo: tipoPadrao, data: hojeISO() });
   const [ver, setVer] = useState<Documento | null>(null);
   const [filtro, setFiltro] = useState<string>("todos");
   const toast = useToast();
@@ -124,7 +124,7 @@ export function Documentos() {
     <Secao titulo="Receitas e documentos" emoji="📁" acao={<BotaoMais rot="Adicionar" onClick={() => arq.current?.click()} />}>
       <input ref={arq} type="file" accept="image/*,application/pdf" className="hidden" onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
-        setNovo(await prepararNovo(f)); setMeta({ titulo: "", tipo: "receita", data: hojeISO() });
+        setNovo(await prepararNovo(f)); setMeta({ titulo: "", tipo: tipoPadrao, data: hojeISO() });
       }} />
       {docs.length > 0 && (
         <div className="sem-barra mb-3 flex gap-2 overflow-x-auto">
@@ -450,7 +450,7 @@ function VacinasSUS({ nasc, nome }: { nasc: string; nome: string }) {
                     </button>
                   ))}
                   {futuro && ok < doses.length && (
-                    <button onClick={() => { salvar({ id: uid(), tipo: "vacina", titulo: `Vacinas dos ${rotuloIdade(m)}`, data: iso(dia), hora: "09:00", lembrete: 1440, repetir: "nao", notas: doses.map((v) => `${v.nome} (${v.dose})`).join("\n") }); toast("Lembrete criado na Agenda 🗓️"); }}
+                    <button onClick={() => { salvar({ id: uid(), tipo: "vacina", titulo: m === 0 ? "Vacinas do nascimento" : `Vacinas dos ${rotuloIdade(m)}`, data: iso(dia), hora: "09:00", lembrete: 1440, repetir: "nao", notas: doses.map((v) => `${v.nome} (${v.dose})`).join("\n") }); toast("Lembrete criado na Agenda 🗓️"); }}
                       className="mt-1 flex items-center gap-1.5 text-sm font-bold text-rosa-600 noite:text-rosa-200"><BellRing size={15} /> Criar lembrete na Agenda</button>
                   )}
                 </div>

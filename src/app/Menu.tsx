@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import {
+  Microscope,
   CalendarHeart, Camera, CloudUpload, FileText, HeartPulse, Home, Lamp, Lock, LogOut, Luggage, Menu as IcMenu, Moon, MoonStar,
   Music, Plus, Settings2, Smartphone, Sprout, Timer, X, type LucideIcon,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { idadeMeses } from "../lib/sono";
 import { abrirLuz, abrirSons } from "../lib/sons";
 import { compartilharResumo } from "../lib/resumo";
 import { ls } from "../lib/store";
+import { semanaGestacao } from "../lib/semanas";
 import { Folha, cx, useToast } from "../ui";
 
 export const abrirMenu = () => window.dispatchEvent(new CustomEvent("ac-menu"));
@@ -35,6 +37,12 @@ const ABAS_GEST: Aba[] = [
   "menu",
 ];
 
+/** Até o 3º trimestre, a aba é dos exames; a mala ganha o lugar a partir de 28 semanas. */
+const abasGestante = (): Aba[] => {
+  const sem = semanaGestacao(ls.get<{ nasc?: string; gestante?: boolean } | null>("ac_bebe", null)?.nasc);
+  return sem >= 28 ? ABAS_GEST : ABAS_GEST.map((a) => (typeof a === "object" && a.to === "/app/preparo" ? { to: "/app/saude", rot: "Exames", Ic: Microscope } : a));
+};
+
 /** Barra de baixo: 4 abas + o botão de registrar no meio; a última abre o menu. */
 export function Navegacao({ gestante }: { gestante: boolean }) {
   const [menu, setMenu] = useState(false);
@@ -42,7 +50,7 @@ export function Navegacao({ gestante }: { gestante: boolean }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-18px_rgba(58,50,86,.35)]">
       <div className="mx-auto flex h-[64px] max-w-[560px] items-center px-1">
-        {(gestante ? ABAS_GEST : ABAS_BEBE).map((a) => {
+        {(gestante ? abasGestante() : ABAS_BEBE).map((a) => {
           if (a === "mais") return (
             <div key="mais" className="flex flex-1 justify-center">
               <motion.button whileTap={{ scale: 0.92 }} onClick={() => abrirRegistro()} aria-label="Registrar"

@@ -33,6 +33,8 @@ export function idadeTexto(nasc?: string | null) {
     return sem >= 1 ? `${sem} semana${sem > 1 ? "s" : ""}` : dias === 0 ? "nasceu hoje 💗" : `${dias} dia${dias === 1 ? "" : "s"}`;
   }
   if (meses >= 24) return `${Math.floor(meses / 12)} anos`;
+  // depois de 1 ano, "1 ano e 6 meses" cabe no selo do topo até em celular pequeno
+  if (meses >= 12) return meses === 12 ? "1 ano" : `1 ano e ${meses - 12} ${meses - 12 === 1 ? "mês" : "meses"}`;
   const sem = Math.floor(dias / 7);
   return `${meses} ${meses === 1 ? "mês" : "meses"}${sem ? ` e ${sem} semana${sem > 1 ? "s" : ""}` : ""}`;
 }

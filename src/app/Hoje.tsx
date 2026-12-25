@@ -102,7 +102,10 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const ha = (ms: number) => (ms < 6e4 ? "agora mesmo" : `há ${dur(ms / 6e4)}`);
   const acordarEst = dia && dia.blocos[0]?.tipo === "acordar" && dia.blocos[0].estimado && agora >= dia.blocos[0].ini ? dia.blocos[0].ini : null;
   const ultReg = [...regs].sort((x, y) => y.t - x.t)[0];
-  const heroSemSono = acordarEst
+  // Sem nenhum sono registrado, o tempo acordado é só um palpite: se o palpite fica grande demais
+  // (mais que o dobro da janela da idade), o destaque mostra a última mamada, e não "acordado há 12h"
+  const palpiteRazoavel = acordarEst && agora - acordarEst <= janelaPara(meses).a * 2 * 6e4;
+  const heroSemSono = palpiteRazoavel
     ? { rot: "Acordado há", v: dur((agora - acordarEst) / 6e4), chip: `desde ~${hhmm(acordarEst)}` }
     : ultReg ? { rot: `${ultReg.tipo === "mamada" ? "Última mamada" : "Último registro"}${agora - ultReg.t < 6e4 ? "" : " há"}`, v: agora - ultReg.t < 6e4 ? "agora" : dur((agora - ultReg.t) / 6e4), chip: agora - ultReg.t < 6e4 ? "" : `às ${hhmm(ultReg.t)}` }
     : null;
@@ -149,7 +152,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         <Link to="/app/perfil" aria-label="Perfil do bebê" className="rounded-full ring-4 ring-surface shadow-macia"><FotoBebe tamanho={58} /></Link>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-bold text-ink-soft">{saud}{mae ? `, ${mae}` : ""} <Emoji e={noite ? "🌙" : "☀️"} /></p>
-          <p className="flex items-baseline gap-2"><span className="font-serif text-[1.9rem] leading-tight">{bebe.nome}</span><span className="whitespace-nowrap rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-extrabold text-rosa-600 shadow-macia">{idadeTexto(bebe.nasc)}</span></p>
+          <p className="flex flex-wrap items-baseline gap-x-2"><span className="font-serif text-[1.9rem] leading-tight">{bebe.nome}</span><span className="whitespace-nowrap rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-extrabold text-rosa-600 shadow-macia">{idadeTexto(bebe.nasc)}</span></p>
         </div>
         <button aria-label={tema.noite ? "Usar tema claro" : "Usar tema escuro"} onClick={tema.alternar} className="grid h-11 w-11 place-items-center rounded-full bg-surface text-ink-soft shadow-macia">
           {tema.noite ? <Sun size={20} /> : <Moon size={20} />}
@@ -318,7 +321,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
           : <Linha e={TIPOS_EVENTO[proximo.e.tipo].emoji} tom="bg-azul-t" t={proximo.e.titulo} s={`${quando(proximo.k, proximo.dia)} às ${proximo.e.hora}`} to="/app/agenda" />)}
         {!proximo && <Linha e="🗓️" tom="bg-azul-t" t="Agenda" s="marque a próxima consulta ou vacina" to="/app/agenda" />}
         {vacRecente && <Linha e="💉" tom="bg-salvia-t" t={`Tomou vacina${vacRecente.length > 1 ? "s" : ""} há pouco`} s="o que é normal nas próximas 48 horas" onClick={abrirPosVacina} />}
-        {vacProx.length > 0 && !eventos.some((x) => x.tipo === "vacina" && x.data >= hoje) && <Linha e="💉" tom="bg-salvia-t" t={`Vacinas dos ${vacProx[0].v.meses} meses`} s={`a partir de ${vacProx[0].d.toLocaleDateString("pt-BR")}`} to="/app/saude" />}
+        {vacProx.length > 0 && !eventos.some((x) => x.tipo === "vacina" && x.data >= hoje) && <Linha e="💉" tom="bg-salvia-t" t={vacProx[0].v.meses === 0 ? "Vacinas do nascimento" : `Vacinas dos ${vacProx[0].v.meses} meses`} s={`a partir de ${vacProx[0].d.toLocaleDateString("pt-BR")}`} to="/app/saude" />}
         <Linha e={nMes ? "🎂" : "📸"} tom="bg-lilas-t" t={nMes ? (nMes.dif === 0 ? `Hoje ${bebe.nome} faz ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!` : nMes.dif > 0 ? `Mesversário em ${nMes.dif} dia${nMes.dif > 1 ? "s" : ""}` : `${bebe.nome} fez ${nMes.n} ${nMes.n === 1 ? "mês" : "meses"}!`) : "Memórias"} s={nMes ? "tire a foto e monte o card" : marcoAgora ? `Já ${marcoAgora.frase}? Guarde o momento` : "marcos e mesversários"} to="/app/memorias" />
       </section>
 

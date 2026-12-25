@@ -174,7 +174,9 @@ export function montarDia(opts: {
       const ini = limite - 30 * MIN;
       if (ini - fimAnterior >= folgaMin) {
         u.ini = ini; u.fim = limite; u.titulo = "Soneca curta"; u.estado = est(u.ini, u.fim);
-        nota = `As sonecas atrasaram. Uma soneca curta de 30 minutos, até ${hhmmL(limite)}, segura até a hora de dormir.`;
+        nota = inicioT && inicioT >= d0
+          ? `Hoje começamos daqui: uma soneca curta de 30 minutos, até ${hhmmL(limite)}, ajuda a chegar bem na hora de dormir.`
+          : `As sonecas atrasaram. Uma soneca curta de 30 minutos, até ${hhmmL(limite)}, segura até a hora de dormir.`;
         break;
       }
       blocos.splice(blocos.indexOf(u), 1);

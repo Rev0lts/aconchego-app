@@ -49,7 +49,7 @@ export default function Perfil({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean
         <Cartao className="space-y-3">
           <Campo rot="Nome do bebê"><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder={gest ? "Ainda sem nome? Tudo bem" : ""} className={inputCls} /></Campo>
           <div><p className="mb-1.5 text-sm font-bold text-ink-soft">{gest ? "Menina ou menino?" : "Sexo"}</p><SexoEscolha valor={sexo} mudar={setSexo} gest={gest} /></div>
-          <Campo rot={gest ? "Data prevista do parto" : "Data de nascimento"}><CampoData {...(gest ? { min: hojeISO() } : { max: hojeISO() })} value={nasc} onChange={setNasc} /></Campo>
+          <Campo rot={gest ? "Data prevista do parto" : "Data de nascimento"}><CampoData {...(gest ? { min: (() => { const d = new Date(); d.setDate(d.getDate() - 21); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })() } : { max: hojeISO() })} value={nasc} onChange={setNasc} /></Campo>
           <Botao className="w-full" disabled={(!gest && !nome.trim()) || !nasc} onClick={() => { setBebe(gest ? { nome: nome.trim(), nasc, gestante: true, sexo } : { nome: nome.trim(), nasc, sexo }); toast("Dados salvos"); }}>Salvar</Botao>
         </Cartao>
         {!gest && (

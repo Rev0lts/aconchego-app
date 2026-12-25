@@ -33,7 +33,7 @@ export function CampoData({ value, onChange, min, max, placeholder = "Escolher d
     <>
       <button type="button" onClick={() => setAberto(true)} className={cx(gatilho, grande && "py-4 text-[19px] font-bold shadow-macia", className)}>
         <span className={cx("grid shrink-0 place-items-center rounded-xl bg-lilas-t text-rosa-600", curto ? "h-8 w-8" : "h-9 w-9")}><Calendar size={curto ? 16 : 18} /></span>
-        <span className={cx("flex-1 truncate", !value && "text-ink-mute", curto && "font-bold tabular-nums")}>{value ? (curto ? value.split("-").reverse().join("/") : <><span className="max-[399px]:hidden">{dataExtensa(value)}</span><span className="min-[400px]:hidden">{dataMedia(value)}</span></>) : placeholder}</span>
+        <span className={cx("flex-1 truncate", !value && "text-ink-mute", curto && "font-bold tabular-nums")}>{value ? (curto ? <><span className="max-[399px]:hidden">{value.split("-").reverse().join("/")}</span><span className="min-[400px]:hidden">{value.split("-").reverse().join("/").replace(/\/(\d\d)(\d\d)$/, "/$2")}</span></> : <><span className="max-[399px]:hidden">{dataExtensa(value)}</span><span className="min-[400px]:hidden">{dataMedia(value)}</span></>) : placeholder}</span>
         {!curto && <ChevronDown size={18} className="text-ink-mute" />}
       </button>
       <Folha aberta={aberto} fechar={() => setAberto(false)} titulo={titulo}>

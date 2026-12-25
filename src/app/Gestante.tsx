@@ -6,13 +6,14 @@ import { comEmoji, Emoji } from "../lib/emoji";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Baby, CalendarDays, Check, ChevronRight, Play, Plus, Square, Trash2 } from "lucide-react";
+import { Baby, CalendarDays, Check, ChevronLeft, ChevronRight, Play, Plus, Square, Trash2 } from "lucide-react";
 import type { Ctx } from "./AppMae";
 import { Cabecalho } from "./comum";
 import { Documentos, Remedios } from "./Saude";
 import { PrimeirosPassos } from "./Passos";
 import { TIPOS_EVENTO, dataBonita, isoDe, ocorreEm, uid, useAgenda } from "../lib/dados";
 import { VACINAS_GESTANTE, FONTE_VACINAS } from "../lib/vacinas";
+import { semanaDe, examesDaFase, SINAIS_ALERTA } from "../lib/semanas";
 import { dur, hhmm, hojeISO, ls, useAgora, useLocal } from "../lib/store";
 import { Botao, Campo, Cartao, Confete, Folha, Lua, Nuvem, cx, inputCls, useToast } from "../ui";
 
@@ -39,11 +40,56 @@ const FASES: { ate: number; bebe: string; voce: string }[] = [
 ];
 const fase = (sem: number) => FASES.find((f) => sem <= f.ate) ?? FASES[FASES.length - 1];
 
+/* ---------------- Semana a semana ---------------- */
+function SemanaCard({ sem, nome }: { sem: number; nome: string }) {
+  const atual = Math.min(42, Math.max(4, sem));
+  const [ver, setVer] = useState(atual);
+  const [alerta, setAlerta] = useState(false);
+  const w = semanaDe(ver);
+  const exames = examesDaFase(ver);
+  return (
+    <Cartao className="!p-0 overflow-hidden">
+      <div className="flex items-center gap-3 bg-gradient-to-r from-salvia-t to-manteiga-t p-4">
+        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-surface shadow-macia"><Emoji e={w.emoji} className="!h-11 !w-11" /></div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-extrabold text-ink-soft">{ver === atual ? `Semana ${ver} · agora` : `Semana ${ver}`}</p>
+          <p className="font-serif text-[1.15rem] font-semibold leading-tight">Do tamanho de {w.fruta}</p>
+          <p className="text-[13px] text-ink-soft">cerca de {w.cm}{w.g ? ` e ${w.g}` : ""}</p>
+        </div>
+        <div className="flex shrink-0 flex-col gap-1">
+          <button aria-label="Semana anterior" disabled={ver <= 4} onClick={() => setVer(ver - 1)} className="grid h-8 w-8 place-items-center rounded-full bg-surface text-ink-soft disabled:opacity-30"><ChevronLeft size={18} /></button>
+          <button aria-label="Próxima semana" disabled={ver >= 42} onClick={() => setVer(ver + 1)} className="grid h-8 w-8 place-items-center rounded-full bg-surface text-ink-soft disabled:opacity-30"><ChevronRight size={18} /></button>
+        </div>
+      </div>
+      <div className="space-y-2.5 p-4 pt-3">
+        <p><b><Emoji e="👶" /> {comEmoji(nome || "O bebê")}:</b> {w.bebe}</p>
+        <p><b><Emoji e="🤰" /> Você:</b> {w.voce}</p>
+        {w.dica && <p className="rounded-2xl bg-lilas-t p-3 text-[14px]"><Emoji e="💡" /> {w.dica}</p>}
+        {exames.length > 0 && (
+          <div className="rounded-2xl bg-azul-t p-3">
+            <p className="text-[13px] font-extrabold"><Emoji e="🔬" /> Exames desta fase</p>
+            {exames.map((e) => <p key={e.t} className="mt-1 text-[13px]"><b>{e.t}</b> <span className="text-ink-soft">({e.de} a {e.ate} semanas)</span>: {e.d}</p>)}
+          </div>
+        )}
+        <button onClick={() => setAlerta(!alerta)} className="flex w-full items-center justify-between rounded-2xl bg-rosa-t px-3 py-2.5 text-left text-[14px] font-extrabold text-rosa-600">
+          <span><Emoji e="🚨" /> Sinais de alerta: quando não esperar a consulta</span><ChevronRight size={18} className={cx("transition-transform", alerta && "rotate-90")} />
+        </button>
+        {alerta && (
+          <ul className="space-y-1 rounded-2xl bg-rosa-t/60 p-3 text-[14px]">
+            {SINAIS_ALERTA.map((x) => <li key={x} className="flex gap-2"><span className="text-rosa-600">•</span>{x}</li>)}
+            <li className="pt-1 font-bold">Nesses casos, vá para a maternidade ou ligue para o seu obstetra.</li>
+          </ul>
+        )}
+        <p className="text-[11px] text-ink-mute">Medidas médias: cada bebê cresce no seu ritmo. Informação geral, seu obstetra acompanha o seu caso.</p>
+      </div>
+    </Cartao>
+  );
+}
+
 /* ---------------- Hoje (gestante) ---------------- */
 export function HojeGestante({ ctx }: { ctx: Ctx }) {
   const bebe = ctx.bebe!;
   const g = gestacao(bebe.nasc);
-  const f = fase(g.sem);
   const mae = (ctx.sessao.nome || "").split(" ")[0];
   const { eventos } = useAgenda();
   const [vac] = useLocal<Record<string, { data: string }>>("ac_vac_gest", {});
@@ -70,20 +116,19 @@ export function HojeGestante({ ctx }: { ctx: Ctx }) {
         <div className="relative mt-1 flex justify-between text-[10px] font-extrabold opacity-60"><span>1º tri</span><span>2º tri</span><span>3º tri</span><span>40 sem</span></div>
       </section>
 
-      <Cartao>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-ink-soft">Nesta fase</p>
-        <p className="mt-2"><b><Emoji e="👶" /> {comEmoji(bebe.nome || "O bebê")}:</b> {comEmoji(f.bebe)}</p>
-        <p className="mt-2"><b><Emoji e="🤰" /> Você:</b> {comEmoji(f.voce)}</p>
-        <p className="mt-2 text-xs text-ink-mute">Informação geral. Seu obstetra acompanha o seu caso.</p>
-      </Cartao>
+      <SemanaCard sem={g.sem} nome={bebe.nome} />
 
       <div className="grid grid-cols-2 gap-2.5">
-        {[
-          { to: "/app/contracoes", e: "⏱️", t: "Contrações", d: "Cronômetro" },
-          { to: "/app/preparo", e: "🧳", t: "Mala", d: `${feitosMala} de ${totalMala} itens` },
-          { to: "/app/saude", e: "🔬", t: "Exames", d: "Fotos e vacinas" },
-          { to: "/app/agenda", e: "🩺", t: "Pré-natal", d: "Consultas e dúvidas" },
-        ].map((x) => (
+        {(() => {
+          const atalhos = [
+            { to: "/app/contracoes", e: "⏱️", t: "Contrações", d: "Cronômetro" },
+            { to: "/app/preparo", e: "🧳", t: "Mala", d: `${feitosMala} de ${totalMala} itens` },
+            { to: "/app/saude", e: "🔬", t: "Exames", d: "Fotos e vacinas" },
+            { to: "/app/agenda", e: "🩺", t: "Pré-natal", d: "Consultas e dúvidas" },
+          ];
+          // no 1º e no 2º trimestre, o que importa primeiro são os exames e as consultas
+          return g.sem >= 28 ? atalhos : [atalhos[2], atalhos[3], atalhos[1], atalhos[0]];
+        })().map((x) => (
           <Link key={x.to} to={x.to}><motion.div whileTap={{ scale: 0.96 }} className="rounded-[22px] bg-surface p-4 shadow-macia"><span className="text-2xl">{comEmoji(x.e)}</span><p className="mt-1 font-bold">{comEmoji(x.t)}</p><p className="text-xs text-ink-soft">{comEmoji(x.d)}</p></motion.div></Link>
         ))}
       </div>
@@ -271,7 +316,7 @@ export function SaudeGestante({ ctx }: { ctx: Ctx }) {
     <>
       <Cabecalho etiqueta="Saúde" titulo="Minha pasta do pré-natal" />
       <div className="space-y-8 px-4 pt-4">
-        <Documentos />
+        <Documentos tipoPadrao="exame" />
         <section>
           <h2 className="mb-2.5 flex items-center gap-2 px-1 text-xl font-semibold"><span><Emoji e="💉" /></span>Vacinas da gestação</h2>
           <div className="space-y-2">

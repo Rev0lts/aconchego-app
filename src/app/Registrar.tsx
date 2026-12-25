@@ -1,4 +1,5 @@
 import { CampoHora } from "../campos";
+import { semanaGestacao } from "../lib/semanas";
 import { comEmoji, Emoji } from "../lib/emoji";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -48,7 +49,11 @@ export default function Registrar({ nome, nasc, gestante = false }: { nome: stri
     return () => window.removeEventListener("ac-registrar", h);
   }, []);
   const fechar = () => { setAberto(false); setTimeout(() => setTipo(null), 300); };
-  const lista: { id: string; emoji: string; nome: string; cor: string; ir?: string }[] = gestante ? OPCOES_GEST : OPCOES;
+  // Antes do 3º trimestre, contração e mala vão para o fim: primeiro vêm consulta e exame
+  const semG = gestante ? semanaGestacao(nasc) : 0;
+  const lista: { id: string; emoji: string; nome: string; cor: string; ir?: string }[] = gestante
+    ? (semG >= 28 ? OPCOES_GEST : [...OPCOES_GEST.filter((o) => o.id !== "contracao" && o.id !== "mala"), ...OPCOES_GEST.filter((o) => o.id === "mala" || o.id === "contracao")])
+    : OPCOES;
   const op = lista.find((o) => o.id === tipo);
   return (
     <Folha aberta={aberto} fechar={fechar}>
