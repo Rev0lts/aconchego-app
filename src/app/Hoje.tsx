@@ -88,10 +88,12 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const ses = sessoes(ev);
   const sonoHoje = ses.reduce((acc, [i, f]) => acc + Math.max(0, Math.min(f, agora) - Math.max(i, a)), 0) / 6e4;
   const regsHoje = regs.filter((r) => r.t >= a);
-  const mamHoje = regsHoje.filter((r) => r.tipo === "mamada").length;
+  const ehComida = (r: { tipo: string; dados: { modo?: string } }) => r.tipo === "mamada" && r.dados.modo === "comida";
+  const mamHoje = regsHoje.filter((r) => r.tipo === "mamada" && !ehComida(r)).length;
+  const comHoje = regsHoje.filter(ehComida).length;
   const fraHoje = regsHoje.filter((r) => r.tipo === "fralda").length;
 
-  const ultMam = [...regs].filter((r) => r.tipo === "mamada").sort((x, y) => y.t - x.t)[0];
+  const ultMam = [...regs].filter((r) => r.tipo === "mamada" && !ehComida(r)).sort((x, y) => y.t - x.t)[0];
   const ultPeito = [...regs].filter((r) => r.tipo === "mamada" && r.dados.modo === "peito").sort((x, y) => y.t - x.t)[0];
   const remAtivos = rems.filter((r) => r.ativo && (!r.ate || r.ate >= hoje));
   const proxDose = remAtivos.map((r) => { const u = regs.filter((x) => x.tipo === "remedio" && x.dados.nome === r.nome).sort((x, y) => y.t - x.t)[0]; return { r, t: u ? u.t + r.intervaloH * 36e5 : null }; }).sort((x, y) => (x.t ?? 0) - (y.t ?? 0))[0];
@@ -110,7 +112,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
   const palpiteRazoavel = acordarEst && agora - acordarEst <= janelaPara(meses).a * 2 * 6e4;
   const heroSemSono = palpiteRazoavel
     ? { rot: "Acordado há", v: dur((agora - acordarEst) / 6e4), chip: `desde ~${hhmm(acordarEst)}` }
-    : ultReg ? { rot: `${ultReg.tipo === "mamada" ? "Última mamada" : "Último registro"}${agora - ultReg.t < 6e4 ? "" : " há"}`, v: agora - ultReg.t < 6e4 ? "agora" : dur((agora - ultReg.t) / 6e4), chip: agora - ultReg.t < 6e4 ? "" : `às ${hhmm(ultReg.t)}` }
+    : ultReg ? { rot: `${ehComida(ultReg) ? "Última refeição" : ultReg.tipo === "mamada" ? "Última mamada" : "Último registro"}${agora - ultReg.t < 6e4 ? "" : " há"}`, v: agora - ultReg.t < 6e4 ? "agora" : dur((agora - ultReg.t) / 6e4), chip: agora - ultReg.t < 6e4 ? "" : `às ${hhmm(ultReg.t)}` }
     : null;
 
   // Soneca longa demais: provavelmente esqueceram de tocar em "acordou"
@@ -254,7 +256,7 @@ export default function Hoje({ ctx, tema }: { ctx: Ctx; tema: { noite: boolean; 
         </section>
       ) : (
       <div className="mt-4 grid grid-cols-3 gap-2.5">
-        {[["😴", sonoHoje ? dur(sonoHoje) : "0", "de sono"], ["🍼", String(mamHoje), mamHoje === 1 ? "mamada" : "mamadas"], ["🧷", String(fraHoje), fraHoje === 1 ? "fralda" : "fraldas"]].map(([e, v, r]) => (
+        {[["😴", sonoHoje ? dur(sonoHoje) : "0", "de sono"], (comHoje && !mamHoje ? ["🥣", String(comHoje), comHoje === 1 ? "refeição" : "refeições"] : ["🍼", String(mamHoje), mamHoje === 1 ? "mamada" : "mamadas"]), ["🧷", String(fraHoje), fraHoje === 1 ? "fralda" : "fraldas"]].map(([e, v, r]) => (
           <div key={r} className={cx(card, "px-3 py-4 text-center")}>
             <Emoji e={e} className="!h-6 !w-6" />
             <p className="mt-1 font-serif text-[1.6rem] leading-none">{v}</p>
