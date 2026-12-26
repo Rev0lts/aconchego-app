@@ -8,7 +8,7 @@ import {
 import { Anel, Botao, Estrela, Logo, Lua, Nuvem, Pergunta, cx } from "../ui";
 
 /** Link do checkout da Kiwify. Enquanto vazio, os botões rolam até o preço. */
-const CHECKOUT: string = "";
+const CHECKOUT: string = "https://pay.kiwify.com.br/UtK76e7";
 const PRECO = "27";
 
 function linkCompra() {

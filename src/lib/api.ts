@@ -19,6 +19,6 @@ export const buscarConteudo = (token: string) => post({ acao: "conteudo", token 
 
 /** Link do checkout de cada módulo (preencher depois de criar os produtos na Kiwify). */
 export const CHECKOUT: Record<string, string> = {
-  sono: "",
-  fases: "",
+  sono: "https://pay.kiwify.com.br/UtK76e7",
+  fases: "https://pay.kiwify.com.br/obgru0U",
 };
