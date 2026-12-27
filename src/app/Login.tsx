@@ -1,4 +1,5 @@
 import { comEmoji, Emoji } from "../lib/emoji";
+import { trocarDono } from "../lib/conta";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Mail } from "lucide-react";
@@ -36,6 +37,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (t: string) => void }) {
     try {
       const r = await entrar(limpo);
       if (r.token) {
+        await trocarDono(limpo);
         localStorage.setItem("ac_mae", JSON.stringify(r.nome || ""));
         aoEntrar(r.token);
         return;

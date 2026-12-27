@@ -2,7 +2,7 @@ import { entries, set } from "idb-keyval";
 import { hojeISO, ls } from "./store";
 
 /** Chaves que não entram no backup (sessão e cache do servidor). */
-const FORA = new Set(["ac_token", "ac_cache", "ac_recarregou"]);
+const FORA = new Set(["ac_token", "ac_cache", "ac_recarregou", "ac_dono"]);
 
 const paraBase64 = (b: Blob) => new Promise<string>((ok, erro) => {
   const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = erro; r.readAsDataURL(b);
